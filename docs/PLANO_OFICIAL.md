@@ -177,7 +177,7 @@ Primeira etapa: progresso no Perfil com cuidados registrados, sequência e marco
 
 **Riscos:** fraude (regas falsas). Mitigação: só a rega devida rende, há teto diário e a regra está no servidor. Também existe o risco de a recompensa substituir a motivação real: a moeda deve reforçar o cuidado, não virar o objetivo.
 
-**Precisa do usuário:** valores da economia (quanto vale cada ação e quanto custa cada item), a lista de itens cosméticos e a arte dos itens.
+**Proposta inicial:** valores, preços e primeiro catálogo estão nas [notas da 1.5.0](releases/1.5.0.md). O [mockup](mockup-recompensas.html) permite simular uma rega devida, concluir o Para hoje e gastar Sementes. A arte final e a integração com a conta ainda estão pendentes.
 
 ### 1.6.0 — Saúde da planta
 
@@ -303,12 +303,14 @@ Modelo para uma ideia nova:
 | 1.3.1 | Revisar a [política de privacidade](PRIVACY.md) |
 | 1.3.4 | Bloquear IP no painel do Sentry (DSN e token já estão no EAS) |
 | 1.4.0 | OAuth Google, assinatura Android definitiva, conta Play Console e 12+ testadores |
-| 1.5.0 | Valores da economia e itens cosméticos |
+| 1.5.0 | Revisar a proposta de economia e a arte dos cosméticos antes da publicação |
 | 1.6.0 | Escolha do provedor de saúde, orçamento de IA e validação no celular de tudo desde a 1.1.0 |
 | 2.0.0 | Merchant da Play, preços e conteúdo do Plus |
 | 2.2.0 | Floriculturas parceiras e modelo de comissão |
 
 ## 9. Histórico de decisões
+
+- **07/12/2026** — Usuário delegou a proposta inicial de economia e interface da 1.5.0. Valores e catálogo foram registrados nas notas, com um mockup para experimentar o ciclo de ganhar e gastar Sementes.
 
 - **07/12/2026** — Usuário decidiu pular a 1.4.2 e começar pela 1.5.0. As ideias de usabilidade continuam disponíveis para avaliação futura. A primeira etapa da 1.5.0 usa os dados locais para mostrar progresso no Perfil.
 

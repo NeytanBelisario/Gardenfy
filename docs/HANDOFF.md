@@ -7,7 +7,8 @@ Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não a
 - **Branch:** `feat/profile-progress-1.5.0`, criada de `develop` (`2335036`). O usuário decidiu pular a 1.4.2.
 - **Feito:** o Perfil mostra cuidados registrados, sequência atual e melhor sequência, e marcos calculados a partir dos jardins do aparelho.
 - **Checks:** `npm run check` e `git diff --check`. Validação visual em dispositivo pendente.
-- **Próximo passo:** base de contas e sincronização de cuidados antes de lançar XP, Sementes e recompensas confirmadas no servidor. O PR #37 segue em rascunho. Valores da economia e itens cosméticos ainda precisam de definição.
+- **Economia e interface:** proposta de valores e catálogo inicial nas [notas da 1.5.0](releases/1.5.0.md), com [mockup interativo](mockup-recompensas.html). O JavaScript do mockup foi verificado com DOM simulado para rega, nível, saldo, compra e reinício.
+- **Próximo passo:** base de contas e sincronização de cuidados antes de lançar XP, Sementes e recompensas confirmadas no servidor. O PR #37 segue em rascunho.
 
 ## Sessão de 16/11/2026 — relatório de falhas 1.3.4
 
