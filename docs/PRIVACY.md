@@ -1,8 +1,8 @@
 # Política de privacidade do Gardenfy
 
-> **Rascunho para revisão (versão 1.3.4).** Antes de publicar na Play Store, confira se o texto continua batendo com o app.
+> **Rascunho para revisão (versão 1.4.0 em desenvolvimento).** Antes de publicar na Play Store, confira se o texto continua batendo com o app.
 
-Última atualização: 16 de novembro de 2026.
+Última atualização: 7 de dezembro de 2026.
 
 O Gardenfy é um app para cuidar de plantas: você organiza jardins, registra regas e recebe lembretes. Esta política explica quais dados o app usa, para quê, com quem eles são compartilhados e como você pode apagá-los. Ela segue a Lei Geral de Proteção de Dados (Lei 13.709/2018, LGPD).
 
@@ -11,7 +11,7 @@ O Gardenfy é um app para cuidar de plantas: você organiza jardins, registra re
 
 ## Resumo
 
-- Não há conta, login, anúncios nem rastreamento de uso. Nada é vendido.
+- A conta é opcional. Não há anúncios nem rastreamento de uso. Nada é vendido.
 - Seus jardins, plantas, fotos, histórico de cuidados e lembretes ficam **só no seu aparelho**.
 - Só saem do aparelho, e só quando você usa o recurso:
   - a **foto** que você manda identificar, sem os dados de localização;
@@ -27,9 +27,16 @@ O Gardenfy é um app para cuidar de plantas: você organiza jardins, registra re
 | Regas, adubações e identificações | Histórico, barras de água e luz e o "Para hoje" |
 | Preferências de lembrete | Agendar a notificação diária |
 
-Esses dados não são enviados ao Gardenfy nem a terceiros. Eles são apagados quando você exclui o jardim ou a planta, limpa os dados do app nas configurações do Android ou desinstala o app. Como não há conta nem backup na nuvem, também não há cópia em outro lugar: perder o aparelho significa perder esses dados.
+Os dados armazenados no aparelho são apagados quando você exclui o jardim ou a planta, limpa os dados do app nas configurações do Android ou desinstala o app. Nesta etapa o app ainda não faz backup na nuvem.
 
 ## 2. Dados enviados quando você usa um recurso
+
+### Conta opcional
+
+- O Supabase Auth recebe o nome de usuário e o e-mail para criar a conta. A senha é tratada pelo Supabase Auth, e o app guarda a sessão no aparelho para manter a entrada.
+- O e-mail é usado para confirmar o cadastro, entrar e recuperar o acesso.
+- Para excluir a conta, vá a **Perfil → Sua conta → Excluir conta** e confirme com sua senha.
+- A base legal é a execução do serviço solicitado (LGPD, art. 7º, V).
 
 ### Identificação por foto (Pl@ntNet)
 
@@ -81,7 +88,7 @@ O app consulta os servidores da Expo para baixar correções. Essa consulta reve
 
 Os dados enviados (foto sem metadados, nome da espécie, relatórios de falha e dados técnicos de acesso) são processados por:
 
-- **Supabase:** hospedagem do servidor.
+- **Supabase:** hospedagem do servidor e autenticação.
 - **Pl@ntNet:** França.
 - **Google:** Gemini.
 - **Sentry:** relatórios de falha, Estados Unidos.
@@ -91,16 +98,16 @@ Esses fornecedores podem tratar os dados fora do Brasil. Não compartilhamos dad
 
 ## 5. Crianças
 
-O app não coleta nome, e-mail, idade ou outros dados de identificação. Crianças podem usá-lo com acompanhamento de um responsável, que deve conhecer os recursos de identificação por foto descritos acima.
+Crianças podem usar os recursos locais com acompanhamento de um responsável, que deve conhecer os recursos de identificação por foto descritos acima. A criação de uma conta é opcional e envolve os dados descritos na seção de conta.
 
 ## 6. Seus direitos
 
 Pela LGPD, você pode pedir confirmação, acesso, correção, anonimização ou eliminação dos seus dados, além de informações sobre compartilhamento.
 
 - **Dados no aparelho:** você tem controle direto, pelo app (editar ou excluir plantas e jardins) ou pelas configurações do Android.
-- **Dados no servidor:** não são ligados à sua identidade, mas você pode falar com o contato acima.
+- **Dados da conta:** você pode excluí-los pelo app ou falar com o contato acima sobre seus direitos.
 - **Reclamações:** você também pode procurar a Autoridade Nacional de Proteção de Dados (ANPD).
 
 ## 7. Mudanças nesta política
 
-Quando o app passar a tratar dados de outro jeito, esta política será atualizada antes da mudança, com nova data no topo. A criação de conta e a sincronização na nuvem, previstas para versões futuras, vão exigir uma nova versão desta política.
+Quando o app passar a tratar dados de outro jeito, esta política será atualizada antes da mudança, com nova data no topo. A sincronização na nuvem vai exigir uma revisão desta política.

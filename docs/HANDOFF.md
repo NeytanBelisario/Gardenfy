@@ -2,6 +2,13 @@
 
 Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não armazene credenciais ou configurações privadas.
 
+## Sessão de 07/12/2026 — primeira etapa da 1.4.0
+
+- **Branch:** `feat/account-sync-1.4.0`, a partir de `develop` (`2335036`, PR #36 do Sentry integrado). Código publicado em `c2ab95a`; [PR #37 em rascunho](https://github.com/NeytanBelisario/Gardenfy/pull/37).
+- **Feito:** tela de conta no Perfil, cadastro por nome de usuário, e-mail e senha, entrada por e-mail, recuperação por código, sessão persistente, saída e exclusão da própria conta. O nome de usuário é de exibição. A migração de exclusão está no repositório. Jardins seguem armazenados no aparelho e o uso sem conta continua disponível.
+- **Checks:** `npm run check` com Node 22.22.2 e npm 10.9.7, incluindo TypeScript, lint e 144 testes. Export Expo Android/web com URL e chave fictícias e rota `/account`. Nenhuma chamada de Auth real, migração aplicada, execução em aparelho ou teste no painel do Sentry.
+- **Próximo passo:** configurar o provedor de e-mail e a recuperação por código em um Supabase de teste, aplicar a migração nesse ambiente e validar a jornada. Continuar a 1.4.0 com migração do acervo local, isolamento por conta e sincronização de dados e fotos.
+
 ## Sessão de 16/11/2026 — relatório de falhas 1.3.4
 
 - **Base:** PR #35 (1.3.3) já integrado em `develop` (`2c99623`); branch `fix/sentry-1.3.4` a partir dele.

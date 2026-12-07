@@ -25,7 +25,7 @@ Se não usar nvm, instale a versão indicada em `.nvmrc` pelo seu gerenciador de
 
 O escopo vigente está em [RELEASE_1.0.md](RELEASE_1.0.md). A preparação `feat/release-v1` foi integrada em `develop` pelo PR #14. A distribuição de avaliação é a [1.0.0-beta.1](releases/1.0.0-beta.1.md); a versão estável ainda exige aceite antes da promoção para `main`. Novas tarefas seguem em branches próprias a partir de `develop` atualizado. AR fica em breve; manutenção local e identificação Pl@ntNet são a prioridade.
 
-Jardins, catálogo, fichas de cuidados e histórico usam armazenamento local e funcionam sem configurar serviço externo. Imagens remotas têm fallback sem rede. Após adicionar uma planta, o app abre seus detalhes para registrar cuidados; edição/exclusão da planta fica nessa tela. Não há conta ou sincronização entre dispositivos.
+Jardins, catálogo, fichas de cuidados e histórico usam armazenamento local e funcionam sem configurar serviço externo. Imagens remotas têm fallback sem rede. Após adicionar uma planta, o app abre seus detalhes para registrar cuidados; edição/exclusão da planta fica nessa tela. A conta é opcional e a sincronização entre dispositivos segue em desenvolvimento.
 
 ### Configurar identificação por foto
 
@@ -55,6 +55,14 @@ Não use `npm run reset-project` no fluxo habitual: o script é de reset do proj
 
 ## Supabase
 
+### Conta por e-mail
+
+1. No ambiente de teste, configure a URL do projeto e a chave publicável no `.env` pelas variáveis já usadas para identificação.
+2. No Supabase Auth, habilite o provedor Email e a confirmação de cadastro. Configure o `Site URL` para uma página web válida do app. Após confirmar pelo link da mensagem, o usuário volta ao Perfil para entrar com e-mail e senha.
+3. No template **Reset password**, inclua o código `{{ .Token }}` no corpo. O Gardenfy usa esse código para verificar a recuperação dentro da tela de conta. Use o SMTP do ambiente para validar entrega a destinatários externos.
+4. Aplique a migração `20261207180000_add_account_deletion.sql` no ambiente de teste. A mesma rota `/account` permite exclusão no Android e no web quando o frontend estiver hospedado.
+5. Valide cadastro, confirmação, entrada, sessão após reabrir, recuperação, saída e exclusão usando uma conta descartável. Confirme que um jardim criado antes da entrada continua disponível após sair da conta.
+
 A CLI Supabase fica fixada como dependência de desenvolvimento e deve ser executada com `npx supabase`. A configuração local versionada está em `supabase/config.toml`; arquivos temporários de vínculo e ambientes locais permanecem ignorados pelo Git.
 
 Para vincular uma nova máquina ao projeto remoto, autentique a CLI com um token pessoal de escopo mínimo e execute:
@@ -66,7 +74,7 @@ npx supabase link --project-ref ukqsiclooawiqmttdobu
 
 O projeto remoto precisa estar ativo para concluir o vínculo. Não versione o token, a senha do banco ou segredos usados por Edge Functions.
 
-A função `identify-plant` aceita a chave publicável do projeto e limita cada origem a 10 tentativas por janela de uma hora. O IP é transformado em hash com salt antes de ser persistido; clientes públicos ainda podem extrair a chave publicável, portanto essa proteção limita abuso, mas não identifica uma pessoa. Autenticação individual exigirá Supabase Auth numa etapa futura. O endpoint legado `analyze-plant` (Gemini) foi removido do repositório; veja [ANALYSIS.md](ANALYSIS.md).
+A função `identify-plant` aceita a chave publicável do projeto e limita cada origem a 10 tentativas por janela de uma hora. O IP é transformado em hash com salt antes de ser persistido; clientes públicos ainda podem extrair a chave publicável, portanto essa proteção limita abuso, mas não identifica uma pessoa. A identificação de plantas continua disponível sem uma sessão de conta. O endpoint legado `analyze-plant` (Gemini) foi removido do repositório; veja [ANALYSIS.md](ANALYSIS.md).
 
 A função `identify-plant` reutiliza a proteção por origem e acrescenta orçamento de 450 tentativas/dia UTC para o app inteiro. Configure a chave pelo painel, conforme [ANALYSIS.md](ANALYSIS.md), e implante código/migrações com:
 
