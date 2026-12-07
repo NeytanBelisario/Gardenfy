@@ -9,9 +9,11 @@ import { useGardenSummaries } from '../features/gardens/store';
 import { useNavbarVisibilityOnScroll } from '../hooks/useNavbarVisibilityOnScroll';
 import { RemindersCard } from '../features/reminders/RemindersCard';
 import { colors } from '../theme/tokens';
+import { useAccount } from '../features/account/AccountProvider';
 
 export default function ProfileScreen() {
   const router = useRouter();
+  const { session } = useAccount();
   const gardens = useGardenSummaries();
   const plantsCount = gardens.reduce((total, garden) => total + garden.plantCount, 0);
   const { navbarHidden, handleNavbarScroll } = useNavbarVisibilityOnScroll();
@@ -33,8 +35,11 @@ export default function ProfileScreen() {
         <View style={styles.card}>
           <Ionicons name="phone-portrait-outline" size={24} color={colors.accent} />
           <Text style={styles.cardTitle}>Seu jardim acompanha você</Text>
-          <Text style={styles.text}>Jardins, plantas e cuidados ficam salvos neste aparelho. Não há conta ou sincronização entre dispositivos por enquanto.</Text>
+          <Text style={styles.text}>Jardins, plantas e cuidados ficam salvos neste aparelho. Você pode usar o Gardenfy sem conta.</Text>
         </View>
+        <Pressable accessibilityRole="button" onPress={() => router.push('/account')} style={({ pressed }) => [styles.action, pressed && styles.pressed]}>
+          <Ionicons name="person-circle-outline" size={22} color={colors.ink} /><Text style={styles.actionText}>{session ? 'Sua conta' : 'Entrar ou criar conta'}</Text><Ionicons name="arrow-forward" size={20} color={colors.ink} />
+        </Pressable>
         <Pressable accessibilityRole="button" onPress={() => router.push('/')} style={({ pressed }) => [styles.action, pressed && styles.pressed]}>
           <Ionicons name="leaf-outline" size={22} color={colors.ink} /><Text style={styles.actionText}>Ver meus jardins</Text><Ionicons name="arrow-forward" size={20} color={colors.ink} />
         </Pressable>

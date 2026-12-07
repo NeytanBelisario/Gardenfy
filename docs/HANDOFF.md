@@ -2,6 +2,32 @@
 
 Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não armazene credenciais ou configurações privadas.
 
+## Sessão de 07/12/2026 — versão da branch e pendências
+
+- **Branch / PR:** `feat/account-sync-1.4.0`, [PR #37 em rascunho](https://github.com/NeytanBelisario/Gardenfy/pull/37). Configuração em 1.4.1, `versionCode` 6.
+- **Pendências:** [1.4.0](releases/1.4.0.md) cobre validação de contas e sincronização; [1.4.1](releases/1.4.1.md) cobre configuração OAuth e validação do Google. A Caixa de ideias registra sugestões para um ajuste futuro.
+- **Checks:** consistência da versão nos manifestos e `git diff --check`. Testes de ponta a ponta seguem pendentes e o build ainda precisa ser gerado.
+
+## Sessão de 07/12/2026 — integração com Google para a 1.4.1
+
+- **Branch / PR:** `feat/account-sync-1.4.0`, [PR #37 em rascunho](https://github.com/NeytanBelisario/Gardenfy/pull/37). Mantida a base de contas em revisão para desenvolver o fluxo que depende dela.
+- **Feito:** opção de entrada com Google, OAuth PKCE pelo Supabase, retorno ao app instalado e ao web. O Android precisa de um build com `expo-crypto`. Contas que só têm identidade Google podem confirmar a exclusão digitando `EXCLUIR`.
+- **Checks:** TypeScript, lint e `git diff --check`. Testes de ponta a ponta continuam pendentes.
+- **Próximo passo:** habilitar o cliente Google no Supabase Auth e cadastrar os redirects descritos em `DEVELOPMENT.md`, depois validar a jornada. A 1.4.0 segue com testes integrados e sincronização do acervo pendentes.
+
+## Sessão de 07/12/2026 — validação da primeira etapa da 1.4.0
+
+- **PR #37:** CI aprovado em `69cddb4`. `npm run check` local também aprovado (TypeScript, lint e 144 testes).
+- **Exclusão da conta:** migração executada em PostgreSQL local via PGlite com tabela de usuários e identidade simuladas. Anônimo, sessão sem identidade e exclusão de outra conta foram rejeitados. A exclusão da própria conta funcionou e repetir a operação preservou a outra conta.
+- **Fechamento pendente:** ainda falta testar cadastro, confirmação e recuperação por e-mail em Supabase configurado e implementar e validar a migração e a sincronização do acervo. O PR segue em rascunho. O login com Google ficou previsto para a 1.4.1, depois do fechamento da 1.4.0.
+
+## Sessão de 07/12/2026 — primeira etapa da 1.4.0
+
+- **Branch:** `feat/account-sync-1.4.0`, a partir de `develop` (`2335036`, PR #36 do Sentry integrado). Código publicado em `c2ab95a`; [PR #37 em rascunho](https://github.com/NeytanBelisario/Gardenfy/pull/37).
+- **Feito:** tela de conta no Perfil, cadastro por nome de usuário, e-mail e senha, entrada por e-mail, recuperação por código, sessão persistente, saída e exclusão da própria conta. O nome de usuário é de exibição. A migração de exclusão está no repositório. Jardins seguem armazenados no aparelho e o uso sem conta continua disponível.
+- **Checks:** `npm run check` com Node 22.22.2 e npm 10.9.7, incluindo TypeScript, lint e 144 testes. Export Expo Android/web com URL e chave fictícias e rota `/account`. Nenhuma chamada de Auth real, migração aplicada, execução em aparelho ou teste no painel do Sentry.
+- **Próximo passo:** configurar o provedor de e-mail e a recuperação por código em um Supabase de teste, aplicar a migração nesse ambiente e validar a jornada. Continuar a 1.4.0 com migração do acervo local, isolamento por conta e sincronização de dados e fotos.
+
 ## Sessão de 16/11/2026 — relatório de falhas 1.3.4
 
 - **Base:** PR #35 (1.3.3) já integrado em `develop` (`2c99623`); branch `fix/sentry-1.3.4` a partir dele.

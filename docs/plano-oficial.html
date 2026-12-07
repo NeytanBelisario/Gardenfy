@@ -149,14 +149,17 @@
     </details>
 
     <details class="v">
-      <summary><span class="ver">1.4.0</span><span class="theme">Conta e sincronização<span>Login, backup na nuvem, exclusão de conta</span></span><span class="chips"><span class="chip s-plan">planejada</span><span class="chip size">G</span></span></summary>
+      <summary><span class="ver">1.4.0</span><span class="theme">Conta e sincronização<span>Login, backup na nuvem, exclusão de conta</span></span><span class="chips"><span class="chip s-run">em andamento</span><span class="chip size">G</span></span></summary>
       <div class="body">
+        <p><strong>07/12/2026:</strong> in?cio da 1.4.0. O nome de usu?rio ? de exibi??o. O teste no painel do Sentry fica para um build Android posterior.</p>
         <h4>Escopo</h4>
-        <ul><li>Supabase Auth com Google e e-mail. Login opcional: o app segue funcionando sem conta.</li><li>Tabelas com RLS e fotos no Storage</li><li>Sincronização offline-first com fila, e eventos de cuidado só acrescentados</li><li>Migração dos dados do aparelho para a conta sem perda</li><li>Exclusão de conta no app e na web (exigência da Play)</li></ul>
+        <ul><li>Supabase Auth com nome de usuário, e-mail e senha. Login opcional: o app segue funcionando sem conta.</li><li>Tabelas com RLS e fotos no Storage</li><li>Sincronização offline-first com fila, e eventos de cuidado só acrescentados</li><li>Migração dos dados do aparelho para a conta sem perda</li><li>Exclusão de conta no app e na web (exigência da Play)</li></ul>
         <h4>Riscos</h4>
         <ul><li>A mudança mais delicada do plano (persistência): testes de migração e de conflito</li><li>Supabase free pausa por inatividade. Avaliar o plano Pro para produção.</li></ul>
         <h4>Preciso de você</h4>
-        <p class="need">OAuth no Google Cloud, assinatura Android definitiva, conta na Play Console e início do teste fechado (12+ testadores por 14 dias).</p>
+        <p class="need">Provedor de e-mail do Supabase Auth, assinatura Android definitiva, conta na Play Console e início do teste fechado (12+ testadores por 14 dias).</p>
+        <h4>1.4.1 — Login com Google</h4>
+        <p><strong>Em preparação.</strong> Em 07/12/2026, a branch passou a usar a versão 1.4.1. E-mail e senha continuam disponíveis. Consulte as pendências da <a href="releases/1.4.0.md">1.4.0</a> e da <a href="releases/1.4.1.md">1.4.1</a>.</p>
       </div>
     </details>
 
@@ -227,7 +230,7 @@
     <tr><th>Versão</th><th>O quê</th></tr>
     <tr><td>1.3.1</td><td>Revisar a política de privacidade</td></tr>
     <tr><td>1.3.4</td><td>Bloquear IP no painel do Sentry</td></tr>
-    <tr><td>1.4.0</td><td>OAuth Google, assinatura Android definitiva, Play Console e 12+ testadores</td></tr>
+    <tr><td>1.4.0</td><td>Provedor de e-mail do Supabase Auth, assinatura Android definitiva, Play Console e 12+ testadores</td></tr>
     <tr><td>1.5.0</td><td>Valores da economia e itens cosméticos</td></tr>
     <tr><td>1.6.0</td><td>Provedor de saúde, orçamento de IA e validação no celular de tudo desde a 1.1.0</td></tr>
     <tr><td>2.0.0</td><td>Merchant da Play, preços e conteúdo do Plus</td></tr>
@@ -239,6 +242,9 @@
   <p style="margin-top:10px">Toda ideia nova entra aqui primeiro e só ganha versão depois de analisada.</p>
   <div class="scroll"><table>
     <tr><th>Data</th><th>Ideia</th><th>Status</th><th>Versão</th></tr>
+    <tr><td>07/12</td><td>Mensagens de acesso com ações para tentar novamente, trocar conta e voltar ao jardim</td><td><span class="chip s-idea">ideia</span></td><td>—</td></tr>
+    <tr><td>07/12</td><td>Métodos de acesso no Perfil e orientação para quem já tem conta com o mesmo e-mail</td><td><span class="chip s-idea">ideia</span></td><td>—</td></tr>
+    <tr><td>07/12</td><td>Estado e horário da última sincronização, com opção de tentar novamente</td><td><span class="chip s-idea">ideia</span></td><td>—</td></tr>
     <tr><td>13/11</td><td>Estatísticas do jardim (regas por semana, sequência, histórico agregado)</td><td><span class="chip s-idea">ideia</span></td><td>—</td></tr>
     <tr><td>13/11</td><td>“Esta semana no jardim”: agenda de 7 dias com as regas previstas</td><td><span class="chip s-idea">ideia</span></td><td>—</td></tr>
     <tr><td>13/11</td><td>Reorganizar a tela do jardim conforme referência visual</td><td><span class="chip s-done">entregue</span></td><td>1.3.3</td></tr>
