@@ -2,6 +2,12 @@
 
 Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não armazene credenciais ou configurações privadas.
 
+## Sessão de 07/12/2026 — versão da branch e pendências
+
+- **Branch / PR:** `feat/account-sync-1.4.0`, [PR #37 em rascunho](https://github.com/NeytanBelisario/Gardenfy/pull/37). Configuração em 1.4.1, `versionCode` 6.
+- **Pendências:** [1.4.0](releases/1.4.0.md) cobre validação de contas e sincronização; [1.4.1](releases/1.4.1.md) cobre configuração OAuth e validação do Google. A Caixa de ideias registra sugestões para um ajuste futuro.
+- **Checks:** consistência da versão nos manifestos e `git diff --check`. Testes de ponta a ponta seguem pendentes e o build ainda precisa ser gerado.
+
 ## Sessão de 07/12/2026 — integração com Google para a 1.4.1
 
 - **Branch / PR:** `feat/account-sync-1.4.0`, [PR #37 em rascunho](https://github.com/NeytanBelisario/Gardenfy/pull/37). Mantida a base de contas em revisão para desenvolver o fluxo que depende dela.

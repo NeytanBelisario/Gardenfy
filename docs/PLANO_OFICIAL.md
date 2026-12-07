@@ -45,8 +45,8 @@ Regras complementares:
 | **1.3.2** | Página da planta: timer de rega, luz/adubação e histórico em linha do tempo | `entregue` em `develop` ([PR #34](https://github.com/NeytanBelisario/Gardenfy/pull/34)) | P |
 | **1.3.3** | Tela do jardim: topo com degradê, atalhos, cards com próxima rega e timer, ordem por urgência | `entregue` em `develop` ([PR #35](https://github.com/NeytanBelisario/Gardenfy/pull/35)) | P |
 | **1.3.4** | Relatório de falhas com o Sentry, sem dados pessoais | `concluída` em `fix/sentry-1.3.4`; PR para `develop` | P |
-| **1.4.0** | Conta e sincronização (login, backup na nuvem, exclusão de conta) | `em andamento` | G |
-| **1.4.1** | Login com Google como opção de acesso à conta | `em andamento` | P |
+| **1.4.0** | Conta e sincronização (login, backup na nuvem, exclusão de conta) | `em andamento` ([pendências](releases/1.4.0.md)) | G |
+| **1.4.1** | Login com Google como opção de acesso à conta | `em preparação` ([pendências](releases/1.4.1.md)) | P |
 | **1.5.0** | Moedas, conquistas e perfil | `planejada (1.5.0)` | G |
 | **1.6.0** | Saúde da planta (análise por foto) | `planejada (1.6.0)` | G |
 | **2.0.0** | Lançamento na Play Store + Gardenfy Plus (planos pagos, teste grátis) | `planejada (2.0.0)` | G |
@@ -275,6 +275,9 @@ Toda ideia nova entra aqui. Depois da análise, ganha versão na linha do tempo.
 
 | Data | Ideia | Status | Versão | Notas |
 |---|---|---|---|---|
+| 07/12/2026 | Melhorar mensagens de acesso e opções de tentar novamente, trocar conta e voltar ao jardim | `ideia` | — | Candidata a um ajuste curto de contas |
+| 07/12/2026 | Mostrar métodos de acesso no Perfil e orientar quem já tem conta com o mesmo e-mail | `ideia` | — | Depende de validar no Supabase a identidade da conta existente |
+| 07/12/2026 | Mostrar estado e horário da última sincronização, com ação de tentar novamente | `ideia` | — | Depende da sincronização da 1.4.0 |
 | 08/11/2026 | Estimativa de cuidados por IA a partir do Pl@ntNet | `entregue` | 1.2.0 | Função ativa em produção desde 10/11 |
 | 09/11/2026 | Login / conta persistente | `planejada` | 1.4.0 | Base de moedas, ranks e planos |
 | 09/11/2026 | Sistema de moedas e recompensas | `planejada` | 1.5.0 | XP + Sementes, livro-razão no servidor |
@@ -308,6 +311,8 @@ Modelo para uma ideia nova:
 | 2.2.0 | Floriculturas parceiras e modelo de comissão |
 
 ## 9. Histórico de decisões
+
+- **07/12/2026** — Versão da branch ajustada para 1.4.1, com pendências da 1.4.0 e 1.4.1 registradas nas notas de cada versão. Sugestões para um ajuste futuro ficam na Caixa de ideias.
 
 - **07/12/2026** — Integração Google iniciada no PR de contas a pedido do usuário, com os testes de ponta a ponta e o fechamento da 1.4.0 pendentes.
 
