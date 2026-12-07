@@ -5,14 +5,15 @@ import { useRouter } from 'expo-router';
 
 import { AppHeader } from '../components/shell/AppHeader';
 import { AppNavbar } from '../components/shell/AppNavbar';
-import { useGardenSummaries } from '../features/gardens/store';
+import { ProfileProgressCard } from '../features/gardens/ProfileProgressCard';
+import { useGardensState } from '../features/gardens/store';
 import { useNavbarVisibilityOnScroll } from '../hooks/useNavbarVisibilityOnScroll';
 import { RemindersCard } from '../features/reminders/RemindersCard';
 import { colors } from '../theme/tokens';
 
 export default function ProfileScreen() {
   const router = useRouter();
-  const gardens = useGardenSummaries();
+  const { gardens } = useGardensState();
   const plantsCount = gardens.reduce((total, garden) => total + garden.plantCount, 0);
   const { navbarHidden, handleNavbarScroll } = useNavbarVisibilityOnScroll();
   return (
@@ -29,6 +30,7 @@ export default function ProfileScreen() {
           <View style={styles.stat}><Text style={styles.value}>{gardens.length}</Text><Text style={styles.label}>{gardens.length === 1 ? 'Jardim' : 'Jardins'}</Text></View>
           <View style={styles.stat}><Text style={styles.value}>{plantsCount}</Text><Text style={styles.label}>{plantsCount === 1 ? 'Planta' : 'Plantas'}</Text></View>
         </View>
+        <ProfileProgressCard gardens={gardens} />
         <RemindersCard />
         <View style={styles.card}>
           <Ionicons name="phone-portrait-outline" size={24} color={colors.accent} />

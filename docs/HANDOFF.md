@@ -2,6 +2,13 @@
 
 Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não armazene credenciais ou configurações privadas.
 
+## Sessão de 07/12/2026 — início da 1.5.0
+
+- **Branch:** `feat/profile-progress-1.5.0`, criada de `develop` (`2335036`). O usuário decidiu pular a 1.4.2.
+- **Feito:** o Perfil mostra cuidados registrados, sequência atual e melhor sequência, e marcos calculados a partir dos jardins do aparelho.
+- **Checks:** `npm run check` e `git diff --check`. Validação visual em dispositivo pendente.
+- **Próximo passo:** base de contas e sincronização de cuidados antes de lançar XP, Sementes e recompensas confirmadas no servidor. O PR #37 segue em rascunho. Valores da economia e itens cosméticos ainda precisam de definição.
+
 ## Sessão de 16/11/2026 — relatório de falhas 1.3.4
 
 - **Base:** PR #35 (1.3.3) já integrado em `develop` (`2c99623`); branch `fix/sentry-1.3.4` a partir dele.

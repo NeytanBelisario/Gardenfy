@@ -46,7 +46,7 @@ Regras complementares:
 | **1.3.3** | Tela do jardim: topo com degradê, atalhos, cards com próxima rega e timer, ordem por urgência | `entregue` em `develop` ([PR #35](https://github.com/NeytanBelisario/Gardenfy/pull/35)) | P |
 | **1.3.4** | Relatório de falhas com o Sentry, sem dados pessoais | `concluída` em `fix/sentry-1.3.4`; PR para `develop` | P |
 | **1.4.0** | Conta e sincronização (login, backup na nuvem, exclusão de conta) | `planejada (1.4.0)` | G |
-| **1.5.0** | Moedas, conquistas e perfil | `planejada (1.5.0)` | G |
+| **1.5.0** | Moedas, conquistas e perfil | `em andamento` | G |
 | **1.6.0** | Saúde da planta (análise por foto) | `planejada (1.6.0)` | G |
 | **2.0.0** | Lançamento na Play Store + Gardenfy Plus (planos pagos, teste grátis) | `planejada (2.0.0)` | G |
 | **2.1.0** | Ranks e ligas | `planejada (2.1.0)` | M |
@@ -155,6 +155,8 @@ Cada feature tem objetivo, escopo da primeira entrega, o que fica fora, arquitet
 **Paralelo:** criar a conta de desenvolvedor da Play e começar o **teste fechado** nesta versão.
 
 ### 1.5.0 — Moedas, conquistas e perfil
+
+Primeira etapa: progresso no Perfil com cuidados registrados, sequência e marcos calculados a partir do acervo do aparelho. O saldo no servidor depende da base de contas e da sincronização de cuidados.
 
 **Objetivo:** recompensar o cuidado constante e trazer a pessoa de volta todo dia.
 
@@ -307,6 +309,8 @@ Modelo para uma ideia nova:
 | 2.2.0 | Floriculturas parceiras e modelo de comissão |
 
 ## 9. Histórico de decisões
+
+- **07/12/2026** — Usuário decidiu pular a 1.4.2 e começar pela 1.5.0. As ideias de usabilidade continuam disponíveis para avaliação futura. A primeira etapa da 1.5.0 usa os dados locais para mostrar progresso no Perfil.
 
 - **16/11/2026** — Usuário criou a conta no Sentry e pediu a configuração como 1.3.4, em `fix/sentry-1.3.4` a partir de `develop` (`2c99623`, PR #35 da 1.3.3 já integrado). Configuração feita à mão em vez do `@sentry/wizard`, que exige login interativo. Somente relatório de falhas, sem IP, desempenho ou replay; métricas de uso ficam para depois. Versão 1.3.4 e `versionCode` 5; sem build ou OTA.
 - **13/11/2026** — PR #34 (1.3.2) integrado em `develop` com autorização do usuário. 1.3.3 (tela do jardim) desenvolvida em `fix/garden-screen-1.3.3` a partir de `develop` (`94e8d5a`), com revisão visual do usuário no web local; ajustes pedidos: "Plantas do jardim" em vez de "Minhas plantas" e sem contagem de plantas no topo. Usuário fechou a 1.3.3 e autorizou integrar em `develop`. Versão 1.3.3 e `versionCode` 4 preparados; sem build ou OTA. Estatísticas e agenda da semana vão para a Caixa de ideias.
