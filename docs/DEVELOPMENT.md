@@ -63,6 +63,15 @@ Não use `npm run reset-project` no fluxo habitual: o script é de reset do proj
 4. Aplique a migração `20261207180000_add_account_deletion.sql` no ambiente de teste. A mesma rota `/account` permite exclusão no Android e no web quando o frontend estiver hospedado.
 5. Valide cadastro, confirmação, entrada, sessão após reabrir, recuperação, saída e exclusão usando uma conta descartável. Confirme que um jardim criado antes da entrada continua disponível após sair da conta.
 
+### Entrada com Google
+
+1. No Google Auth Platform, crie um cliente OAuth do tipo **Aplicativo da Web**. Em URIs de redirecionamento autorizados, copie a URL de callback exibida pelo provedor **Google** no painel do Supabase Auth.
+2. Habilite o provedor **Google** no Supabase Auth e preencha o ID e o segredo do cliente OAuth no painel. Se o app OAuth estiver em modo de teste, adicione as contas Google autorizadas a testá-lo.
+3. Em **Authentication → URL Configuration**, adicione `gardenfy://account` para o app instalado e a URL web exata com o caminho `/account`, por exemplo `http://localhost:8081/account` no preview local.
+4. Para testar no Android, gere um build de desenvolvimento com `expo-crypto`. No web, use HTTPS ou localhost, para que o navegador disponibilize Web Crypto. O botão fica em **Perfil → Entrar ou criar conta → Entrar com Google**.
+
+O app usa OAuth com PKCE. O segredo do cliente fica no Supabase. O app reaproveita a sessão Supabase usada pela entrada por e-mail.
+
 A CLI Supabase fica fixada como dependência de desenvolvimento e deve ser executada com `npx supabase`. A configuração local versionada está em `supabase/config.toml`; arquivos temporários de vínculo e ambientes locais permanecem ignorados pelo Git.
 
 Para vincular uma nova máquina ao projeto remoto, autentique a CLI com um token pessoal de escopo mínimo e execute:

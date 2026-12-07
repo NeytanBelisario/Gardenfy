@@ -2,6 +2,13 @@
 
 Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não armazene credenciais ou configurações privadas.
 
+## Sessão de 07/12/2026 — integração com Google para a 1.4.1
+
+- **Branch / PR:** `feat/account-sync-1.4.0`, [PR #37 em rascunho](https://github.com/NeytanBelisario/Gardenfy/pull/37). Mantida a base de contas em revisão para desenvolver o fluxo que depende dela.
+- **Feito:** opção de entrada com Google, OAuth PKCE pelo Supabase, retorno ao app instalado e ao web. O Android precisa de um build com `expo-crypto`. Contas que só têm identidade Google podem confirmar a exclusão digitando `EXCLUIR`.
+- **Checks:** TypeScript, lint e `git diff --check`. Testes de ponta a ponta continuam pendentes.
+- **Próximo passo:** habilitar o cliente Google no Supabase Auth e cadastrar os redirects descritos em `DEVELOPMENT.md`, depois validar a jornada. A 1.4.0 segue com testes integrados e sincronização do acervo pendentes.
+
 ## Sessão de 07/12/2026 — validação da primeira etapa da 1.4.0
 
 - **PR #37:** CI aprovado em `69cddb4`. `npm run check` local também aprovado (TypeScript, lint e 144 testes).

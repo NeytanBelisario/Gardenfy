@@ -46,7 +46,7 @@ Regras complementares:
 | **1.3.3** | Tela do jardim: topo com degradê, atalhos, cards com próxima rega e timer, ordem por urgência | `entregue` em `develop` ([PR #35](https://github.com/NeytanBelisario/Gardenfy/pull/35)) | P |
 | **1.3.4** | Relatório de falhas com o Sentry, sem dados pessoais | `concluída` em `fix/sentry-1.3.4`; PR para `develop` | P |
 | **1.4.0** | Conta e sincronização (login, backup na nuvem, exclusão de conta) | `em andamento` | G |
-| **1.4.1** | Login com Google como opção de acesso à conta | `planejada (1.4.1)` | P |
+| **1.4.1** | Login com Google como opção de acesso à conta | `em andamento` | P |
 | **1.5.0** | Moedas, conquistas e perfil | `planejada (1.5.0)` | G |
 | **1.6.0** | Saúde da planta (análise por foto) | `planejada (1.6.0)` | G |
 | **2.0.0** | Lançamento na Play Store + Gardenfy Plus (planos pagos, teste grátis) | `planejada (2.0.0)` | G |
@@ -308,6 +308,8 @@ Modelo para uma ideia nova:
 | 2.2.0 | Floriculturas parceiras e modelo de comissão |
 
 ## 9. Histórico de decisões
+
+- **07/12/2026** — Integração Google iniciada no PR de contas a pedido do usuário, com os testes de ponta a ponta e o fechamento da 1.4.0 pendentes.
 
 - **07/12/2026** — Login com Google planejado para a 1.4.1, após o fechamento da 1.4.0. O fluxo por e-mail e senha continua disponível.
 

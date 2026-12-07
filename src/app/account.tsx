@@ -1,12 +1,13 @@
 import { useRouter } from 'expo-router';
-import React, { useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '../components/ui/Button';
 import { useAccount } from '../features/account/AccountProvider';
 import { accountClient, accountError } from '../features/account/auth';
 import { normalizeEmail, validateNewPassword, validateRegistration } from '../features/account/credentials';
+import { completeGoogleSignIn, googleSignInError, startGoogleSignIn } from '../features/account/googleSignIn';
 import { colors } from '../theme/tokens';
 
 type Mode = 'login' | 'register' | 'recover' | 'reset' | 'newPassword';
@@ -29,18 +30,53 @@ export default function AccountScreen() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const running = useRef(false);
   const signedIn = Boolean(session) && mode !== 'reset' && mode !== 'newPassword';
+  const googleOnly = session?.user.identities?.some((identity) => identity.provider === 'google')
+    && !session.user.identities.some((identity) => identity.provider === 'email');
+  const deletionConfirmed = googleOnly ? password.trim() === 'EXCLUIR' : Boolean(password);
+
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !accountClient) return;
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has('code') && !url.searchParams.has('error')) return;
+
+    window.history.replaceState(window.history.state, '', url.pathname);
+    running.current = true;
+    setBusy(true);
+    void completeGoogleSignIn(url).then(setMessage).catch(() => setMessage(googleSignInError)).finally(() => {
+      running.current = false;
+      setBusy(false);
+    });
+  }, []);
+
+  async function signInWithGoogle() {
+    if (running.current) return;
+    running.current = true;
+    setBusy(true);
+    setMessage('');
+    setPassword('');
+    try {
+      setMessage(await startGoogleSignIn());
+    } catch {
+      setMessage(googleSignInError);
+    } finally {
+      running.current = false;
+      setBusy(false);
+    }
+  }
 
   async function deleteAccount() {
-    if (!accountClient || !session?.user.email || !password || running.current) return;
+    if (!accountClient || !session?.user.email || !deletionConfirmed || running.current) return;
     const { auth } = accountClient;
     running.current = true;
     setBusy(true);
     setMessage('');
     try {
-      const { data, error } = await auth.signInWithPassword({ email: session.user.email, password });
-      if (error || data.user?.id !== session.user.id) {
-        setMessage(error ? accountError(error) : 'Não foi possível confirmar sua conta.');
-        return;
+      if (!googleOnly) {
+        const { data, error } = await auth.signInWithPassword({ email: session.user.email, password });
+        if (error || data.user?.id !== session.user.id) {
+          setMessage(error ? accountError(error) : 'Não foi possível confirmar sua conta.');
+          return;
+        }
       }
       const result = await accountClient.rpc('delete_own_account', { expected_user_id: session.user.id });
       if (result.error) {
@@ -137,7 +173,7 @@ export default function AccountScreen() {
     }
   }
 
-  const displayName: unknown = session?.user.user_metadata.display_name;
+  const displayName: unknown = session?.user.user_metadata.display_name ?? session?.user.user_metadata.full_name;
   return (
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.content, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }]}>
       <Text accessibilityRole="header" style={styles.title}>Sua conta</Text>
@@ -148,9 +184,9 @@ export default function AccountScreen() {
           {typeof displayName === 'string' && <Text style={styles.text}>{displayName}</Text>}
           <Text style={styles.text}>{session?.user.email}</Text>
           {confirmDelete ? <>
-            <Text style={styles.text}>A exclusão da conta é definitiva. Digite sua senha para confirmar.</Text>
-            <TextInput accessibilityLabel="Senha atual" style={styles.input} value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoComplete="current-password" editable={!busy} />
-            <Button label="Apagar minha conta" onPress={deleteAccount} busy={busy} disabled={!password} />
+            <Text style={styles.text}>{googleOnly ? 'A exclusão da conta é definitiva. Digite EXCLUIR para confirmar.' : 'A exclusão da conta é definitiva. Digite sua senha para confirmar.'}</Text>
+            <TextInput accessibilityLabel={googleOnly ? 'Confirmação de exclusão' : 'Senha atual'} style={styles.input} value={password} onChangeText={setPassword} secureTextEntry={!googleOnly} autoCapitalize={googleOnly ? 'characters' : 'none'} autoComplete={googleOnly ? 'off' : 'current-password'} editable={!busy} />
+            <Button label="Apagar minha conta" onPress={deleteAccount} busy={busy} disabled={!deletionConfirmed} />
             <Button label="Cancelar" variant="soft" onPress={() => { setPassword(''); setMessage(''); setConfirmDelete(false); }} disabled={busy} />
           </> : <>
             <Button label="Sair da conta" onPress={submit} busy={busy} />
@@ -177,6 +213,7 @@ export default function AccountScreen() {
           </View>}
           <Button label={labels[mode]} onPress={submit} busy={busy} />
           {mode === 'login' && <>
+            <Button label="Entrar com Google" icon="logo-google" variant="secondary" onPress={signInWithGoogle} disabled={busy} />
             <Button label="Criar conta" variant="secondary" onPress={() => changeMode('register')} disabled={busy} />
             <Button label="Esqueci minha senha" variant="soft" onPress={() => changeMode('recover')} disabled={busy} />
           </>}

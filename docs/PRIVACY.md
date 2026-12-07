@@ -35,6 +35,7 @@ Os dados armazenados no aparelho são apagados quando você exclui o jardim ou a
 
 - O Supabase Auth recebe o nome de usuário e o e-mail para criar a conta. A senha é tratada pelo Supabase Auth, e o app guarda a sessão no aparelho para manter a entrada.
 - O e-mail é usado para confirmar o cadastro, entrar e recuperar o acesso.
+- Se você escolher entrar com Google, o Google autentica a conta e o Supabase Auth recebe a identidade básica usada na entrada, incluindo nome e e-mail.
 - Para excluir a conta, vá a **Perfil → Sua conta → Excluir conta** e confirme com sua senha.
 - A base legal é a execução do serviço solicitado (LGPD, art. 7º, V).
 

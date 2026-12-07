@@ -25,6 +25,7 @@
     "@supabase/supabase-js": "^2.120.0",
     "expo": "~55.0.32",
     "expo-constants": "~55.0.14",
+    "expo-crypto": "~55.0.19",
     "expo-device": "~55.0.21",
     "expo-file-system": "~55.0.26",
     "expo-font": "~55.0.6",
