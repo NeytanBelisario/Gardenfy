@@ -2,6 +2,12 @@
 
 Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não armazene credenciais ou configurações privadas.
 
+## Sessão de 07/12/2026 — validação da primeira etapa da 1.4.0
+
+- **PR #37:** CI aprovado em `69cddb4`. `npm run check` local também aprovado (TypeScript, lint e 144 testes).
+- **Exclusão da conta:** migração executada em PostgreSQL local via PGlite com tabela de usuários e identidade simuladas. Anônimo, sessão sem identidade e exclusão de outra conta foram rejeitados. A exclusão da própria conta funcionou e repetir a operação preservou a outra conta.
+- **Fechamento pendente:** ainda falta testar cadastro, confirmação e recuperação por e-mail em Supabase configurado e implementar e validar a migração e a sincronização do acervo. O PR segue em rascunho. O login com Google ficou previsto para a 1.4.1, depois do fechamento da 1.4.0.
+
 ## Sessão de 07/12/2026 — primeira etapa da 1.4.0
 
 - **Branch:** `feat/account-sync-1.4.0`, a partir de `develop` (`2335036`, PR #36 do Sentry integrado). Código publicado em `c2ab95a`; [PR #37 em rascunho](https://github.com/NeytanBelisario/Gardenfy/pull/37).
