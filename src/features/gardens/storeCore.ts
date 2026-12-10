@@ -2,13 +2,16 @@ import { createId } from './ids';
 import { isPlantCandidate, type PlantCandidate, type PlantSpecies } from '../plant-identification/types';
 import { normalizeCareDraft } from './plantHistory';
 import { buildAnalyzedPlant, buildPlaceholderPlant, recalculateGardenStats } from './models';
-import { deserializeGardens, GARDENS_STORAGE_KEY, isLightSpot, isWateringInterval, serializeGardens, type GardensStorage } from './persistence';
+import { deserializeGardenData, GARDENS_STORAGE_KEY, isLightSpot, isWateringInterval, serializeGardens, type GardensStorage } from './persistence';
 import type { PlantPhotoStorage } from './photoStorageCore';
 import { isCareEstimate, plantSpeciesName, sameSpecies, type CareEstimate } from './careEstimate';
 import type { PlantLightSpot, CreateGardenDraft, GardenDetails, PlantAnalysisResult, PlantCatalogItem, GardenPlant, PlantCareType, PlantCareDraft, PlantCareRecord } from './types';
+import { correctWaterReward, dailyBonusStatus, emptyRewards, pointBalance, pointsForWater, rewardCatalog, rewardDay, type RewardId, type Rewards } from './rewards';
+import { getWaterStatus } from './watering';
 
 export type GardensState = {
   gardens: GardenDetails[];
+  rewards: Rewards;
   status: 'loading' | 'ready' | 'error';
   error: string | null;
 };
@@ -16,7 +19,7 @@ export type GardensState = {
 type GardenCreateInput = CreateGardenDraft & { imageUrl: string };
 
 export function createGardensStore(storage: GardensStorage, photos: PlantPhotoStorage) {
-  let state: GardensState = { gardens: [], status: 'loading', error: null };
+  let state: GardensState = { gardens: [], rewards: emptyRewards(), status: 'loading', error: null };
   let hydration: Promise<void> | null = null;
   let writes: Promise<unknown> = Promise.resolve();
   const listeners = new Set<() => void>();
@@ -57,14 +60,14 @@ export function createGardensStore(storage: GardensStorage, photos: PlantPhotoSt
     }
   }
 
-  async function commit(gardens: GardenDetails[], newPhoto?: string) {
+  async function commit(gardens: GardenDetails[], newPhoto?: string, rewards = state.rewards) {
     try {
-      await storage.setItem(GARDENS_STORAGE_KEY, serializeGardens(gardens));
+      await storage.setItem(GARDENS_STORAGE_KEY, serializeGardens(gardens, rewards));
     } catch {
       if (newPhoto) await cleanupPhoto(newPhoto);
       throw new Error('Não foi possível salvar os dados. Nenhuma alteração foi confirmada. Tente novamente.');
     }
-    publish({ gardens, status: 'ready', error: null });
+    publish({ gardens, rewards, status: 'ready', error: null });
   }
 
   function photoInUse(reference: string) {
@@ -88,8 +91,8 @@ export function createGardensStore(storage: GardensStorage, photos: PlantPhotoSt
           const raw = await storage.getItem(GARDENS_STORAGE_KEY).catch(() => {
             throw new Error('Não foi possível acessar os jardins salvos. Seus dados não foram substituídos. Tente novamente.');
           });
-          const gardens = deserializeGardens(raw);
-          publish({ gardens, status: 'ready', error: null });
+          const data = deserializeGardenData(raw);
+          publish({ ...data, status: 'ready', error: null });
         } catch (error) {
           const message = error instanceof Error ? error.message : 'Não foi possível carregar os jardins.';
           publish({ ...state, status: 'error', error: message });
@@ -196,13 +199,40 @@ export function createGardensStore(storage: GardensStorage, photos: PlantPhotoSt
         const garden = findGarden(gardenId);
         const plant = garden.plants.find((item) => item.id === plantId);
         if (!plant) throw new Error('Planta não encontrada.');
+        const now = new Date();
         const record: PlantCareRecord = {
           id: createId('care'), kind: 'care',
-          ...normalizeCareDraft({ careType, occurredAt: new Date().toISOString() }),
+          ...normalizeCareDraft({ careType, occurredAt: now.toISOString() }),
         };
+        const day = rewardDay(now);
+        const waterState = careType === 'water' ? getWaterStatus(plant, now).state : undefined;
+        const pointsEarned = waterState === 'due' || waterState === 'overdue'
+          ? pointsForWater(state.rewards, day, gardenId, plantId) : 0;
+        const rewards = pointsEarned ? {
+          ...state.rewards,
+          water: [...state.rewards.water, { day, gardenId, plantId, recordId: record.id }],
+        } : state.rewards;
         const updated = { ...plant, history: [...plant.history, record] };
-        await commit(replaceGarden({ ...garden, plants: garden.plants.map((item) => item.id === plantId ? updated : item) }));
+        await commit(replaceGarden({ ...garden, plants: garden.plants.map((item) => item.id === plantId ? updated : item) }), undefined, rewards);
         return record;
+      });
+    },
+    claimDailyBonus() {
+      return enqueue(async () => {
+        const now = new Date();
+        if (dailyBonusStatus(state.rewards, state.gardens, now) !== 'available') {
+          throw new Error('O bônus do dia não está disponível.');
+        }
+        await commit(state.gardens, undefined, { ...state.rewards, bonuses: [...state.rewards.bonuses, rewardDay(now)] });
+      });
+    },
+    redeemReward(id: RewardId) {
+      return enqueue(async () => {
+        const reward = rewardCatalog.find((item) => item.id === id);
+        if (!reward) throw new Error('Recompensa não encontrada.');
+        if (state.rewards.redeemed.includes(id)) throw new Error('Você já resgatou esta recompensa.');
+        if (pointBalance(state.rewards) < reward.cost) throw new Error('Você ainda precisa de mais pontos.');
+        await commit(state.gardens, undefined, { ...state.rewards, redeemed: [...state.rewards.redeemed, id] });
       });
     },
     updatePlantCare(gardenId: string, plantId: string, recordId: string, draft: PlantCareDraft) {
@@ -210,11 +240,14 @@ export function createGardensStore(storage: GardensStorage, photos: PlantPhotoSt
         const garden = findGarden(gardenId);
         const plant = garden.plants.find((item) => item.id === plantId);
         if (!plant) throw new Error('Planta não encontrada.');
-        const record = plant.history.find((item) => item.id === recordId && item.kind === 'care');
+        const record = plant.history.find((item): item is PlantCareRecord => item.id === recordId && item.kind === 'care');
         if (!record) throw new Error('Registro de cuidado não encontrado.');
         const updated = { ...record, ...normalizeCareDraft(draft) };
         const next = { ...plant, history: plant.history.map((item) => item.id === recordId ? updated : item) };
-        await commit(replaceGarden({ ...garden, plants: garden.plants.map((item) => item.id === plantId ? next : item) }));
+        const gardens = replaceGarden({ ...garden, plants: garden.plants.map((item) => item.id === plantId ? next : item) });
+        const rewards = record.careType === 'water' && (updated.careType !== 'water' || updated.occurredAt !== record.occurredAt)
+          ? correctWaterReward(state.rewards, recordId, record.occurredAt, gardens) : state.rewards;
+        await commit(gardens, undefined, rewards);
       });
     },
     deletePlantCare(gardenId: string, plantId: string, recordId: string) {
@@ -222,11 +255,15 @@ export function createGardensStore(storage: GardensStorage, photos: PlantPhotoSt
         const garden = findGarden(gardenId);
         const plant = garden.plants.find((item) => item.id === plantId);
         if (!plant) throw new Error('Planta não encontrada.');
-        if (!plant.history.some((item) => item.id === recordId && item.kind === 'care')) {
+        const record = plant.history.find((item): item is PlantCareRecord => item.id === recordId && item.kind === 'care');
+        if (!record) {
           throw new Error('Registro de cuidado não encontrado.');
         }
         const next = { ...plant, history: plant.history.filter((item) => item.id !== recordId) };
-        await commit(replaceGarden({ ...garden, plants: garden.plants.map((item) => item.id === plantId ? next : item) }));
+        const gardens = replaceGarden({ ...garden, plants: garden.plants.map((item) => item.id === plantId ? next : item) });
+        const rewards = record.careType === 'water'
+          ? correctWaterReward(state.rewards, recordId, record.occurredAt, gardens) : state.rewards;
+        await commit(gardens, undefined, rewards);
       });
     },
     deletePlant(gardenId: string, plantId: string) {

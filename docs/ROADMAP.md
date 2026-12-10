@@ -117,7 +117,7 @@ Aceite: fluxo principal utilizável sem perda de dados, checks passando e limita
 
 As ideias abaixo permanecem documentadas, mas ainda não bloqueiam o MVP proposto:
 
-- **Moedas:** definir como ganhar, gastar e persistir saldo, evitando recompensas duplicadas.
+- **Pontos:** saldo local, ganhos por rega e trocas já implementados. Integrar com a conta quando os cuidados forem sincronizados entre aparelhos.
 - **Ranks:** Iniciante 🌱, Cuidador 🌿, Jardineiro 🌳 e Especialista 🌴; definir critérios de progressão antes de implementar.
 - **Conquistas reais:** substituir badges estáticos por eventos e critérios verificáveis.
 - **Lembretes/notificações:** definir frequência, permissões e relação com cuidados registrados.

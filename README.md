@@ -27,7 +27,7 @@ Capturas reais da validação no Android, com nomes de teste. [Sobre as imagens]
 - Registrar regas e adubações e consultar ou corrigir o histórico.
 - Usar jardins, catálogo e cuidados offline, com os dados salvos no aparelho.
 
-Não há conta ou sincronização entre celulares. Identificar fotos exige internet; imagens remotas do catálogo podem não carregar offline. As orientações são informações da espécie: a foto não mede saúde, água ou luz. **Realidade aumentada: em breve.**
+A conta é opcional nos ambientes com Supabase Auth configurado. Os jardins ainda ficam no aparelho. Identificar fotos exige internet; imagens remotas do catálogo podem não carregar offline. As orientações são informações da espécie: a foto não mede saúde, água ou luz. **Realidade aumentada: em breve.**
 
 ## Testar e contribuir
 

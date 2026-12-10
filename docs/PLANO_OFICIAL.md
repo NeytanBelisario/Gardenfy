@@ -45,8 +45,9 @@ Regras complementares:
 | **1.3.2** | Página da planta: timer de rega, luz/adubação e histórico em linha do tempo | `entregue` em `develop` ([PR #34](https://github.com/NeytanBelisario/Gardenfy/pull/34)) | P |
 | **1.3.3** | Tela do jardim: topo com degradê, atalhos, cards com próxima rega e timer, ordem por urgência | `entregue` em `develop` ([PR #35](https://github.com/NeytanBelisario/Gardenfy/pull/35)) | P |
 | **1.3.4** | Relatório de falhas com o Sentry, sem dados pessoais | `concluída` em `fix/sentry-1.3.4`; PR para `develop` | P |
-| **1.4.0** | Conta e sincronização (login, backup na nuvem, exclusão de conta) | `planejada (1.4.0)` | G |
-| **1.5.0** | Moedas, conquistas e perfil | `planejada (1.5.0)` | G |
+| **1.4.0** | Conta e sincronização (login, backup na nuvem, exclusão de conta) | `em andamento` ([pendências](releases/1.4.0.md)) | G |
+| **1.4.1** | Login com Google como opção de acesso à conta | `em preparação` ([pendências](releases/1.4.1.md)) | P |
+| **1.5.0** | Pontos, conquistas e perfil | `em andamento` (branch inclui a 1.4) | G |
 | **1.6.0** | Saúde da planta (análise por foto) | `planejada (1.6.0)` | G |
 | **2.0.0** | Lançamento na Play Store + Gardenfy Plus (planos pagos, teste grátis) | `planejada (2.0.0)` | G |
 | **2.1.0** | Ranks e ligas | `planejada (2.1.0)` | M |
@@ -141,7 +142,7 @@ Cada feature tem objetivo, escopo da primeira entrega, o que fica fora, arquitet
 **Objetivo:** dados que não se perdem e uma identidade para moedas, perfil e compras.
 
 **Escopo:**
-- **Supabase Auth:** login com Google (o mais simples no Android) e e-mail com link mágico. Login **opcional**: o app continua funcionando localmente sem conta.
+- **Supabase Auth:** cadastro com nome de usuário, e-mail e senha; entrada por e-mail e senha e recuperação por código. Login **opcional**: o app continua funcionando localmente sem conta.
 - **Modelo:** tabelas `profiles`, `gardens`, `plants`, `care_events` e `plant_photos` (Storage) com RLS por `auth.uid()`.
 - **Sincronização offline-first:** o aparelho continua sendo a fonte da verdade no uso. As mudanças vão para uma fila e sobem quando há rede. Conflito resolvido por `updatedAt` (último a gravar vence), com eventos de cuidado só acrescentados, nunca sobrescritos.
 - **Migração:** ao criar a conta, o que já está no aparelho sobe para a nuvem sem perda (com teste de migração).
@@ -150,15 +151,17 @@ Cada feature tem objetivo, escopo da primeira entrega, o que fica fora, arquitet
 
 **Riscos:** é a mudança mais delicada do plano (persistência). Pede testes de migração e de conflito e um plano de rollback. No Supabase free, o projeto pausa depois de uma semana sem atividade e os limites de banco e Storage são baixos. Para produção, avaliar o plano Pro.
 
-**Precisa do usuário:** projeto OAuth no Google Cloud (SHA-1 da assinatura de produção), decidir os métodos de login e confirmar a assinatura definitiva do Android (pendência que vem da 1.0).
+**Precisa do usuário:** configurar o envio de e-mail de autenticação no Supabase e confirmar a assinatura definitiva do Android (pendência que vem da 1.0).
 
 **Paralelo:** criar a conta de desenvolvedor da Play e começar o **teste fechado** nesta versão.
 
-### 1.5.0 — Moedas, conquistas e perfil
+### 1.5.0 — Pontos, conquistas e perfil
 
-**Objetivo:** recompensar o cuidado constante e trazer a pessoa de volta todo dia.
+Primeira etapa: progresso no Perfil com cuidados registrados, sequência e marcos calculados a partir do acervo do aparelho. O saldo no servidor depende da base de contas e da sincronização de cuidados.
 
-**Escopo:**
+**Implementação local:** o Perfil mostra o saldo único de pontos e abre Recompensas. Cada rega devida ou atrasada vale 2 pontos (até cinco plantas por dia), e concluir as regas do dia libera um bônus de 5 pontos. O catálogo aplica personalizações no próprio app. A conta e a sincronização dos pontos ficam para integração com o histórico de cuidados.
+
+**Proposta original para referência:**
 - **Duas moedas, papéis diferentes:**
   - **XP** (não se gasta): define o nível do perfil.
   - **Sementes** 🌱 (se gastam): a moeda de troca.
@@ -175,7 +178,7 @@ Cada feature tem objetivo, escopo da primeira entrega, o que fica fora, arquitet
 
 **Riscos:** fraude (regas falsas). Mitigação: só a rega devida rende, há teto diário e a regra está no servidor. Também existe o risco de a recompensa substituir a motivação real: a moeda deve reforçar o cuidado, não virar o objetivo.
 
-**Precisa do usuário:** valores da economia (quanto vale cada ação e quanto custa cada item), a lista de itens cosméticos e a arte dos itens.
+**Proposta inicial:** valores, preços e primeiro catálogo estão nas [notas da 1.5.0](releases/1.5.0.md). O [mockup](mockup-recompensas.html) testa um saldo único de pontos para a rega devida, o bônus do dia e as trocas. A arte final e a integração com a conta ainda estão pendentes.
 
 ### 1.6.0 — Saúde da planta
 
@@ -274,6 +277,10 @@ Toda ideia nova entra aqui. Depois da análise, ganha versão na linha do tempo.
 
 | Data | Ideia | Status | Versão | Notas |
 |---|---|---|---|---|
+| 10/12/2026 | Usar um único saldo de pontos nas recompensas | `em andamento` | 1.5.0 | Implementado no aparelho, integração com a conta pendente |
+| 07/12/2026 | Melhorar mensagens de acesso e opções de tentar novamente, trocar conta e voltar ao jardim | `ideia` | — | Candidata a um ajuste curto de contas |
+| 07/12/2026 | Mostrar métodos de acesso no Perfil e orientar quem já tem conta com o mesmo e-mail | `ideia` | — | Depende de validar no Supabase a identidade da conta existente |
+| 07/12/2026 | Mostrar estado e horário da última sincronização, com ação de tentar novamente | `ideia` | — | Depende da sincronização da 1.4.0 |
 | 08/11/2026 | Estimativa de cuidados por IA a partir do Pl@ntNet | `entregue` | 1.2.0 | Função ativa em produção desde 10/11 |
 | 09/11/2026 | Login / conta persistente | `planejada` | 1.4.0 | Base de moedas, ranks e planos |
 | 09/11/2026 | Sistema de moedas e recompensas | `planejada` | 1.5.0 | XP + Sementes, livro-razão no servidor |
@@ -300,14 +307,29 @@ Modelo para uma ideia nova:
 |---|---|
 | 1.3.1 | Revisar a [política de privacidade](PRIVACY.md) |
 | 1.3.4 | Bloquear IP no painel do Sentry (DSN e token já estão no EAS) |
-| 1.4.0 | OAuth Google, assinatura Android definitiva, conta Play Console e 12+ testadores |
-| 1.5.0 | Valores da economia e itens cosméticos |
+| 1.4.0 | Provedor de e-mail do Supabase Auth, assinatura Android definitiva, conta Play Console e 12+ testadores |
+| 1.5.0 | Revisar a proposta de economia e a arte dos cosméticos antes da publicação |
 | 1.6.0 | Escolha do provedor de saúde, orçamento de IA e validação no celular de tudo desde a 1.1.0 |
 | 2.0.0 | Merchant da Play, preços e conteúdo do Plus |
 | 2.2.0 | Floriculturas parceiras e modelo de comissão |
 
 ## 9. Histórico de decisões
 
+- **10/12/2026** — O usuário aprovou implementar pontos com saldo no Perfil, ganhos no Para hoje e uma tela de Recompensas. A primeira etapa usa o armazenamento local dos jardins.
+
+- **08/12/2026** — A pedido do usuário, `feat/account-sync-1.4.0` (PR #37) foi integrada por merge em `feat/profile-progress-1.5.0` (PR #38): a 1.5.0 segue com as contas da 1.4.0/1.4.1 incluídas, já que XP e Sementes dependem delas. Sem reescrita de histórico. Pendências da 1.4 (sincronização, migração do acervo e testes com Supabase de teste) continuam valendo.
+
+- **07/12/2026** — Usuário delegou a proposta inicial de economia e interface da 1.5.0. Valores e catálogo foram registrados nas notas, com um mockup para experimentar o ciclo de ganhar e gastar Sementes.
+
+- **07/12/2026** — Usuário decidiu pular a 1.4.2 e começar pela 1.5.0. As ideias de usabilidade continuam disponíveis para avaliação futura. A primeira etapa da 1.5.0 usa os dados locais para mostrar progresso no Perfil.
+
+- **07/12/2026** — Versão da branch ajustada para 1.4.1, com pendências da 1.4.0 e 1.4.1 registradas nas notas de cada versão. Sugestões para um ajuste futuro ficam na Caixa de ideias.
+
+- **07/12/2026** — Integração Google iniciada no PR de contas a pedido do usuário, com os testes de ponta a ponta e o fechamento da 1.4.0 pendentes.
+
+- **07/12/2026** — Login com Google planejado para a 1.4.1, após o fechamento da 1.4.0. O fluxo por e-mail e senha continua disponível.
+
+- **07/12/2026** — Início da 1.4.0 com cadastro por nome de usuário, e-mail e senha. O nome de usuário é de exibição. Validação no painel do Sentry fica para um build Android posterior.
 - **16/11/2026** — Usuário criou a conta no Sentry e pediu a configuração como 1.3.4, em `fix/sentry-1.3.4` a partir de `develop` (`2c99623`, PR #35 da 1.3.3 já integrado). Configuração feita à mão em vez do `@sentry/wizard`, que exige login interativo. Somente relatório de falhas, sem IP, desempenho ou replay; métricas de uso ficam para depois. Versão 1.3.4 e `versionCode` 5; sem build ou OTA.
 - **13/11/2026** — PR #34 (1.3.2) integrado em `develop` com autorização do usuário. 1.3.3 (tela do jardim) desenvolvida em `fix/garden-screen-1.3.3` a partir de `develop` (`94e8d5a`), com revisão visual do usuário no web local; ajustes pedidos: "Plantas do jardim" em vez de "Minhas plantas" e sem contagem de plantas no topo. Usuário fechou a 1.3.3 e autorizou integrar em `develop`. Versão 1.3.3 e `versionCode` 4 preparados; sem build ou OTA. Estatísticas e agenda da semana vão para a Caixa de ideias.
 - **13/11/2026** — Usuário aprovou a proposta de reorganização da página da planta e autorizou desenvolver a 1.3.2. Implementação em `fix/plant-details-1.3.2`, partindo de `develop` (`cbb62d2`). O PR #32 permanece independente: documenta o APK anterior e não é dependência de código desta interface. Versão 1.3.2 e `versionCode` 3 preparados para futuro build; nenhum OTA ou build distribuído nesta tarefa. Primeira implementação revertida e refeita com revisão visual do usuário: o ciclo virou timer de dias em segmentos (em vez de barra de progresso), edição foi para um lápis junto ao nome e o histórico virou linha do tempo.

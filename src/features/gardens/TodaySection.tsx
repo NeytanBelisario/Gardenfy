@@ -12,6 +12,9 @@ import { remindersSupported } from '../reminders/scheduler';
 import { useReminderSettings, useReminderSettingsLoaded } from '../reminders/settings';
 import { colors } from '../../theme/tokens';
 import { usePopOnTrue } from '../../hooks/usePopOnTrue';
+import { claimDailyBonus, useGardensState } from './store';
+import { DAILY_BONUS_POINTS, dailyBonusStatus, pointsForWater, rewardDay } from './rewards';
+import { showSuccessToast } from '../../components/shell/successToastStore';
 
 const COLLAPSED_COUNT = 4;
 
@@ -28,15 +31,30 @@ function nextLabel(next: TodayPlant) {
 export function TodaySection({ gardens }: { gardens: GardenDetails[] }) {
   const router = useRouter();
   const [expanded, setExpanded] = useState(false);
+  const [claiming, setClaiming] = useState(false);
+  const { rewards } = useGardensState();
   const reminders = useReminderSettings();
   const remindersLoaded = useReminderSettingsLoaded();
   const now = new Date();
   const { due, tracked, next } = getTodayOverview(gardens, now);
+  const day = rewardDay(now);
+  const bonus = dailyBonusStatus(rewards, gardens, now);
   // Pequena comemoração quando a última planta do dia é regada.
   const pop = usePopOnTrue(!!tracked && !due.length);
   if (!gardens.some((garden) => garden.plantCount > 0)) return null;
   const visible = expanded ? due : due.slice(0, COLLAPSED_COUNT);
   const open = (gardenId: string, plantId: string) => router.push({ pathname: '/gardens/[id]/plants/[plantId]', params: { id: gardenId, plantId } });
+  const claim = async () => {
+    setClaiming(true);
+    try {
+      await claimDailyBonus();
+      showSuccessToast('Bônus resgatado', `Você ganhou ${DAILY_BONUS_POINTS} pontos.`);
+    } catch (cause) {
+      showSuccessToast('Não foi possível resgatar', cause instanceof Error ? cause.message : 'Tente novamente.', { tone: 'error' });
+    } finally {
+      setClaiming(false);
+    }
+  };
 
   return (
     <View style={styles.card}>
@@ -56,6 +74,7 @@ export function TodaySection({ gardens }: { gardens: GardenDetails[] }) {
         <View style={styles.list}>
           {visible.map(({ garden, plant, status }, index) => {
             const late = status.state === 'overdue';
+            const points = pointsForWater(rewards, day, garden.id, plant.id);
             return (
               <View key={garden.id + '-' + plant.id} style={[styles.row, index > 0 && styles.divider]}>
                 <Pressable accessibilityRole="button" accessibilityLabel={'Abrir ' + plant.name + ', ' + garden.name + '. ' + describeWaterStatus(status)}
@@ -71,7 +90,10 @@ export function TodaySection({ gardens }: { gardens: GardenDetails[] }) {
                     </View>
                   </View>
                 </Pressable>
-                <WaterNowButton gardenId={garden.id} plant={plant} urgent />
+                <View style={styles.waterAction}>
+                  <WaterNowButton gardenId={garden.id} plant={plant} urgent points={points} />
+                  {points > 0 ? <Text accessible={false} style={styles.points}>+{points} pontos</Text> : null}
+                </View>
               </View>
             );
           })}
@@ -90,6 +112,15 @@ export function TodaySection({ gardens }: { gardens: GardenDetails[] }) {
             : next ? nextLabel(next) : 'Registre a primeira rega das plantas para ver as próximas aqui.'}</Text>
         </View>
       )}
+      {bonus === 'available' ? (
+        <Pressable accessibilityRole="button" accessibilityState={{ disabled: claiming, busy: claiming }} disabled={claiming}
+          onPress={claim} style={({ pressed }) => [styles.bonus, pressed && styles.pressed]}>
+          <Ionicons name="gift-outline" size={20} color={colors.onInk} />
+          <Text style={styles.bonusText}>{claiming ? 'Resgatando…' : `Resgatar bônus do dia · +${DAILY_BONUS_POINTS} pontos`}</Text>
+        </Pressable>
+      ) : null}
+      {bonus === 'pending' ? <Text style={styles.calmText}>Conclua as regas de hoje para liberar {DAILY_BONUS_POINTS} pontos de bônus.</Text> : null}
+      {bonus === 'claimed' ? <Text style={styles.points}>Bônus do dia resgatado · +{DAILY_BONUS_POINTS} pontos</Text> : null}
       {remindersSupported && remindersLoaded && !reminders.enabled && tracked ? (
         <Pressable accessibilityRole="button" accessibilityLabel="Ativar lembretes de rega" onPress={() => router.push('/profile')} style={({ pressed }) => [styles.invite, pressed && styles.pressed]}>
           <Ionicons name="notifications-outline" size={18} color={colors.sun} />
@@ -127,6 +158,10 @@ const styles = StyleSheet.create({
   pillTextToday: { color: '#8a5f00' },
   pillTextLate: { color: '#a3321f' },
   garden: { flexShrink: 1, fontSize: 12, color: colors.text },
+  waterAction: { alignItems: 'center', gap: 4 },
+  points: { fontSize: 13, color: colors.accentStrong, fontWeight: '800' },
+  bonus: { minHeight: 48, borderRadius: 16, padding: 12, gap: 8, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.ink },
+  bonusText: { flex: 1, color: colors.onInk, fontSize: 15, fontWeight: '800' },
   more: { flexDirection: 'row', alignSelf: 'center', alignItems: 'center', gap: 4, minHeight: 40, paddingHorizontal: 12 },
   moreText: { fontSize: 14, fontWeight: '700', color: colors.water },
   calm: { gap: 4, padding: 14, borderRadius: 18, backgroundColor: colors.surface },

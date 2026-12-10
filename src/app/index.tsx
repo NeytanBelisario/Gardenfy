@@ -36,7 +36,7 @@ function GardenCard({ garden }: { garden: GardenDetails }) {
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { gardens } = useGardensState();
+  const { gardens, rewards } = useGardensState();
   const { navbarHidden, handleNavbarScroll } = useNavbarVisibilityOnScroll();
   const [streakOpen, setStreakOpen] = useState(false);
   const streak = getStreak(gardens);
@@ -45,7 +45,7 @@ export default function HomeScreen() {
       <AppHeader mode="menu" />
       <ScrollView showsVerticalScrollIndicator={false} scrollEventThrottle={16}
         onScroll={event => handleNavbarScroll(event.nativeEvent.contentOffset.y)} contentContainerStyle={styles.content}>
-        <View style={styles.hero}>
+        <View style={[styles.hero, rewards.redeemed.includes('greenhouse') && styles.greenhouse]}>
           <Text style={styles.eyebrow}>UM POUCO DE VERDE, TODOS OS DIAS</Text>
           <Text style={styles.heroTitle}>Seu espaço para cultivar.</Text>
           <Text style={styles.heroText}>Reúna suas plantas e acompanhe cada cuidado, no seu ritmo.</Text>
@@ -86,6 +86,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { width: '100%', maxWidth: 720, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 12, paddingBottom: 140, gap: 16 },
   hero: { backgroundColor: colors.ink, borderRadius: 28, padding: 26, gap: 12 },
+  greenhouse: { backgroundColor: colors.greenhouse },
   eyebrow: { color: '#c4d9b9', fontSize: 10, fontWeight: '800', letterSpacing: 1.5 },
   heroTitle: { color: colors.onInk, fontSize: 32, lineHeight: 38, fontWeight: '800', letterSpacing: -1 },
   heroText: { color: '#d6e2d0', fontSize: 15, lineHeight: 23, maxWidth: 420 },
