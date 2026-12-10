@@ -178,7 +178,7 @@ Primeira etapa: progresso no Perfil com cuidados registrados, sequência e marco
 
 **Riscos:** fraude (regas falsas). Mitigação: só a rega devida rende, há teto diário e a regra está no servidor. Também existe o risco de a recompensa substituir a motivação real: a moeda deve reforçar o cuidado, não virar o objetivo.
 
-**Proposta inicial:** valores, preços e primeiro catálogo estão nas [notas da 1.5.0](releases/1.5.0.md). O [mockup](mockup-recompensas.html) permite simular uma rega devida, concluir o Para hoje e gastar Sementes. A arte final e a integração com a conta ainda estão pendentes.
+**Proposta inicial:** valores, preços e primeiro catálogo estão nas [notas da 1.5.0](releases/1.5.0.md). O [mockup](mockup-recompensas.html) testa um saldo único de pontos para a rega devida, o bônus do dia e as trocas. A arte final e a integração com a conta ainda estão pendentes.
 
 ### 1.6.0 — Saúde da planta
 
@@ -277,6 +277,7 @@ Toda ideia nova entra aqui. Depois da análise, ganha versão na linha do tempo.
 
 | Data | Ideia | Status | Versão | Notas |
 |---|---|---|---|---|
+| 10/12/2026 | Usar um único saldo de pontos nas recompensas | `ideia` | — | Mockup com rega, bônus diário e troca por cosméticos |
 | 07/12/2026 | Melhorar mensagens de acesso e opções de tentar novamente, trocar conta e voltar ao jardim | `ideia` | — | Candidata a um ajuste curto de contas |
 | 07/12/2026 | Mostrar métodos de acesso no Perfil e orientar quem já tem conta com o mesmo e-mail | `ideia` | — | Depende de validar no Supabase a identidade da conta existente |
 | 07/12/2026 | Mostrar estado e horário da última sincronização, com ação de tentar novamente | `ideia` | — | Depende da sincronização da 1.4.0 |

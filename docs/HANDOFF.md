@@ -2,6 +2,13 @@
 
 Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não armazene credenciais ou configurações privadas.
 
+## Sessão de 10/12/2026 — mockup de pontos
+
+- **Branch / PR:** revisão do mockup da 1.5.0 em `feat/profile-progress-1.5.0` (PR #38).
+- **Feito:** saldo único, rega de 2 pontos, bônus de 5 pontos e indicação dos pontos que faltam para cada troca.
+- **Checks:** fluxo de rega, bônus, troca e reinício validado com DOM simulado, incluindo tentativas duplicadas. Servidor local entregou o HTML atualizado.
+- **Próximo passo:** revisar a experiência do mockup antes de definir a economia que será integrada ao app.
+
 ## Sessão de 08/12/2026 — 1.4 integrada na branch da 1.5
 
 - **Branch / PR:** `feat/account-sync-1.4.0` (PR #37) integrada por merge em `feat/profile-progress-1.5.0` (PR #38), a pedido do usuário. A 1.5.0 segue com as contas incluídas; versão dos manifestos em 1.4.1, `versionCode` 6, vinda da 1.4.
