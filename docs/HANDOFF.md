@@ -2,6 +2,13 @@
 
 Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não armazene credenciais ou configurações privadas.
 
+## Sessão de 10/12/2026 — pontos no app
+
+- **Branch / PR:** `feat/profile-progress-1.5.0` (PR #38).
+- **Feito:** regas elegíveis e bônus em Para hoje, saldo no Perfil e tela de Recompensas. As trocas aplicam as personalizações e são gravadas junto do saldo no armazenamento local dos jardins.
+- **Validação web:** Chromium com viewport de 390 × 844. Rega, bônus, saldo no Perfil, resgate e persistência após recarregar passaram.
+- **Pendências:** revisão visual pelo usuário e integração com a conta após sincronizar o histórico de cuidados.
+
 ## Sessão de 10/12/2026 — mockup de pontos
 
 - **Branch / PR:** revisão do mockup da 1.5.0 em `feat/profile-progress-1.5.0` (PR #38).

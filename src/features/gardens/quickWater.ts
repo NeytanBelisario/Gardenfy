@@ -1,5 +1,5 @@
 import { showSuccessToast } from '../../components/shell/successToastStore';
-import { deletePlantCare, recordPlantCare } from './store';
+import { deletePlantCare, getWaterPointsEarned, recordPlantCare } from './store';
 import { describeWateringPlan, getWateringPlan } from './watering';
 import type { GardenPlant } from './types';
 
@@ -8,7 +8,10 @@ export async function quickWater(gardenId: string, plant: GardenPlant) {
   try {
     const record = await recordPlantCare(gardenId, plant.id, 'water');
     const plan = getWateringPlan(plant);
-    showSuccessToast('Rega registrada', plan ? plant.name + ' · ' + describeWateringPlan(plan).split(' · ')[0].toLowerCase() : plant.name, {
+    const pointsEarned = getWaterPointsEarned(record.id);
+    const detail = pointsEarned ? `${plant.name} · +${pointsEarned} pontos`
+      : plan ? plant.name + ' · ' + describeWateringPlan(plan).split(' · ')[0].toLowerCase() : plant.name;
+    showSuccessToast('Rega registrada', detail, {
       tone: 'water',
       action: {
         label: 'Desfazer',

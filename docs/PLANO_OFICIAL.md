@@ -47,7 +47,7 @@ Regras complementares:
 | **1.3.4** | Relatório de falhas com o Sentry, sem dados pessoais | `concluída` em `fix/sentry-1.3.4`; PR para `develop` | P |
 | **1.4.0** | Conta e sincronização (login, backup na nuvem, exclusão de conta) | `em andamento` ([pendências](releases/1.4.0.md)) | G |
 | **1.4.1** | Login com Google como opção de acesso à conta | `em preparação` ([pendências](releases/1.4.1.md)) | P |
-| **1.5.0** | Moedas, conquistas e perfil | `em andamento` (branch inclui a 1.4) | G |
+| **1.5.0** | Pontos, conquistas e perfil | `em andamento` (branch inclui a 1.4) | G |
 | **1.6.0** | Saúde da planta (análise por foto) | `planejada (1.6.0)` | G |
 | **2.0.0** | Lançamento na Play Store + Gardenfy Plus (planos pagos, teste grátis) | `planejada (2.0.0)` | G |
 | **2.1.0** | Ranks e ligas | `planejada (2.1.0)` | M |
@@ -155,13 +155,13 @@ Cada feature tem objetivo, escopo da primeira entrega, o que fica fora, arquitet
 
 **Paralelo:** criar a conta de desenvolvedor da Play e começar o **teste fechado** nesta versão.
 
-### 1.5.0 — Moedas, conquistas e perfil
+### 1.5.0 — Pontos, conquistas e perfil
 
 Primeira etapa: progresso no Perfil com cuidados registrados, sequência e marcos calculados a partir do acervo do aparelho. O saldo no servidor depende da base de contas e da sincronização de cuidados.
 
-**Objetivo:** recompensar o cuidado constante e trazer a pessoa de volta todo dia.
+**Implementação local:** o Perfil mostra o saldo único de pontos e abre Recompensas. Cada rega devida ou atrasada vale 2 pontos (até cinco plantas por dia), e concluir as regas do dia libera um bônus de 5 pontos. O catálogo aplica personalizações no próprio app. A conta e a sincronização dos pontos ficam para integração com o histórico de cuidados.
 
-**Escopo:**
+**Proposta original para referência:**
 - **Duas moedas, papéis diferentes:**
   - **XP** (não se gasta): define o nível do perfil.
   - **Sementes** 🌱 (se gastam): a moeda de troca.
@@ -277,7 +277,7 @@ Toda ideia nova entra aqui. Depois da análise, ganha versão na linha do tempo.
 
 | Data | Ideia | Status | Versão | Notas |
 |---|---|---|---|---|
-| 10/12/2026 | Usar um único saldo de pontos nas recompensas | `ideia` | — | Mockup com rega, bônus diário e troca por cosméticos |
+| 10/12/2026 | Usar um único saldo de pontos nas recompensas | `em andamento` | 1.5.0 | Implementado no aparelho, integração com a conta pendente |
 | 07/12/2026 | Melhorar mensagens de acesso e opções de tentar novamente, trocar conta e voltar ao jardim | `ideia` | — | Candidata a um ajuste curto de contas |
 | 07/12/2026 | Mostrar métodos de acesso no Perfil e orientar quem já tem conta com o mesmo e-mail | `ideia` | — | Depende de validar no Supabase a identidade da conta existente |
 | 07/12/2026 | Mostrar estado e horário da última sincronização, com ação de tentar novamente | `ideia` | — | Depende da sincronização da 1.4.0 |
@@ -314,6 +314,8 @@ Modelo para uma ideia nova:
 | 2.2.0 | Floriculturas parceiras e modelo de comissão |
 
 ## 9. Histórico de decisões
+
+- **10/12/2026** — O usuário aprovou implementar pontos com saldo no Perfil, ganhos no Para hoje e uma tela de Recompensas. A primeira etapa usa o armazenamento local dos jardins.
 
 - **08/12/2026** — A pedido do usuário, `feat/account-sync-1.4.0` (PR #37) foi integrada por merge em `feat/profile-progress-1.5.0` (PR #38): a 1.5.0 segue com as contas da 1.4.0/1.4.1 incluídas, já que XP e Sementes dependem delas. Sem reescrita de histórico. Pendências da 1.4 (sincronização, migração do acervo e testes com Supabase de teste) continuam valendo.
 

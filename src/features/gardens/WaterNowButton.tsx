@@ -8,7 +8,7 @@ import { colors } from '../../theme/tokens';
 import { usePopOnTrue } from '../../hooks/usePopOnTrue';
 
 /** Round one-tap watering button; shows a check once the plant was watered today. */
-export function WaterNowButton({ gardenId, plant, urgent = false }: { gardenId: string; plant: GardenPlant; urgent?: boolean }) {
+export function WaterNowButton({ gardenId, plant, urgent = false, points = 0 }: { gardenId: string; plant: GardenPlant; urgent?: boolean; points?: number }) {
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
   const done = wateredToday(plant);
@@ -19,7 +19,7 @@ export function WaterNowButton({ gardenId, plant, urgent = false }: { gardenId: 
     try { await quickWater(gardenId, plant); } finally { busyRef.current = false; setBusy(false); }
   };
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={done ? plant.name + ' já foi regada hoje' : 'Registrar rega de ' + plant.name}
+    <Pressable accessibilityRole="button" accessibilityLabel={done ? plant.name + ' já foi regada hoje' : 'Registrar rega de ' + plant.name + (points ? `, mais ${points} pontos` : '')}
       accessibilityState={{ disabled: done || busy, busy }} disabled={done || busy} onPress={press} hitSlop={6}
       style={({ pressed }) => [styles.button, urgent && !done && styles.urgent, done && styles.done, pressed && styles.pressed]}>
       {busy ? <ActivityIndicator size="small" color={urgent ? colors.onInk : colors.water} />
