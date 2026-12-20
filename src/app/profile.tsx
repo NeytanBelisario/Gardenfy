@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { AppHeader } from '../components/shell/AppHeader';
 import { AppNavbar } from '../components/shell/AppNavbar';
@@ -15,6 +15,12 @@ import { pointBalance } from '../features/gardens/rewards';
 
 export default function ProfileScreen() {
   const router = useRouter();
+  const { section } = useLocalSearchParams<{ section?: string }>();
+  const scroll = useRef<ScrollView>(null);
+  const [remindersY, setRemindersY] = useState<number | null>(null);
+  useEffect(() => {
+    if (section === 'reminders' && remindersY !== null) scroll.current?.scrollTo({ y: remindersY, animated: true });
+  }, [section, remindersY]);
   const { session } = useAccount();
   const { gardens, rewards } = useGardensState();
   const points = Math.max(0, pointBalance(rewards));
@@ -23,7 +29,7 @@ export default function ProfileScreen() {
   return (
     <View style={styles.screen}>
       <AppHeader mode="menu" />
-      <ScrollView showsVerticalScrollIndicator={false} scrollEventThrottle={16}
+      <ScrollView ref={scroll} showsVerticalScrollIndicator={false} scrollEventThrottle={16}
         onScroll={event => handleNavbarScroll(event.nativeEvent.contentOffset.y)} contentContainerStyle={styles.content}>
         <View style={styles.hero}>
           <View style={[styles.icon, rewards.redeemed.includes('foliage') && styles.foliage]}><Ionicons name="leaf-outline" size={36} color={colors.ink} /></View>
@@ -45,7 +51,7 @@ export default function ProfileScreen() {
           </Pressable>
         </View>
         <ProfileProgressCard gardens={gardens} />
-        <RemindersCard />
+        <View onLayout={event => setRemindersY(event.nativeEvent.layout.y)}><RemindersCard /></View>
         <View style={styles.card}>
           <Ionicons name="phone-portrait-outline" size={24} color={colors.accent} />
           <Text style={styles.cardTitle}>Seu jardim acompanha você</Text>

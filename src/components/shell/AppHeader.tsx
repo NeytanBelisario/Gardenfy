@@ -6,6 +6,7 @@ import {
   Modal,
   PanResponder,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -17,6 +18,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { setShellMenuOpen, useShellUi } from './shellUiStore';
 import { colors } from '../../theme/tokens';
+import { AccountAvatar } from '../../features/account/AccountAvatar';
+import { useAccount } from '../../features/account/AccountProvider';
+import { accountClient } from '../../features/account/auth';
+import { useGardensState } from '../../features/gardens/store';
+import { gardenCareCount } from '../../features/gardens/careActivity';
+import { getStreak, describeStreak } from '../../features/gardens/streak';
+import { pointBalance } from '../../features/gardens/rewards';
+import { showSuccessToast } from './successToastStore';
 
 const COLORS = {
   primary: colors.ink,
@@ -24,7 +33,7 @@ const COLORS = {
   surfaceLow: colors.surfaceWarm,
   textMuted: '#6b7469',
   white: colors.surface,
-  overlay: 'rgba(8, 18, 10, 0.22)',
+  overlay: 'rgba(8, 18, 10, 0.55)',
   brandCream: '#fdf9f3',
 } as const;
 
@@ -35,9 +44,12 @@ type AppHeaderProps = {
 };
 
 const menuItems = [
+  { label: 'Minha conta', icon: 'person-outline', route: '/account' },
+  { label: 'Perfil e conquistas', icon: 'trophy-outline', route: '/profile' },
+  { label: 'Notificações', icon: 'notifications-outline', route: '/profile', section: 'reminders' },
+  { label: 'Seus dados e privacidade', icon: 'shield-checkmark-outline', route: '/privacy' },
   { label: 'Meus jardins', icon: 'leaf-outline', route: '/' },
   { label: 'Criar jardim', icon: 'add-circle-outline', route: '/gardens/new' },
-  { label: 'Meu espaço', icon: 'person-outline', route: '/profile' },
   { label: 'Identificar por foto', icon: 'scan-outline', route: '/scan' },
   { label: 'AR · Em breve', icon: 'cube-outline', route: '/preview' },
 ] as const;
@@ -48,11 +60,17 @@ export function AppHeader({
   onPressLeading,
 }: AppHeaderProps) {
   const router = useRouter();
+  const { session } = useAccount();
+  const { gardens, rewards } = useGardensState();
+  const careCount = gardens.reduce((total, garden) => total + gardenCareCount(garden), 0);
+  const { current } = getStreak(gardens);
+  const points = Math.max(0, pointBalance(rewards));
+  const [signingOut, setSigningOut] = useState(false);
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const { menuOpen } = useShellUi();
   const [drawerVisible, setDrawerVisible] = useState(false);
-  const drawerWidth = Math.min(width * 0.82, 340);
+  const drawerWidth = Math.min(width * 0.9, 400);
   const drawerTranslateX = useRef(new Animated.Value(-drawerWidth)).current;
   const overlayOpacity = useRef(new Animated.Value(0)).current;
 
@@ -211,6 +229,20 @@ export function AppHeader({
     router.push('/profile');
   };
 
+  const handleSignOut = async () => {
+    if (!accountClient || signingOut) return;
+    setSigningOut(true);
+    try {
+      const { error } = await accountClient.auth.signOut({ scope: 'local' });
+      if (error) throw error;
+      animateClose();
+    } catch {
+      showSuccessToast('Não foi possível sair', 'Confira sua conexão e tente novamente.', { tone: 'error' });
+    } finally {
+      setSigningOut(false);
+    }
+  };
+
   return (
     <>
       {mode === 'menu' ? (
@@ -239,23 +271,39 @@ export function AppHeader({
               },
             ]}
           >
-            <View style={styles.drawerProfileCard}>
-              <View style={styles.drawerAvatar}>
-                <Image source={require('../../../assets/brand/gardenfy-mark.png')} style={styles.drawerMark} resizeMode="contain" accessibilityIgnoresInvertColors />
-              </View>
-              <View style={styles.drawerCopy}>
-                <Text style={styles.drawerName}>Seu espaço verde</Text>
-                <Text style={styles.drawerRole}>Um cuidado de cada vez.</Text>
-              </View>
+            <View style={styles.drawerHeading}>
+              <AccountAvatar size={52} />
+              <Text accessibilityRole="header" style={styles.drawerHeadingText}>Meu perfil</Text>
+              <Pressable accessibilityRole="button" accessibilityLabel="Fechar menu" onPress={handleCloseMenu} style={styles.headerIconButton}>
+                <Ionicons name="close" size={30} color={COLORS.primary} />
+              </Pressable>
             </View>
-
+            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.drawerContent, { paddingBottom: insets.bottom + 24 }]}>
+              <View style={styles.drawerProfileCard}>
+                <View style={styles.drawerAvatar}>
+                  <Image source={require('../../../assets/brand/gardenfy-mark.png')} style={styles.drawerMark} resizeMode="contain" accessibilityIgnoresInvertColors />
+                </View>
+                <View style={styles.drawerCopy}>
+                  <Text style={styles.drawerName}>Seu progresso</Text>
+                  <Text style={styles.drawerRole}>{careCount} {careCount === 1 ? 'cuidado registrado' : 'cuidados registrados'}</Text>
+                  <Text style={styles.drawerRole}>Sequência atual · {describeStreak(current)}</Text>
+                </View>
+              </View>
+              <Pressable accessibilityRole="button" onPress={() => animateClose(() => router.push('/rewards'))} style={styles.drawerItem}>
+                <View style={styles.drawerItemIcon}><Ionicons name="wallet-outline" size={24} color={COLORS.primary} /></View>
+                <Text style={styles.drawerItemText}>Meus pontos</Text>
+                <Text style={styles.pointsBadge}>{points}</Text>
+              </Pressable>
             <View style={styles.drawerSection}>
               {menuItems.map((item) => (
                 <Pressable
-                  key={item.route}
+                  key={item.label}
                   accessibilityRole="button"
+                  accessibilityLabel={item.label}
                   style={styles.drawerItem}
-                  onPress={() => handleNavigate(item.route)}
+                  onPress={() => 'section' in item
+                    ? animateClose(() => router.push({ pathname: '/profile', params: { section: item.section } }))
+                    : handleNavigate(item.route)}
                 >
                   <View style={styles.drawerItemIcon}>
                     <Ionicons name={item.icon} size={20} color={COLORS.primary} />
@@ -265,12 +313,13 @@ export function AppHeader({
               ))}
             </View>
 
-            <View style={styles.drawerFooter}>
-              <Text style={styles.drawerFooterTitle}>Comece pelo catálogo</Text>
-              <Text style={styles.drawerFooterText}>
-                Adicione plantas ao jardim e registre seus cuidados. Seus dados ficam neste aparelho.
-              </Text>
-            </View>
+            {session ? <View style={styles.drawerFooter}>
+              <Pressable accessibilityRole="button" disabled={signingOut} onPress={() => { void handleSignOut(); }} style={styles.drawerItem}>
+                <View style={[styles.drawerItemIcon, styles.logoutIcon]}><Ionicons name="log-out-outline" size={24} color={colors.danger} /></View>
+                <Text style={[styles.drawerItemText, styles.logoutText]}>{signingOut ? 'Saindo…' : 'Sair da conta'}</Text>
+              </Pressable>
+            </View> : null}
+            </ScrollView>
           </Animated.View>
         </View>
       </Modal>
@@ -297,7 +346,7 @@ export function AppHeader({
         </View>
 
         <Pressable accessibilityRole="button" accessibilityLabel="Abrir meu espaço" style={styles.avatarWrap} onPress={handleProfilePress}>
-          <Ionicons name="person-outline" size={20} color={COLORS.primary} />
+          <AccountAvatar size={40} />
         </Pressable>
       </View>
     </>
@@ -326,10 +375,9 @@ const styles = StyleSheet.create({
     top: 0,
     bottom: 0,
     left: 0,
-    maxWidth: 340,
-    backgroundColor: COLORS.white,
-    paddingHorizontal: 18,
-    paddingBottom: 28,
+    maxWidth: 400,
+    backgroundColor: colors.background,
+    paddingHorizontal: 20,
     boxShadow: '6px 0px 18px rgba(0, 0, 0, 0.12)',
   },
   drawerProfileCard: {
@@ -338,11 +386,13 @@ const styles = StyleSheet.create({
     padding: 18,
     flexDirection: 'row',
     gap: 14,
+    alignItems: 'center',
+    minHeight: 130,
   },
   drawerAvatar: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
+    width: 64,
+    height: 64,
+    borderRadius: 32,
     backgroundColor: COLORS.brandCream,
     alignItems: 'center',
     justifyContent: 'center',
@@ -353,7 +403,7 @@ const styles = StyleSheet.create({
   },
   drawerCopy: {
     flex: 1,
-    gap: 3,
+    gap: 7,
   },
   drawerName: {
     color: COLORS.white,
@@ -366,48 +416,43 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   drawerSection: {
-    marginTop: 24,
-    gap: 10,
+    gap: 12,
   },
   drawerItem: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    paddingHorizontal: 8,
-    paddingVertical: 10,
-    borderRadius: 18,
+    paddingHorizontal: 14,
+    paddingVertical: 14,
+    borderRadius: 24,
     backgroundColor: COLORS.surfaceLow,
   },
   drawerItemIcon: {
-    width: 38,
-    height: 38,
-    borderRadius: 14,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: COLORS.surfaceHigh,
     alignItems: 'center',
     justifyContent: 'center',
   },
   drawerItemText: {
+    flex: 1,
     color: COLORS.primary,
     fontSize: 15,
     fontWeight: '800',
   },
   drawerFooter: {
-    marginTop: 'auto',
-    borderRadius: 22,
-    backgroundColor: COLORS.surfaceLow,
-    padding: 16,
-    gap: 6,
+    marginTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: colors.borderStrong,
+    paddingTop: 24,
   },
-  drawerFooterTitle: {
-    color: COLORS.primary,
-    fontSize: 14,
-    fontWeight: '900',
-  },
-  drawerFooterText: {
-    color: COLORS.textMuted,
-    fontSize: 13,
-    lineHeight: 18,
-  },
+  drawerHeading: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingBottom: 24 },
+  drawerHeadingText: { flex: 1, color: colors.ink, fontSize: 24, fontWeight: '800' },
+  drawerContent: { gap: 18 },
+  pointsBadge: { backgroundColor: colors.ink, color: colors.onInk, borderRadius: 20, paddingVertical: 7, paddingHorizontal: 16, fontWeight: '800', fontSize: 18 },
+  logoutText: { color: colors.danger },
+  logoutIcon: { backgroundColor: colors.dangerTint },
   header: {
     backgroundColor: 'rgba(251, 249, 245, 0.76)',
     paddingHorizontal: 18,

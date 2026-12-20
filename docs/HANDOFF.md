@@ -2,6 +2,14 @@
 
 Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não armazene credenciais ou configurações privadas.
 
+## Sessão de 20/12/2026 — foto da conta e menu da 1.5.0
+
+- **Branch / PR:** continuidade de `feat/profile-progress-1.5.0` (PR #38), conforme pedido de ajustes da versão em andamento. `develop` conferido e atualizado antes do trabalho.
+- **Feito:** avatar do cabeçalho e do menu com foto da conta Google e fallback. Menu pela esquerda com fechamento, rolagem, cuidados, sequência e pontos reais, acesso à conta, perfil/conquistas, notificações, privacidade e navegação existente. Sair encerra a sessão local, com feedback em falha.
+- **Checks:** `npm run check` (TypeScript, lint e 146 testes) e `git diff --check`. Chromium em 390 × 844 e 320 × 568 com inspeção de capturas, abertura/fechamento e navegação para recompensas e notificações. Foto e saída verificadas com sessão Google simulada e rede interceptada, sem operações em contas reais.
+- **Pendências:** revisão visual pelo usuário com sua conta Google e validação Android. Menu usa cuidados, sequência e pontos locais. Integração ao servidor continua pendente conforme notas da 1.5.0.
+- **Próximo passo:** testar no Expo Web em `http://localhost:8082` e revisar o PR #38.
+
 ## Sessão de 10/12/2026 — pontos no app
 
 - **Branch / PR:** `feat/profile-progress-1.5.0` (PR #38).

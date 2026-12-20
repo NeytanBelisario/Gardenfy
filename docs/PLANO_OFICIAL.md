@@ -315,6 +315,8 @@ Modelo para uma ideia nova:
 
 ## 9. Histórico de decisões
 
+- **20/12/2026** — Usuário pediu foto da conta Google no cabeçalho e menu lateral inspirado na referência enviada, pela esquerda. Ajuste da 1.5.0 com progresso e pontos locais, atalhos para os fluxos existentes e saída da conta. Revisão visual do usuário pendente.
+
 - **10/12/2026** — O usuário aprovou implementar pontos com saldo no Perfil, ganhos no Para hoje e uma tela de Recompensas. A primeira etapa usa o armazenamento local dos jardins.
 
 - **08/12/2026** — A pedido do usuário, `feat/account-sync-1.4.0` (PR #37) foi integrada por merge em `feat/profile-progress-1.5.0` (PR #38): a 1.5.0 segue com as contas da 1.4.0/1.4.1 incluídas, já que XP e Sementes dependem delas. Sem reescrita de histórico. Pendências da 1.4 (sincronização, migração do acervo e testes com Supabase de teste) continuam valendo.
