@@ -8,7 +8,7 @@ import { isPlantCandidate } from '../plant-identification/types';
 import { emptyRewards, rewardCatalog, type Rewards } from './rewards';
 
 export const GARDENS_STORAGE_KEY = '@gardenfy/gardens';
-export const GARDENS_SCHEMA_VERSION = 4;
+export const GARDENS_SCHEMA_VERSION = 5;
 
 export interface GardensStorage {
   getItem(key: string): Promise<string | null>;
@@ -90,6 +90,10 @@ function isPlant(value: unknown, nullable = true, historyRequired = true) {
     optional(value.wateringIntervalDays, isWateringInterval) &&
     optional(value.lightSpot, isLightSpot) &&
     optional(value.careEstimate, isCareEstimate) &&
+    optional(value.progressPhotos, (photos) => Array.isArray(photos) && photos.every((photo) =>
+      isRecord(photo) && isString(photo.id) && Boolean(photo.id) && isImage(photo.uri) && Boolean(photo.uri) &&
+      isHistoryDate(photo.occurredAt) && isString(photo.note) && photo.note.length <= 1000 &&
+      ['user', 'identification'].includes(String(photo.source))) && hasUniqueIds(photos)) &&
     isRecord(value.status) && isString(value.status.label) &&
     ['vital', 'stable', 'dry'].includes(String(value.status.tone)) && isMetrics(value.metrics, nullable) && (!historyRequired || isHistory(value.history));
 }
@@ -144,10 +148,10 @@ export function deserializeGardenData(raw: string | null): { gardens: GardenDeta
   } catch {
     throw new Error('Os dados salvos não puderam ser lidos. Eles foram preservados.');
   }
-  if (!isRecord(data) || ![1, 2, 3, GARDENS_SCHEMA_VERSION].includes(data.version as number)) {
+  if (!isRecord(data) || ![1, 2, 3, 4, GARDENS_SCHEMA_VERSION].includes(data.version as number)) {
     throw new Error('A versão dos dados salvos não é compatível com este app. Eles foram preservados.');
   }
-  if (!Array.isArray(data.gardens) || !data.gardens.every((garden) => isGarden(garden, data.version !== 1, data.version === 3 || data.version === GARDENS_SCHEMA_VERSION)) || !hasUniqueIds(data.gardens)) {
+  if (!Array.isArray(data.gardens) || !data.gardens.every((garden) => isGarden(garden, data.version !== 1, Number(data.version) >= 3)) || !hasUniqueIds(data.gardens)) {
     throw new Error('Os dados salvos estão incompletos ou inválidos. Eles foram preservados.');
   }
   let gardens = data.gardens;
@@ -178,6 +182,15 @@ export function deserializeGardenData(raw: string | null): { gardens: GardenDeta
           ? [buildAnalysisRecord(plant, `analysis-${plant.id}-legacy`)]
           : [],
       })),
+    }));
+  }
+  if (Number(data.version) < 5) {
+    gardens = gardens.map(garden => ({
+      ...garden,
+      plants: garden.plants.map(plant => plant.progressPhotos || plant.species?.source !== 'plantnet' || !plant.species.identifiedAt || !plant.imageUrl ? plant : {
+        ...plant,
+        progressPhotos: [{ id: `progress-legacy-${plant.id}`, uri: plant.imageUrl, occurredAt: plant.species.identifiedAt, note: '', source: 'identification' as const }],
+      }),
     }));
   }
   return { gardens, rewards: readRewards(data.rewards) };

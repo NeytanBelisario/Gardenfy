@@ -14,6 +14,7 @@ import { gardenCareCount } from '../../features/gardens/careActivity';
 import { compareWaterUrgency, getWaterStatus } from '../../features/gardens/watering';
 import { useGardenDetails } from '../../features/gardens/store';
 import { colors } from '../../theme/tokens';
+import { Button } from '../../components/ui/Button';
 
 /** The search box only earns its space once the list gets long. */
 const SEARCH_FROM = 6;
@@ -60,6 +61,8 @@ export default function GardenDetailsScreen() {
               </Pressable>
             </View>
 
+            <Button label="Agenda do jardim" icon="calendar-outline" variant="soft" style={{ marginTop: 16 }} onPress={() => router.push({ pathname: '/agenda', params: { id: garden.id } })} />
+            <Button label="Análise completa" icon="sparkles-outline" variant="secondary" style={{ marginTop: 12 }} onPress={() => router.push({ pathname: '/gardens/[id]/analysis', params: { id: garden.id } })} />
             <View style={styles.list}>
               <View style={styles.listHeader}>
                 <Text accessibilityRole="header" style={styles.heading}>Plantas do jardim</Text>

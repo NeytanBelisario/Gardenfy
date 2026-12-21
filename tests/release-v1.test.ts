@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createGardensStore } from '../src/features/gardens/storeCore';
-import { deserializeGardens, serializeGardens } from '../src/features/gardens/persistence';
+import { deserializeGardens, serializeGardens, GARDENS_SCHEMA_VERSION } from '../src/features/gardens/persistence';
 import { findPlantCareProfile, getPlantCareProfile } from '../src/features/gardens/careProfiles';
 import { plantCatalog } from '../src/features/gardens/catalog';
 import { gardenCareCount, lastPlantCare } from '../src/features/gardens/careActivity';
@@ -96,7 +96,7 @@ test('failed identification save keeps original photo, species, name and history
   assert.deepEqual(removed, ['gardenfy-photo:photo-test-2.jpg']);
 });
 
-test('reidentification preserves nickname, notes and care while cleaning only unused photo', async () => {
+test('reidentification preserves nickname, notes, care and photos in the evolution album', async () => {
   const { store, garden, removed } = await fixture();
   const plant = await store.savePlantIdentification(garden.id, candidate, 'file:///one.jpg', 'Apelido');
   await store.updatePlant(garden.id, plant.id, { name: 'Meu broto', subtitle: 'Presente' });
@@ -105,7 +105,8 @@ test('reidentification preserves nickname, notes and care while cleaning only un
   assert.equal(updated.name, 'Meu broto');
   assert.equal(updated.subtitle, 'Presente');
   assert.deepEqual(updated.history.map((entry) => entry.kind), ['identification', 'care', 'identification']);
-  assert.deepEqual(removed, [plant.imageUrl]);
+  assert.deepEqual(removed, []);
+  assert.deepEqual(updated.progressPhotos?.map(photo => photo.uri), [plant.imageUrl, updated.imageUrl]);
 });
 
 test('invalid candidates and blank names never save a photo or write storage', async () => {
@@ -119,7 +120,7 @@ test('invalid candidates and blank names never save a photo or write storage', a
   assert.deepEqual(removed, []);
 });
 
-test('v3 migration preserves all existing analysis and care entries and writes v4 on next save', async () => {
+test('v3 migration preserves all existing analysis and care entries and writes the current schema on next save', async () => {
   const { store, garden, getRaw } = await fixture();
   const plant = await store.addPlantToGarden(garden.id, plantCatalog[0]);
   await store.updatePlantAnalysis(garden.id, plant.id, { plantName: 'Monstera', health: 'Boa', vitality: 70, water: 3, light: 5, growthDays: 30 }, 'file:///legacy.jpg');
@@ -128,7 +129,7 @@ test('v3 migration preserves all existing analysis and care entries and writes v
   legacy.version = 3;
   const migrated = deserializeGardens(JSON.stringify(legacy));
   assert.deepEqual(migrated[0].plants[0].history, store.getSnapshot().gardens[0].plants[0].history);
-  assert.equal(JSON.parse(serializeGardens(migrated)).version, 4);
+  assert.equal(JSON.parse(serializeGardens(migrated)).version, GARDENS_SCHEMA_VERSION);
   assert.deepEqual(migrated[0].plants[0].history.map((entry) => entry.kind), ['analysis', 'care']);
 });
 

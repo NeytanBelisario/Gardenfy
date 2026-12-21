@@ -23,6 +23,7 @@ import { getWaterPointsEarned, recordPlantCare, useGardenDetails, useGardensStat
 import type { PlantCareType } from './types';
 import type { LightFit } from './careProfiles';
 import { colors } from '../../theme/tokens';
+import { Button } from '../../components/ui/Button';
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -103,6 +104,8 @@ export default function PlantDetailsScreen() {
             </View>
           </View>
 
+          <Button label="Evolução da planta" icon="images-outline" variant="soft" onPress={() => router.push({ pathname: '/gardens/[id]/plants/[plantId]/evolution', params: { id: garden.id, plantId: plant.id } })} />
+          <Button label="Visão geral da planta" icon="analytics-outline" variant="secondary" onPress={() => router.push({ pathname: '/gardens/[id]/analysis', params: { id: garden.id, plantId: plant.id } })} />
           <Text accessibilityRole="header" style={styles.heading}>Cuidados da planta</Text>
           <PlantWateringCard status={water} busy={locked} loading={estimateStatus === 'loading'} onAdjust={() => setIntervalOpen(true)} onWater={() => record('water')} />
 
