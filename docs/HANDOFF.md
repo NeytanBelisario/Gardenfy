@@ -2,6 +2,14 @@
 
 Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não armazene credenciais ou configurações privadas.
 
+## Sessão de 20/12/2026 — fechamento visual da 1.5.1
+
+- **Aceite:** usuário aprovou o resultado e pediu encerramento da versão visual. Etapa da 1.5.1 concluída e documentada, com integração do PR #38 pendente.
+- **Branch / backup:** `feat/profile-progress-1.5.0`; implementação `32a57b9`, validações `eec6ebd`. Base de retorno `29550d5` disponível em `origin/chore/backup-ui-before-redesign-1.5.1`.
+- **Checks da implementação:** TypeScript, lint, 148 testes, exportações Android/web e roteiro Chromium com persistência em três larguras aprovados na sessão anterior. Fechamento altera documentação, validada com `git diff --check`.
+- **Pendências reais:** sincronização/migração de jardins, plantas, cuidados e fotos da 1.4; validação de pontos/resgates no servidor da 1.5; etapas de Auth ainda pendentes nas notas 1.4/1.4.1; testes Android completos previstos para a 1.6. PRs #37 e #38 continuam em rascunho por essas pendências.
+- **Continuidade:** aguardar pedido da próxima etapa. Antes de uma feature dependente em nova branch, integrar a base e atualizar `develop`. A 1.6 Saúde continua planejada, com provedor e orçamento a definir. Lançamento público segue na 2.0.
+
 ## Sessão de 20/12/2026 — prancha visual implementada com retorno preparado
 
 - **Branch / PR:** `feat/profile-progress-1.5.0`, PR #38. Redesenho publicado no commit `32a57b9`, mantendo a preparação da 1.5.1.

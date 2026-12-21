@@ -48,7 +48,7 @@ Regras complementares:
 | **1.4.0** | Conta e sincronização (login, backup na nuvem, exclusão de conta) | `em andamento` ([pendências](releases/1.4.0.md)) | G |
 | **1.4.1** | Login com Google como opção de acesso à conta | `em preparação` ([pendências](releases/1.4.1.md)) | P |
 | **1.5.0** | Pontos, conquistas e perfil | `em andamento` (branch inclui a 1.4) | G |
-| **1.5.1** | Meu espaço, foto Google e refinamento visual da rotina | `em preparação` na branch da 1.5 ([notas](releases/1.5.1.md)) | P |
+| **1.5.1** | Meu espaço, foto Google e refinamento visual da rotina | ajuste visual aprovado e encerrado em 20/12; integração no PR #38 pendente ([notas](releases/1.5.1.md)) | P |
 | **1.6.0** | Saúde da planta (análise por foto) | `planejada (1.6.0)` | G |
 | **2.0.0** | Lançamento na Play Store + Gardenfy Plus (planos pagos, teste grátis) | `planejada (2.0.0)` | G |
 | **2.1.0** | Ranks e ligas | `planejada (2.1.0)` | M |
@@ -315,6 +315,8 @@ Modelo para uma ideia nova:
 | 2.2.0 | Floriculturas parceiras e modelo de comissão |
 
 ## 9. Histórico de decisões
+
+- **20/12/2026** — Usuário aprovou o resultado e encerrou a etapa visual da 1.5.1. Continuidade registrada sem iniciar a próxima versão. PR #38 aguarda integração em `develop`; pendências da 1.4/1.5 no servidor e validação Android continuam abertas. Base de retorno `29550d5` preservada no remoto. Lançamento público permanece previsto para a 2.0.
 
 - **20/12/2026** — Usuário aprovou experimentar em código a prancha visual de seis telas, com possibilidade de retornar ao layout anterior. Início, rotina, jardim, Meu espaço, recompensas e menu refinados na 1.5.1. Base `29550d5` preservada também em `origin/chore/backup-ui-before-redesign-1.5.1`. Dados reais, regras de cuidado, pontos e persistência continuam compatíveis. Revisão do usuário e Android pendentes.
 
