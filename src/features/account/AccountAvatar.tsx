@@ -4,18 +4,17 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { useAccount } from './AccountProvider';
 import { colors } from '../../theme/tokens';
+import { accountPresentation } from './accountPresentation';
 
 export function AccountAvatar({ size = 44 }: { size?: number }) {
   const { session } = useAccount();
-  const metadata = session?.user.user_metadata;
-  const photo = metadata?.avatar_url ?? metadata?.picture;
-  const photoUrl = typeof photo === 'string' && photo.startsWith('https://') ? photo : null;
+  const { photo: photoUrl } = accountPresentation(session?.user);
   const [failedPhoto, setFailedPhoto] = useState<string | null>(null);
 
   return (
     <View style={[styles.avatar, { width: size, height: size, borderRadius: size / 2 }]}>
       {photoUrl && failedPhoto !== photoUrl ? (
-        <Image source={{ uri: photoUrl }} style={StyleSheet.absoluteFill} onError={() => setFailedPhoto(photoUrl)} accessibilityIgnoresInvertColors />
+        <Image source={{ uri: photoUrl }} style={{ width: size, height: size }} onError={() => setFailedPhoto(photoUrl)} accessibilityLabel="Foto do perfil" accessibilityIgnoresInvertColors />
       ) : <Ionicons name="person-outline" size={size * 0.48} color={colors.ink} />}
     </View>
   );
