@@ -278,6 +278,7 @@ Toda ideia nova entra aqui. Depois da análise, ganha versão na linha do tempo.
 
 | Data | Ideia | Status | Versão | Notas |
 |---|---|---|---|---|
+| 20/12/2026 | Trocar o foco das recompensas por créditos de análise da planta com IA e benefícios de assinatura | `ideia` | — | Usuário propôs para a 1.5.2. Avaliar catálogo de benefícios, custos por análise e relação entre pontos e Plus. Saúde segue planejada para 1.6 e cobrança para 2.0 até definição do escopo |
 | 10/12/2026 | Usar um único saldo de pontos nas recompensas | `em andamento` | 1.5.0 | Implementado no aparelho, integração com a conta pendente |
 | 07/12/2026 | Melhorar mensagens de acesso e opções de tentar novamente, trocar conta e voltar ao jardim | `ideia` | — | Candidata a um ajuste curto de contas |
 | 07/12/2026 | Mostrar métodos de acesso no Perfil e orientar quem já tem conta com o mesmo e-mail | `ideia` | — | Depende de validar no Supabase a identidade da conta existente |
@@ -315,6 +316,8 @@ Modelo para uma ideia nova:
 | 2.2.0 | Floriculturas parceiras e modelo de comissão |
 
 ## 9. Histórico de decisões
+
+- **20/12/2026** — Usuário propôs para a próxima 1.5.2 mudar recompensas para análises de plantas com IA e benefícios exclusivos de assinatura, solicitando sugestões. Ideia registrada para definir o catálogo e as regras de acesso. Créditos por pontos e cota mensal Plus em análise, com custos e regras no servidor a definir. Escopo de implementação da 1.5.2 aguarda definição; planejamento de Saúde na 1.6 e cobrança na 2.0 preservado nesta análise.
 
 - **20/12/2026** — Usuário aprovou o resultado e encerrou a etapa visual da 1.5.1. Continuidade registrada sem iniciar a próxima versão. PR #38 aguarda integração em `develop`; pendências da 1.4/1.5 no servidor e validação Android continuam abertas. Base de retorno `29550d5` preservada no remoto. Lançamento público permanece previsto para a 2.0.
 

@@ -2,6 +2,13 @@
 
 Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não armazene credenciais ou configurações privadas.
 
+## Sessão de 20/12/2026 — proposta de recompensas e assinatura
+
+- **Pedido:** usuário propôs para a 1.5.2 mudar o foco das recompensas para análises da planta com IA e benefícios exclusivos da assinatura, solicitando mais sugestões.
+- **Registro:** ideia adicionada ao plano oficial e ao HTML. Catálogo, preço em pontos, cotas e escopo de implementação aguardam definição. Sugestão apresentada de acesso básico gratuito, créditos obtidos com pontos e benefícios recorrentes Plus.
+- **Dependências:** sincronização e validação do saldo no servidor da 1.4/1.5, serviço de Saúde da 1.6 e cobrança da 2.0. Conta, saldo local e assinatura exigem validação de acesso no servidor para proteger os recursos pagos.
+- **Checks:** revisão documental e `git diff --check`. Próximo passo é definir benefícios e regras da 1.5.2 com o usuário antes da implementação.
+
 ## Sessão de 20/12/2026 — fechamento visual da 1.5.1
 
 - **Aceite:** usuário aprovou o resultado e pediu encerramento da versão visual. Etapa da 1.5.1 concluída e documentada, com integração do PR #38 pendente.
