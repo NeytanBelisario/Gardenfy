@@ -2,6 +2,15 @@
 
 Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não armazene credenciais ou configurações privadas.
 
+## Sessão de 20/12/2026 — prancha visual implementada com retorno preparado
+
+- **Branch / PR:** `feat/profile-progress-1.5.0`, PR #38. Redesenho publicado no commit `32a57b9`, mantendo a preparação da 1.5.1.
+- **Retorno preparado:** versão anterior no commit `29550d5`, publicada também em `origin/chore/backup-ui-before-redesign-1.5.1`. Para retornar à interface anterior em uma nova etapa, executar `git revert 32a57b9`, validar, atualizar este registro e publicar. Preserva o histórico e os dados locais compatíveis. Confirmar mudanças posteriores antes de reverter.
+- **Feito:** início sem jardim unificado com imagem editorial local de aproximadamente 90 KB e criação/identificação; início com acervo prioriza rotina e cards fotográficos; jardim com cabeçalho compacto, edição e ações; cards preservam rega, timer e luz; perfil com hierarquia revista; menu simplificado, barra Jardins/Identificar/Espaço e recompensas com prévias. Dados da interface vêm do armazenamento existente.
+- **Checks:** `npm run check` (TypeScript, lint e 148 testes), `git diff --check`, exportações Expo Android/web com 15 rotas estáticas. Chromium em 320/390/768, inspecionando capturas. Criar jardim, adicionar planta pelo catálogo, editar/cancelar jardim, registrar rega, resgatar item e recuperar rega/resgate após recarregar passaram com dados isolados de teste. Nenhum erro JavaScript ou overflow horizontal nessas telas. As imagens remotas das plantas foram interceptadas no teste visual para evitar depender do catálogo externo.
+- **Limites:** Android físico, permissões, leitor de tela e fonte ampliada nativa pendentes. Exportação Android gera o bundle, sem compilar ou instalar APK. Fotos, saldo e nomes de teste ficaram no contexto isolado do navegador, sem conta real.
+- **Backup e próximo passo:** `32a57b9` e a branch de retorno confirmados no remoto. Expo Web ativo em `http://localhost:8082`. Usuário revisa o visual antes de avançar. Sincronização da 1.4 e integração dos pontos ao servidor seguem pendentes.
+
 ## Sessão de 20/12/2026 — foto restaurada no cabeçalho
 
 - **Branch / PR:** `feat/profile-progress-1.5.0`, PR #38, preparação da 1.5.1.
