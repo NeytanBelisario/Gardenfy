@@ -70,7 +70,7 @@ export function TodaySection({ gardens }: { gardens: GardenDetails[] }) {
       </View>
 
       {due.length ? <>
-        <Text style={styles.lead}>{due.length === 1 ? '1 planta precisa de água' : due.length + ' plantas precisam de água'}</Text>
+        <Text style={styles.lead}>{due.length === 1 ? '1 planta com rega prevista' : due.length + ' plantas com rega prevista'}</Text>
         <View style={styles.list}>
           {visible.map(({ garden, plant, status }, index) => {
             const late = status.state === 'overdue';
@@ -91,7 +91,7 @@ export function TodaySection({ gardens }: { gardens: GardenDetails[] }) {
                   </View>
                 </Pressable>
                 <View style={styles.waterAction}>
-                  <WaterNowButton gardenId={garden.id} plant={plant} urgent points={points} />
+                  <WaterNowButton gardenId={garden.id} plant={plant} urgent points={points} showLabel />
                   {points > 0 ? <Text accessible={false} style={styles.points}>+{points} pontos</Text> : null}
                 </View>
               </View>
@@ -133,23 +133,23 @@ export function TodaySection({ gardens }: { gardens: GardenDetails[] }) {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 28, padding: 18, gap: 14, backgroundColor: '#eaf3f7', borderWidth: 1, borderColor: '#d3e5ee' },
+  card: { borderRadius: 22, padding: 16, gap: 14, backgroundColor: colors.surfaceMuted },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  headerIcon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.water },
+  headerIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accent },
   headerIconCalm: { backgroundColor: '#d6ebcf' },
   headerCopy: { flex: 1, gap: 1 },
   title: { fontSize: 20, fontWeight: '800', color: colors.ink },
   date: { fontSize: 13, color: '#4d6470' },
-  count: { minWidth: 32, height: 32, paddingHorizontal: 8, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.water },
+  count: { minWidth: 32, height: 32, paddingHorizontal: 8, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accent },
   countText: { color: colors.onInk, fontSize: 15, fontWeight: '800' },
-  lead: { fontSize: 15, fontWeight: '700', color: '#1f4a5e' },
+  lead: { fontSize: 15, fontWeight: '500', color: colors.text },
   list: { borderRadius: 20, backgroundColor: colors.surface, paddingHorizontal: 12 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10 },
   divider: { borderTopWidth: 1, borderTopColor: '#edf1f3' },
   rowMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 },
   thumb: { width: 48, height: 48, borderRadius: 14 },
   rowCopy: { flex: 1, gap: 4 },
-  plantName: { fontSize: 16, fontWeight: '800', color: colors.ink },
+  plantName: { fontSize: 16, fontWeight: '600', color: colors.ink },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   pill: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 10 },
   pillToday: { backgroundColor: '#fbf0d6' },

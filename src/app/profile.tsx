@@ -42,7 +42,7 @@ export default function ProfileScreen() {
         onScroll={event => handleNavbarScroll(event.nativeEvent.contentOffset.y)} contentContainerStyle={styles.content}>
         <View style={styles.progress}>
           <Text accessibilityRole="header" style={styles.progressTitle}>Seu progresso</Text>
-          <Text style={styles.progressText}>Sequência atual · {describeStreak(current)}</Text>
+          <Text accessibilityLabel={'Sequência atual: ' + describeStreak(current)} style={styles.progressText}>{describeStreak(current)}</Text>
           <Text style={styles.progressNote}>Melhor sequência · {describeStreak(best)}</Text>
           <View style={styles.wallet}>
             <Ionicons name="wallet-outline" size={24} color={colors.onInk} />
@@ -100,22 +100,22 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  content: { width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: 22, paddingTop: 16, paddingBottom: 140, gap: 28 },
+  content: { width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: 22, paddingTop: 16, paddingBottom: 140, gap: 24 },
   text: { color: colors.text, fontSize: 14, lineHeight: 21 },
   progress: { borderRadius: 24, backgroundColor: colors.ink, padding: 22, gap: 8 },
-  progressTitle: { color: colors.onInk, fontSize: 25, fontWeight: '800' },
-  progressText: { color: colors.onInk, fontSize: 18, fontWeight: '600' },
+  progressTitle: { color: colors.onInk, fontSize: 20, fontWeight: '600' },
+  progressText: { color: colors.onInk, fontSize: 25, fontWeight: '700' },
   progressNote: { color: '#d5e1cf', fontSize: 14, lineHeight: 21 },
   wallet: { marginTop: 12, paddingTop: 14, borderTopWidth: 1, borderTopColor: '#537157', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 10, rowGap: 4 },
   points: { color: colors.onInk, fontSize: 17, fontWeight: '700' },
   rewardLink: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8, marginLeft: 'auto' },
   rewardText: { color: colors.onInk, fontSize: 15, fontWeight: '600', textDecorationLine: 'underline' },
-  stats: { flexDirection: 'row', paddingVertical: 4 },
+  stats: { flexDirection: 'row', paddingVertical: 16, borderWidth: 1, borderColor: colors.border, borderRadius: 20 },
   stat: { flex: 1, alignItems: 'center', gap: 5 },
-  value: { color: colors.ink, fontSize: 30, fontWeight: '800' },
+  value: { color: colors.ink, fontSize: 25, fontWeight: '700' },
   statLabel: { color: colors.text, fontSize: 14 },
   section: { gap: 4 },
-  sectionTitle: { color: colors.ink, fontSize: 23, fontWeight: '800', marginBottom: 10 },
+  sectionTitle: { color: colors.ink, fontSize: 22, fontWeight: '700', marginBottom: 10 },
   row: { minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: 16, borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: 16 },
   rowText: { flex: 1, color: colors.ink, fontSize: 17 },
   history: { paddingVertical: 12, gap: 14 },

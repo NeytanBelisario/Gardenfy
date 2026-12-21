@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Animated,
   Easing,
-  Image,
+  Linking,
   Modal,
   PanResponder,
   Pressable,
@@ -22,19 +22,12 @@ import { AccountAvatar } from '../../features/account/AccountAvatar';
 import { useAccount } from '../../features/account/AccountProvider';
 import { accountClient } from '../../features/account/auth';
 import { useGardensState } from '../../features/gardens/store';
-import { gardenCareCount } from '../../features/gardens/careActivity';
-import { getStreak, describeStreak } from '../../features/gardens/streak';
 import { pointBalance } from '../../features/gardens/rewards';
 import { showSuccessToast } from './successToastStore';
 
 const COLORS = {
   primary: colors.ink,
-  surfaceHigh: colors.surfaceWarmHigh,
-  surfaceLow: colors.surfaceWarm,
-  textMuted: '#6b7469',
-  white: colors.surface,
   overlay: 'rgba(8, 18, 10, 0.55)',
-  brandCream: '#fdf9f3',
 } as const;
 
 type AppHeaderProps = {
@@ -45,12 +38,9 @@ type AppHeaderProps = {
 
 const menuItems = [
   { label: 'Meu perfil', icon: 'person-outline', route: '/account' },
-  { label: 'Perfil e conquistas', icon: 'trophy-outline', route: '/profile' },
+  { label: 'Meu espaço', icon: 'leaf-outline', route: '/profile' },
   { label: 'Notificações', icon: 'notifications-outline', route: '/profile', section: 'reminders' },
-  { label: 'Seus dados e privacidade', icon: 'shield-checkmark-outline', route: '/privacy' },
-  { label: 'Meus jardins', icon: 'leaf-outline', route: '/' },
-  { label: 'Criar jardim', icon: 'add-circle-outline', route: '/gardens/new' },
-  { label: 'Identificar por foto', icon: 'scan-outline', route: '/scan' },
+  { label: 'Dados e privacidade', icon: 'shield-checkmark-outline', route: '/privacy' },
   { label: 'AR · Em breve', icon: 'cube-outline', route: '/preview' },
 ] as const;
 
@@ -61,9 +51,7 @@ export function AppHeader({
 }: AppHeaderProps) {
   const router = useRouter();
   const { session } = useAccount();
-  const { gardens, rewards } = useGardensState();
-  const careCount = gardens.reduce((total, garden) => total + gardenCareCount(garden), 0);
-  const { current } = getStreak(gardens);
+  const { rewards } = useGardensState();
   const points = Math.max(0, pointBalance(rewards));
   const [signingOut, setSigningOut] = useState(false);
   const insets = useSafeAreaInsets();
@@ -273,23 +261,13 @@ export function AppHeader({
           >
             <View style={styles.drawerHeading}>
               <View style={rewards.redeemed.includes('foliage') ? styles.foliageFrame : undefined}><AccountAvatar size={52} /></View>
-              <Text accessibilityRole="header" style={styles.drawerHeadingText}>Meu perfil</Text>
+              <Text accessibilityRole="header" style={styles.drawerHeadingText}>Gardenfy</Text>
               <Pressable accessibilityRole="button" accessibilityLabel="Fechar menu" onPress={handleCloseMenu} style={styles.headerIconButton}>
                 <Ionicons name="close" size={30} color={COLORS.primary} />
               </Pressable>
             </View>
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.drawerContent, { paddingBottom: insets.bottom + 24 }]}>
-              <View style={styles.drawerProfileCard}>
-                <View style={styles.drawerAvatar}>
-                  <Image source={require('../../../assets/brand/gardenfy-mark.png')} style={styles.drawerMark} resizeMode="contain" accessibilityIgnoresInvertColors />
-                </View>
-                <View style={styles.drawerCopy}>
-                  <Text style={styles.drawerName}>Seu progresso</Text>
-                  <Text style={styles.drawerRole}>{careCount} {careCount === 1 ? 'cuidado registrado' : 'cuidados registrados'}</Text>
-                  <Text style={styles.drawerRole}>Sequência atual · {describeStreak(current)}</Text>
-                </View>
-              </View>
-              <Pressable accessibilityRole="button" onPress={() => animateClose(() => router.push('/rewards'))} style={styles.drawerItem}>
+              <Pressable accessibilityRole="button" onPress={() => animateClose(() => router.push('/rewards'))} style={[styles.drawerItem, styles.walletItem]}>
                 <View style={styles.drawerItemIcon}><Ionicons name="wallet-outline" size={24} color={COLORS.primary} /></View>
                 <Text style={styles.drawerItemText}>Meus pontos</Text>
                 <Text style={styles.pointsBadge}>{points}</Text>
@@ -309,8 +287,14 @@ export function AppHeader({
                     <Ionicons name={item.icon} size={20} color={COLORS.primary} />
                   </View>
                   <Text style={styles.drawerItemText}>{item.label}</Text>
+                  <Ionicons name="chevron-forward" size={18} color={colors.text} />
                 </Pressable>
               ))}
+              <Pressable accessibilityRole="link" accessibilityLabel="Ajuda e suporte" style={styles.drawerItem} onPress={() => animateClose(() => { void Linking.openURL('https://github.com/NeytanBelisario/Gardenfy/issues').catch(() => showSuccessToast('Não foi possível abrir a ajuda', 'Tente novamente.', { tone: 'error' })); })}>
+                <View style={styles.drawerItemIcon}><Ionicons name="help-circle-outline" size={22} color={COLORS.primary} /></View>
+                <Text style={styles.drawerItemText}>Ajuda e suporte</Text>
+                <Ionicons name="open-outline" size={18} color={colors.text} />
+              </Pressable>
             </View>
 
             {session ? <View style={styles.drawerFooter}>
@@ -380,41 +364,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     boxShadow: '6px 0px 18px rgba(0, 0, 0, 0.12)',
   },
-  drawerProfileCard: {
-    borderRadius: 28,
-    backgroundColor: COLORS.primary,
-    padding: 18,
-    flexDirection: 'row',
-    gap: 14,
-    alignItems: 'center',
-    minHeight: 130,
-  },
-  drawerAvatar: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: COLORS.brandCream,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  drawerMark: {
-    width: 34,
-    height: 34,
-  },
-  drawerCopy: {
-    flex: 1,
-    gap: 7,
-  },
-  drawerName: {
-    color: COLORS.white,
-    fontSize: 19,
-    fontWeight: '900',
-  },
-  drawerRole: {
-    color: 'rgba(255,255,255,0.86)',
-    fontSize: 13,
-    fontWeight: '700',
-  },
   drawerSection: {
     gap: 12,
   },
@@ -422,16 +371,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 14,
-    borderRadius: 24,
-    backgroundColor: COLORS.surfaceLow,
+    minHeight: 56,
+    paddingHorizontal: 6,
+    paddingVertical: 10,
+    borderRadius: 16,
   },
   drawerItemIcon: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: COLORS.surfaceHigh,
+    backgroundColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -439,7 +388,7 @@ const styles = StyleSheet.create({
     flex: 1,
     color: COLORS.primary,
     fontSize: 15,
-    fontWeight: '800',
+    fontWeight: '500',
   },
   drawerFooter: {
     marginTop: 12,
@@ -448,8 +397,9 @@ const styles = StyleSheet.create({
     paddingTop: 24,
   },
   drawerHeading: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingBottom: 24 },
-  drawerHeadingText: { flex: 1, color: colors.ink, fontSize: 24, fontWeight: '800' },
+  drawerHeadingText: { flex: 1, color: colors.ink, fontSize: 24, fontWeight: '700' },
   drawerContent: { gap: 18 },
+  walletItem: { backgroundColor: colors.surfaceMuted, borderRadius: 16, paddingHorizontal: 12 },
   pointsBadge: { backgroundColor: colors.ink, color: colors.onInk, borderRadius: 20, paddingVertical: 7, paddingHorizontal: 16, fontWeight: '800', fontSize: 18 },
   logoutText: { color: colors.danger },
   logoutIcon: { backgroundColor: colors.dangerTint },
@@ -471,8 +421,8 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   headerIconButton: {
-    width: 44,
-    height: 44,
+    width: 48,
+    height: 48,
     borderRadius: 19,
     alignItems: 'center',
     justifyContent: 'center',
@@ -481,7 +431,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     color: COLORS.primary,
     fontSize: 22,
-    fontWeight: '900',
+    fontWeight: '700',
     letterSpacing: -0.8,
   },
   avatarWrap: {
@@ -490,7 +440,7 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     borderWidth: 1.5,
     borderColor: COLORS.primary,
-    backgroundColor: COLORS.surfaceHigh,
+    backgroundColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
   },

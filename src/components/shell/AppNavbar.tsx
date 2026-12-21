@@ -15,7 +15,7 @@ const COLORS = {
 
 const navItems = [
   { label: 'Jardins', icon: 'sprout', route: '/', activeOn: ['/'] },
-  { label: 'Foto', icon: 'camera-outline', route: '/scan', activeOn: ['/scan'] },
+  { label: 'Identificar', icon: 'camera-outline', route: '/scan', activeOn: ['/scan'] },
   { label: 'Espaço', icon: 'person-outline', route: '/profile', activeOn: ['/profile'] },
 ] as const;
 
@@ -29,10 +29,10 @@ function NavIcon({
   const color = active ? COLORS.primary : COLORS.secondary;
 
   if (item.label === 'Jardins') {
-    return <MaterialCommunityIcons name="sprout" size={20} color={color} />;
+    return <MaterialCommunityIcons name="sprout" size={23} color={color} />;
   }
 
-  return <Ionicons name={item.icon} size={20} color={color} />;
+  return <Ionicons name={item.icon} size={23} color={color} />;
 }
 
 type AppNavbarProps = {
@@ -97,7 +97,7 @@ export function AppNavbar({ hidden = false }: AppNavbarProps) {
               key={item.label}
               style={styles.navItem}
               accessibilityRole="button"
-              accessibilityLabel={item.label === 'Foto' ? 'Identificar planta por foto' : item.label}
+              accessibilityLabel={item.label === 'Identificar' ? 'Identificar planta por foto' : item.label}
               accessibilityState={{ selected: active }}
               onPress={() => { if (pathname !== item.route) router.push(item.route); }}
             >
@@ -129,15 +129,15 @@ const styles = StyleSheet.create({
     maxWidth: 420,
     borderRadius: 30,
     paddingHorizontal: 10,
-    paddingTop: 10,
-    paddingBottom: 12,
+    paddingTop: 6,
+    paddingBottom: 6,
     flexDirection: 'row',
     alignItems: 'flex-end',
     justifyContent: 'space-between',
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
-    boxShadow: '0px 8px 18px rgba(23, 54, 29, 0.14)',
+    boxShadow: '0px 4px 16px rgba(23, 54, 29, 0.06)',
   },
   navItem: {
     alignItems: 'center',
@@ -145,11 +145,11 @@ const styles = StyleSheet.create({
     minWidth: 52,
     flex: 1,
     minHeight: 52,
-    gap: 4,
+    gap: 2,
   },
   navChip: {
-    width: 38,
-    height: 38,
+    width: 64,
+    height: 32,
     borderRadius: 19,
     alignItems: 'center',
     justifyContent: 'center',
@@ -161,10 +161,8 @@ const styles = StyleSheet.create({
     maxWidth: '100%',
     textAlign: 'center',
     color: COLORS.secondary,
-    fontSize: 11,
-    fontWeight: '800',
-    textTransform: 'uppercase',
-    letterSpacing: 0.9,
+    fontSize: 12,
+    fontWeight: '500',
   },
   navLabelActive: {
     color: COLORS.primary,
