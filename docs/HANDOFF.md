@@ -2,6 +2,13 @@
 
 Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não armazene credenciais ou configurações privadas.
 
+## Sessão de 21/12/2026 — álbum e agenda da 1.5.2
+
+- O PR #38 foi integrado em `develop` no commit `219546e`. A branch `feat/plant-evolution-1.5.2` parte dessa base. A implementação está em `5b749f0`.
+- Disponíveis no preview: álbum local com comparação manual, agenda por dia e semana, visão mensal condicionada a Plus e resumo de cuidados de planta e jardim. Manifestos em 1.5.2, Android `versionCode` 8.
+- TypeScript, lint, 156 testes e exportações Android e web passaram. No Chromium com dados isolados, foram conferidos galeria, persistência após recarregar, comparação, edição, exclusão, rega na agenda, bloqueio mensal para visitante e resumos por planta e jardim. A migração SQL foi executada em PostgreSQL local com papéis simulados para validar isolamento entre contas, expiração e acesso somente leitura.
+- A migração de acesso ainda precisa ser aplicada em ambiente de teste para validar Plus com conta real. Android físico está pendente. As fotos continuam locais. A escolha do provedor e das regras de uso da IA segue aberta. O PR fica em rascunho e o preview está em `http://localhost:8082`.
+
 ## Sessão de 20/12/2026 — evolução e análise do jardim em discussão
 
 - **Direção do usuário:** evolução por fotos, análises, previsões e estatísticas; agenda gratuita útil e Premium mais completa. Botão Análise completa na página do jardim para Plus ou créditos em avaliação. Análise individual na página da planta. Inclusão em Recompensas adiada.

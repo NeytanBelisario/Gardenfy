@@ -4,11 +4,13 @@ A entrega de persistência usa [AsyncStorage compatível com Expo 55](https://do
 
 ## Formato e carregamento
 
-A chave `@gardenfy/gardens` contém um JSON com `version: 4` e `gardens`. A validação verifica jardins, plantas, espécie confirmada, métricas legadas, histórico, referências de fotos e IDs duplicados antes de carregar ou gravar.
+A chave `@gardenfy/gardens` contém um JSON com `version: 5` e `gardens`. A validação verifica jardins, plantas, espécie confirmada, métricas legadas, histórico, referências de fotos e IDs duplicados antes de carregar ou gravar.
 
 O store é carregado uma vez na abertura do app. `GardensBootstrap` mostra carregamento e libera as rotas quando a leitura termina. Sem dados salvos, o estado inicial é vazio. Falha de leitura, JSON inválido ou versão desconhecida mostra um erro com opção de tentar novamente; o conteúdo existente não é substituído por um estado vazio.
 
-Dados v1 são validados pelo formato original e migrados em memória: água/luz de plantas sem vitalidade (cadastro sem análise) tornam-se `null`; análises, inclusive zeros, fotos, nomes e datas permanecem. Os agregados são recalculados incluindo zeros conhecidos e excluindo valores desconhecidos. Dados v1/v2 recebem um histórico vazio ou um registro da última análise quando há data salva. Os formatos antigos só guardavam a última análise, portanto não é possível recuperar análises anteriores nem cuidados que nunca foram registrados. IDs desse registro migrado são determinísticos. A leitura não grava nada: o formato v4 é salvo na próxima operação bem-sucedida. Se essa gravação falhar, o JSON original permanece. Mudanças futuras de schema devem ter migração explícita e testes antes de alterar a versão. Dados incompatíveis/corrompidos ainda não têm ferramenta de reparo no app; a tentativa de leitura não apaga esses dados.
+Dados v1 são validados pelo formato original e migrados em memória: água/luz de plantas sem vitalidade (cadastro sem análise) tornam-se `null`; análises, inclusive zeros, fotos, nomes e datas permanecem. Os agregados são recalculados incluindo zeros conhecidos e excluindo valores desconhecidos. Dados v1/v2 recebem um histórico vazio ou um registro da última análise quando há data salva. Os formatos antigos só guardavam a última análise, portanto não é possível recuperar análises anteriores nem cuidados que nunca foram registrados. IDs desse registro migrado são determinísticos. A leitura não grava nada: o formato v5 é salvo na próxima operação bem-sucedida. Se essa gravação falhar, o JSON original permanece. Mudanças futuras de schema devem ter migração explícita e testes antes de alterar a versão. Dados incompatíveis/corrompidos ainda não têm ferramenta de reparo no app; a tentativa de leitura não apaga esses dados.
+
+Na 1.5.2, a migração para v5 preserva os cuidados, fotos e referências existentes. O álbum guarda registros datados de fotos próprias. Se a planta já tem uma foto de identificação Pl@ntNet e a data da identificação foi salva, essa foto inicia o álbum. Fotos de catálogo não entram no álbum. Fotos antigas já removidas precisam ser adicionadas de novo. A limpeza mantém fotos referenciadas pelo álbum, pela planta ou pela capa de um jardim. Depois da primeira gravação em v5, versões anteriores do app não conseguem ler esses dados.
 
 ## Gravação
 
@@ -50,7 +52,7 @@ Na tela de detalhes, as ações Editar/Excluir aparecem para o jardim e cada pla
 
 Excluir exige confirmação explícita, com opção de cancelar. Excluir um jardim remove suas plantas e análises; excluir uma planta recalcula contagens e agregados do jardim. A navegação volta à home após excluir o jardim. Salvamento/exclusão bloqueiam novas ações no diálogo e mostram falhas com opção de repetir.
 
-Os dados são gravados antes de limpar fotos que perderam todas as referências. Fotos compartilhadas, inclusive usadas na capa de outro jardim, são preservadas. Falha de gravação mantém dados e fotos anteriores; falha de limpeza após sucesso pode deixar uma foto órfã e não desfaz a exclusão. A fila rejeita ações para IDs já excluídos, evitando recriar registros por uma operação atrasada. As operações usam o schema v4 descrito acima, sem novas dependências.
+Os dados são gravados antes de limpar fotos que perderam todas as referências. Fotos compartilhadas, inclusive usadas na capa de outro jardim, são preservadas. Falha de gravação mantém dados e fotos anteriores; falha de limpeza após sucesso pode deixar uma foto órfã e não desfaz a exclusão. A fila rejeita ações para IDs já excluídos, evitando recriar registros por uma operação atrasada. As operações usam o schema v5 descrito acima, sem novas dependências.
 
 ## Métricas e ausência de análise
 

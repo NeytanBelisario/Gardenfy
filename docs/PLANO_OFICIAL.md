@@ -48,7 +48,8 @@ Regras complementares:
 | **1.4.0** | Conta e sincronização (login, backup na nuvem, exclusão de conta) | `em andamento` ([pendências](releases/1.4.0.md)) | G |
 | **1.4.1** | Login com Google como opção de acesso à conta | `em preparação` ([pendências](releases/1.4.1.md)) | P |
 | **1.5.0** | Pontos, conquistas e perfil | `em andamento` (branch inclui a 1.4) | G |
-| **1.5.1** | Meu espaço, foto Google e refinamento visual da rotina | ajuste visual aprovado e encerrado em 20/12; integração no PR #38 pendente ([notas](releases/1.5.1.md)) | P |
+| **1.5.1** | Meu espaço, foto Google e refinamento visual da rotina | ajuste visual aprovado e integrado em `develop` pelo PR #38 ([notas](releases/1.5.1.md)) | P |
+| **1.5.2** | Evolução da planta, agenda e visão geral | em andamento. Álbum, agenda e resumo por registros em revisão. IA e regras de acesso por créditos pendentes ([notas](releases/1.5.2.md)) | M |
 | **1.6.0** | Saúde da planta (análise por foto) | `planejada (1.6.0)` | G |
 | **2.0.0** | Lançamento na Play Store + Gardenfy Plus (planos pagos, teste grátis) | `planejada (2.0.0)` | G |
 | **2.1.0** | Ranks e ligas | `planejada (2.1.0)` | M |
@@ -279,7 +280,7 @@ Toda ideia nova entra aqui. Depois da análise, ganha versão na linha do tempo.
 | Data | Ideia | Status | Versão | Notas |
 |---|---|---|---|---|
 | 20/12/2026 | Análises de plantas com IA e benefícios de assinatura | `ideia` | — | Proposta para a 1.5.2 refinada pelo usuário. Por enquanto, acesso nas telas de jardim/planta; inclusão em Recompensas adiada. Saúde segue planejada para 1.6 e cobrança para 2.0 até definição do escopo |
-| 20/12/2026 | Análise completa do jardim, evolução por fotos e agenda Free/Plus | `ideia` | — | Botão Análise completa no jardim para Plus ou créditos em avaliação. Planta com overview, fotos datadas, comparação por IA, prioridades, previsões identificadas como estimativas e acompanhamento. Agenda gratuita útil com dia/semana e lembretes básicos; Plus com planejamento ampliado, filtros e sugestões revisáveis. Acervo atual preserva a foto atual, exigindo álbum histórico novo para comparar fotos anteriores |
+| 20/12/2026 | Análise completa do jardim, evolução por fotos e agenda Free/Plus | `em andamento` | 1.5.2 | Álbum com comparação manual, resumo por planta e jardim, agenda diária e semanal gratuitas e visão mensal com filtro por jardim para Plus. Análise de fotos por IA, previsões por IA e regras de créditos em definição |
 | 10/12/2026 | Usar um único saldo de pontos nas recompensas | `em andamento` | 1.5.0 | Implementado no aparelho, integração com a conta pendente |
 | 07/12/2026 | Melhorar mensagens de acesso e opções de tentar novamente, trocar conta e voltar ao jardim | `ideia` | — | Candidata a um ajuste curto de contas |
 | 07/12/2026 | Mostrar métodos de acesso no Perfil e orientar quem já tem conta com o mesmo e-mail | `ideia` | — | Depende de validar no Supabase a identidade da conta existente |
@@ -317,6 +318,8 @@ Modelo para uma ideia nova:
 | 2.2.0 | Floriculturas parceiras e modelo de comissão |
 
 ## 9. Histórico de decisões
+
+- **21/12/2026** — Com o PR #38 integrado, o usuário autorizou continuar a 1.5.2. A primeira etapa reúne álbum local, agenda diária e semanal, visão mensal Plus e resumo de cuidados. Provedor e regras de uso da análise de fotos seguem pendentes. Saúde continua planejada para 1.6 e lançamento público para 2.0.
 
 - **20/12/2026** — Usuário refinou a proposta da próxima etapa para evolução das plantas, análises, previsões, estatísticas e agenda Free/Plus. Pediu avaliar acesso por Análise completa no jardim e análises individuais nas plantas, com Plus ou créditos a definir. Inclusão em Recompensas adiada. Nesta etapa foram detalhadas propostas e dependências, incluindo fotos históricas próprias e datadas, sem iniciar implementação ou antecipar a cobrança/serviço de Saúde.
 

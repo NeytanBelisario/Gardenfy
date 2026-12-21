@@ -262,3 +262,6 @@ Leia `AGENTS.md`, o handoff e o PR antes de continuar. Recrie `.env` fora do Git
 ## Critério de conclusão
 
 Uma tarefa termina com os critérios de aceite atendidos, validação relevante registrada, documentação atualizada, commits publicados e PR aberto para `develop`. Sem acesso ao remoto, informe explicitamente o que ficou apenas local. Não marque a entrega como integrada antes do merge.
+## Agenda Plus e acesso da 1.5.2
+
+A agenda diária e semanal usa os dados locais. A agenda mensal consulta `get_garden_access` para contas conectadas e precisa da migração `20261220230000_add_garden_access.sql` no ambiente de teste. A tabela `garden_access` recebe a validade Plus e o saldo de créditos por operações administrativas no servidor. A migração cria a configuração de análises desativada. A etapa do álbum e da agenda não envia fotos para análise nem consome créditos.
