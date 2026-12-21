@@ -4,6 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { plantPhotos } from './photoStorage';
 import { createGardensStore } from './storeCore';
 import type { GardenDetails, GardenSummary } from './types';
+import { WATER_POINTS } from './rewards';
 
 const store = createGardensStore(AsyncStorage, plantPhotos);
 
@@ -13,6 +14,8 @@ export const updateGarden = store.updateGarden;
 export const updatePlant = store.updatePlant;
 export const deleteGarden = store.deleteGarden;
 export const recordPlantCare = store.recordPlantCare;
+export const claimDailyBonus = store.claimDailyBonus;
+export const redeemReward = store.redeemReward;
 export const setPlantWateringInterval = store.setPlantWateringInterval;
 export const setPlantLightSpot = store.setPlantLightSpot;
 export const applyCareEstimate = store.applyCareEstimate;
@@ -25,6 +28,10 @@ export const addPlantToGarden = store.addPlantToGarden;
 export const savePlantIdentification = store.savePlantIdentification;
 export const addAnalyzedPlantToGarden = store.addAnalyzedPlantToGarden;
 export const updatePlantAnalysis = store.updatePlantAnalysis;
+
+export function getWaterPointsEarned(recordId: string) {
+  return store.getSnapshot().rewards.water.some((grant) => grant.recordId === recordId) ? WATER_POINTS : 0;
+}
 
 function toSummary(garden: GardenDetails): GardenSummary {
   const { averageHydration: _averageHydration, plants: _plants, ...summary } = garden;

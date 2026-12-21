@@ -19,7 +19,7 @@ import { getWaterStatus } from './watering';
 import { careSummary } from './waterPresentation';
 import { useCareEstimateStatus } from './CareEstimateSync';
 import { lastPlantCare } from './careActivity';
-import { recordPlantCare, useGardenDetails } from './store';
+import { getWaterPointsEarned, recordPlantCare, useGardenDetails, useGardensState } from './store';
 import type { PlantCareType } from './types';
 import type { LightFit } from './careProfiles';
 import { colors } from '../../theme/tokens';
@@ -47,6 +47,7 @@ export default function PlantDetailsScreen() {
   const plantId = Array.isArray(params.plantId) ? params.plantId[0] : params.plantId;
   const garden = useGardenDetails(id);
   const plant = garden?.plants.find((item) => item.id === plantId);
+  const { rewards } = useGardensState();
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
   const [error, setError] = useState<string | null>(null);
@@ -67,7 +68,11 @@ export default function PlantDetailsScreen() {
   const record = async (careType: PlantCareType) => {
     if (!garden || !plant || busyRef.current || action || management) return;
     busyRef.current = true; setBusy(true); setError(null); setNotice(null);
-    try { await recordPlantCare(garden.id, plant.id, careType); setNotice(careLabels[careType] + ' registrada. Seu histórico foi atualizado.'); }
+    try {
+      const care = await recordPlantCare(garden.id, plant.id, careType);
+      const pointsEarned = getWaterPointsEarned(care.id);
+      setNotice(pointsEarned ? `Rega registrada. Você ganhou ${pointsEarned} pontos.` : careLabels[careType] + ' registrada. Seu histórico foi atualizado.');
+    }
     catch (cause) { setError(cause instanceof Error ? cause.message : 'Não foi possível registrar. Tente novamente.'); }
     finally { busyRef.current = false; setBusy(false); }
   };
@@ -83,7 +88,7 @@ export default function PlantDetailsScreen() {
       <ScrollView contentContainerStyle={[styles.content, compact && styles.contentCompact, { paddingBottom: 32 + insets.bottom }]}>
         {garden && plant && water ? <>
           <View style={styles.hero}>
-            <PlantPhoto uri={plant.imageUrl} compact style={[styles.photo, compact && styles.photoCompact]} label={'Foto de ' + plant.name} />
+            <PlantPhoto uri={plant.imageUrl} compact style={[styles.photo, compact && styles.photoCompact, rewards.redeemed.includes('terracotta') && styles.terracotta]} label={'Foto de ' + plant.name} />
             <View style={styles.heroCopy}>
               <View style={styles.nameRow}>
                 <Text accessibilityRole="header" style={[styles.title, compact && styles.titleCompact]}>{plant.name}</Text>
@@ -140,6 +145,7 @@ export default function PlantDetailsScreen() {
 }
 
 const styles = StyleSheet.create({
+  terracotta: { borderWidth: 4, borderColor: colors.terracotta },
   screen: { flex: 1, backgroundColor: colors.background, overflow: 'hidden' },
   // react-native-web ignores experimental_backgroundImage, so the web build gets the CSS property directly.
   glow: { position: 'absolute', top: 0, left: 0, right: 0, height: 420, pointerEvents: 'none', ...Platform.select<object>({ web: { backgroundImage: topGlow }, default: { experimental_backgroundImage: topGlow } }) },

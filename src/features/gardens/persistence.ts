@@ -5,6 +5,7 @@ import { isValidPhotoReference } from './photoStorageCore';
 import type { GardenDetails } from './types';
 import { isCareEstimate } from './careEstimate';
 import { isPlantCandidate } from '../plant-identification/types';
+import { emptyRewards, rewardCatalog, type Rewards } from './rewards';
 
 export const GARDENS_STORAGE_KEY = '@gardenfy/gardens';
 export const GARDENS_SCHEMA_VERSION = 4;
@@ -108,15 +109,34 @@ function isGarden(value: unknown, nullable = true, historyRequired = true): valu
     value.plantCount === value.plants.length;
 }
 
-export function serializeGardens(gardens: GardenDetails[]) {
+export function serializeGardens(gardens: GardenDetails[], rewards?: Rewards) {
   if (!gardens.every((garden) => isGarden(garden)) || !hasUniqueIds(gardens)) {
     throw new Error('Os dados do jardim são inválidos e não foram salvos.');
   }
-  return JSON.stringify({ version: GARDENS_SCHEMA_VERSION, gardens });
+  return JSON.stringify({ version: GARDENS_SCHEMA_VERSION, gardens, rewards });
 }
 
 export function deserializeGardens(raw: string | null): GardenDetails[] {
-  if (raw === null) return [];
+  return deserializeGardenData(raw).gardens;
+}
+
+function readRewards(value: unknown): Rewards {
+  if (value === undefined) return emptyRewards();
+  const isDay = (day: unknown) => typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day);
+  if (!isRecord(value) || !Array.isArray(value.water) || !Array.isArray(value.bonuses) || !Array.isArray(value.redeemed) ||
+    !value.water.every((entry) => isRecord(entry) && isDay(entry.day) && isString(entry.recordId) &&
+      isString(entry.gardenId) && isString(entry.plantId)) ||
+    new Set(value.water.map((entry) => entry.recordId)).size !== value.water.length ||
+    !value.bonuses.every(isDay) || new Set(value.bonuses).size !== value.bonuses.length ||
+    !value.redeemed.every((id) => rewardCatalog.some((reward) => reward.id === id)) ||
+    new Set(value.redeemed).size !== value.redeemed.length) {
+    throw new Error('Os pontos salvos estão inválidos. Seus dados foram preservados.');
+  }
+  return { water: value.water, bonuses: value.bonuses, redeemed: value.redeemed };
+}
+
+export function deserializeGardenData(raw: string | null): { gardens: GardenDetails[]; rewards: Rewards } {
+  if (raw === null) return { gardens: [], rewards: emptyRewards() };
 
   let data: unknown;
   try {
@@ -160,5 +180,5 @@ export function deserializeGardens(raw: string | null): GardenDetails[] {
       })),
     }));
   }
-  return gardens;
+  return { gardens, rewards: readRewards(data.rewards) };
 }

@@ -2,6 +2,122 @@
 
 Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não armazene credenciais ou configurações privadas.
 
+## Sessão de 20/12/2026 — evolução e análise do jardim em discussão
+
+- **Direção do usuário:** evolução por fotos, análises, previsões e estatísticas; agenda gratuita útil e Premium mais completa. Botão Análise completa na página do jardim para Plus ou créditos em avaliação. Análise individual na página da planta. Inclusão em Recompensas adiada.
+- **Limite da base:** o fluxo atual mantém foto atual e histórico de cuidados/identificações, mas pode limpar fotos substituídas. Álbum com fotos próprias datadas precisa ser desenvolvido antes da comparação longitudinal. Fotografias anteriores já removidas exigem novo envio do usuário.
+- **Proposta:** resumo real de agenda/cuidados separado das observações e estimativas da IA; comparação das fotos por período, prioridades justificadas e plano de acompanhamento revisável. Análise de jardim mostra cobertura, seleção de plantas e custo antes de iniciar. Cotas, preços, acesso Plus e versão definitiva aguardam definição.
+- **Checks:** leitura dos modelos/armazenamento e revisão documental com `git diff --check`. Implementação aguarda definição do escopo.
+
+## Sessão de 20/12/2026 — proposta de recompensas e assinatura
+
+- **Pedido:** usuário propôs para a 1.5.2 mudar o foco das recompensas para análises da planta com IA e benefícios exclusivos da assinatura, solicitando mais sugestões.
+- **Registro:** ideia adicionada ao plano oficial e ao HTML. Catálogo, preço em pontos, cotas e escopo de implementação aguardam definição. Sugestão apresentada de acesso básico gratuito, créditos obtidos com pontos e benefícios recorrentes Plus.
+- **Dependências:** sincronização e validação do saldo no servidor da 1.4/1.5, serviço de Saúde da 1.6 e cobrança da 2.0. Conta, saldo local e assinatura exigem validação de acesso no servidor para proteger os recursos pagos.
+- **Checks:** revisão documental e `git diff --check`. Próximo passo é definir benefícios e regras da 1.5.2 com o usuário antes da implementação.
+
+## Sessão de 20/12/2026 — fechamento visual da 1.5.1
+
+- **Aceite:** usuário aprovou o resultado e pediu encerramento da versão visual. Etapa da 1.5.1 concluída e documentada, com integração do PR #38 pendente.
+- **Branch / backup:** `feat/profile-progress-1.5.0`; implementação `32a57b9`, validações `eec6ebd`. Base de retorno `29550d5` disponível em `origin/chore/backup-ui-before-redesign-1.5.1`.
+- **Checks da implementação:** TypeScript, lint, 148 testes, exportações Android/web e roteiro Chromium com persistência em três larguras aprovados na sessão anterior. Fechamento altera documentação, validada com `git diff --check`.
+- **Pendências reais:** sincronização/migração de jardins, plantas, cuidados e fotos da 1.4; validação de pontos/resgates no servidor da 1.5; etapas de Auth ainda pendentes nas notas 1.4/1.4.1; testes Android completos previstos para a 1.6. PRs #37 e #38 continuam em rascunho por essas pendências.
+- **Continuidade:** aguardar pedido da próxima etapa. Antes de uma feature dependente em nova branch, integrar a base e atualizar `develop`. A 1.6 Saúde continua planejada, com provedor e orçamento a definir. Lançamento público segue na 2.0.
+
+## Sessão de 20/12/2026 — prancha visual implementada com retorno preparado
+
+- **Branch / PR:** `feat/profile-progress-1.5.0`, PR #38. Redesenho publicado no commit `32a57b9`, mantendo a preparação da 1.5.1.
+- **Retorno preparado:** versão anterior no commit `29550d5`, publicada também em `origin/chore/backup-ui-before-redesign-1.5.1`. Para retornar à interface anterior em uma nova etapa, executar `git revert 32a57b9`, validar, atualizar este registro e publicar. Preserva o histórico e os dados locais compatíveis. Confirmar mudanças posteriores antes de reverter.
+- **Feito:** início sem jardim unificado com imagem editorial local de aproximadamente 90 KB e criação/identificação; início com acervo prioriza rotina e cards fotográficos; jardim com cabeçalho compacto, edição e ações; cards preservam rega, timer e luz; perfil com hierarquia revista; menu simplificado, barra Jardins/Identificar/Espaço e recompensas com prévias. Dados da interface vêm do armazenamento existente.
+- **Checks:** `npm run check` (TypeScript, lint e 148 testes), `git diff --check`, exportações Expo Android/web com 15 rotas estáticas. Chromium em 320/390/768, inspecionando capturas. Criar jardim, adicionar planta pelo catálogo, editar/cancelar jardim, registrar rega, resgatar item e recuperar rega/resgate após recarregar passaram com dados isolados de teste. Nenhum erro JavaScript ou overflow horizontal nessas telas. As imagens remotas das plantas foram interceptadas no teste visual para evitar depender do catálogo externo.
+- **Limites:** Android físico, permissões, leitor de tela e fonte ampliada nativa pendentes. Exportação Android gera o bundle, sem compilar ou instalar APK. Fotos, saldo e nomes de teste ficaram no contexto isolado do navegador, sem conta real.
+- **Backup e próximo passo:** `32a57b9` e a branch de retorno confirmados no remoto. Expo Web ativo em `http://localhost:8082`. Usuário revisa o visual antes de avançar. Sincronização da 1.4 e integração dos pontos ao servidor seguem pendentes.
+
+## Sessão de 20/12/2026 — foto restaurada no cabeçalho
+
+- **Branch / PR:** `feat/profile-progress-1.5.0`, PR #38, preparação da 1.5.1.
+- **Correção solicitada:** cabeçalho de Meu espaço volta a mostrar a foto da conta. Acesso à conta concentrado no botão Meu perfil do menu lateral, que abre `/account`. Perfil mantém o conteúdo compacto.
+- **Checks:** TypeScript, lint e testes automatizados. Navegação no Chromium com visitante. Android pendente.
+
+## Sessão de 20/12/2026 — perfil compacto
+
+- **Branch / PR:** continuidade da 1.5.1 em `feat/profile-progress-1.5.0`, PR #38.
+- **Feito:** a pedido do usuário, bloco de identidade e título duplicado substituídos pelo cabeçalho Meu espaço e lápis para gerenciar a conta. Visitantes têm atalho de entrada no mesmo lugar. Card de progresso no início da página. Foto Google e moldura adquirida disponíveis no menu lateral.
+- **Validação:** TypeScript, lint e testes automatizados; Chromium com conta simulada e visitante, lápis/entrada abrindo `/account`, larguras 320/390/768 e revisão visual. Android pendente.
+- **Próximo passo:** revisar perfil compacto no preview. Sugestões adicionais de navegação e apresentação aguardam escolha do usuário.
+
+## Sessão de 20/12/2026 — Meu espaço, preparação da 1.5.1
+
+- **Branch / PR:** continuidade autorizada de `feat/profile-progress-1.5.0`, PR #38 aberto. Manifestos e lockfile em 1.5.1, Android `versionCode` 7.
+- **Feito:** perfil inspirado na referência, identidade da conta e foto, card de sequência/pontos, três contagens, conquistas e histórico dos últimos 20 cuidados expansíveis, lembretes, privacidade e suporte. Foto procura metadados e identidade Google, aceitando `picture` quando `avatar_url` estiver vazio ou inválido.
+- **Checks:** `npm run check` com 148 testes, TypeScript e lint. Chromium em 320/390/768 com navegação e estados vazios. Foto e saída em sessão simulada e rede interceptada. Sem CSP ou erro JS no navegador limpo. Inspeção HTTP sem cabeçalho CSP. Aviso fornecido corresponde à CSP de extensão do Chrome, sem causa demonstrada para a foto real.
+- **Foto real:** usuário confirmou que apareceu após recarregar o preview.
+- **Pendências:** Android e revisão visual do perfil. Sem build. Integração ao servidor da 1.4/1.5 segue pendente.
+- **Próximo passo:** revisar `http://localhost:8082/profile` e PR #38. Detalhes em `releases/1.5.1.md`.
+
+## Sessão de 20/12/2026 — foto da conta e menu da 1.5.0
+
+- **Branch / PR:** continuidade de `feat/profile-progress-1.5.0` (PR #38), conforme pedido de ajustes da versão em andamento. `develop` conferido e atualizado antes do trabalho.
+- **Feito:** avatar do cabeçalho e do menu com foto da conta Google e fallback. Menu pela esquerda com fechamento, rolagem, cuidados, sequência e pontos reais, acesso à conta, perfil/conquistas, notificações, privacidade e navegação existente. Sair encerra a sessão local, com feedback em falha.
+- **Checks:** `npm run check` (TypeScript, lint e 146 testes) e `git diff --check`. Chromium em 390 × 844 e 320 × 568 com inspeção de capturas, abertura/fechamento e navegação para recompensas e notificações. Foto e saída verificadas com sessão Google simulada e rede interceptada, sem operações em contas reais.
+- **Pendências:** revisão visual pelo usuário com sua conta Google e validação Android. Menu usa cuidados, sequência e pontos locais. Integração ao servidor continua pendente conforme notas da 1.5.0.
+- **Próximo passo:** testar no Expo Web em `http://localhost:8082` e revisar o PR #38.
+
+## Sessão de 10/12/2026 — pontos no app
+
+- **Branch / PR:** `feat/profile-progress-1.5.0` (PR #38).
+- **Feito:** regas elegíveis e bônus em Para hoje, saldo no Perfil e tela de Recompensas. As trocas aplicam as personalizações e são gravadas junto do saldo no armazenamento local dos jardins.
+- **Validação web:** Chromium com viewport de 390 × 844. Rega, bônus, saldo no Perfil, resgate e persistência após recarregar passaram.
+- **Pendências:** revisão visual pelo usuário e integração com a conta após sincronizar o histórico de cuidados.
+
+## Sessão de 10/12/2026 — mockup de pontos
+
+- **Branch / PR:** revisão do mockup da 1.5.0 em `feat/profile-progress-1.5.0` (PR #38).
+- **Feito:** saldo único, rega de 2 pontos, bônus de 5 pontos e indicação dos pontos que faltam para cada troca.
+- **Checks:** fluxo de rega, bônus, troca e reinício validado com DOM simulado, incluindo tentativas duplicadas. Servidor local entregou o HTML atualizado.
+- **Próximo passo:** revisar a experiência do mockup antes de definir a economia que será integrada ao app.
+
+## Sessão de 08/12/2026 — 1.4 integrada na branch da 1.5
+
+- **Branch / PR:** `feat/account-sync-1.4.0` (PR #37) integrada por merge em `feat/profile-progress-1.5.0` (PR #38), a pedido do usuário. A 1.5.0 segue com as contas incluídas; versão dos manifestos em 1.4.1, `versionCode` 6, vinda da 1.4.
+- **Conflitos:** `profile.tsx` mantém o estado completo dos jardins (card de progresso) e a sessão da conta (botão "Entrar ou criar conta"); plano, HTML e este arquivo mantêm os registros das duas branches. Acentos quebrados de um parágrafo da 1.4.0 no HTML corrigidos.
+- **Checks:** `npm install` (lockfile da 1.4 com `expo-crypto`), `npm run check` (TypeScript, lint e 144 testes) e `git diff --check`. Expo web iniciado para revisão visual. O `.env` local aponta para o Supabase de produção: cadastro na web cria contas reais.
+- **Próximo passo:** continuar a 1.5.0 sobre esta base. Pendências da 1.4 seguem: sincronização e migração do acervo, testes em Supabase de teste e configuração do Google OAuth.
+
+## Sessão de 07/12/2026 — início da 1.5.0
+
+- **Branch:** `feat/profile-progress-1.5.0`, criada de `develop` (`2335036`). O usuário decidiu pular a 1.4.2.
+- **Feito:** o Perfil mostra cuidados registrados, sequência atual e melhor sequência, e marcos calculados a partir dos jardins do aparelho.
+- **Checks:** `npm run check` e `git diff --check`. Validação visual em dispositivo pendente.
+- **Economia e interface:** proposta de valores e catálogo inicial nas [notas da 1.5.0](releases/1.5.0.md), com [mockup interativo](mockup-recompensas.html). O JavaScript do mockup foi verificado com DOM simulado para rega, nível, saldo, compra e reinício.
+- **Próximo passo:** base de contas e sincronização de cuidados antes de lançar XP, Sementes e recompensas confirmadas no servidor. O PR #37 segue em rascunho.
+
+## Sessão de 07/12/2026 — versão da branch e pendências
+
+- **Branch / PR:** `feat/account-sync-1.4.0`, [PR #37 em rascunho](https://github.com/NeytanBelisario/Gardenfy/pull/37). Configuração em 1.4.1, `versionCode` 6.
+- **Pendências:** [1.4.0](releases/1.4.0.md) cobre validação de contas e sincronização; [1.4.1](releases/1.4.1.md) cobre configuração OAuth e validação do Google. A Caixa de ideias registra sugestões para um ajuste futuro.
+- **Checks:** consistência da versão nos manifestos e `git diff --check`. Testes de ponta a ponta seguem pendentes e o build ainda precisa ser gerado.
+
+## Sessão de 07/12/2026 — integração com Google para a 1.4.1
+
+- **Branch / PR:** `feat/account-sync-1.4.0`, [PR #37 em rascunho](https://github.com/NeytanBelisario/Gardenfy/pull/37). Mantida a base de contas em revisão para desenvolver o fluxo que depende dela.
+- **Feito:** opção de entrada com Google, OAuth PKCE pelo Supabase, retorno ao app instalado e ao web. O Android precisa de um build com `expo-crypto`. Contas que só têm identidade Google podem confirmar a exclusão digitando `EXCLUIR`.
+- **Checks:** TypeScript, lint e `git diff --check`. Testes de ponta a ponta continuam pendentes.
+- **Próximo passo:** habilitar o cliente Google no Supabase Auth e cadastrar os redirects descritos em `DEVELOPMENT.md`, depois validar a jornada. A 1.4.0 segue com testes integrados e sincronização do acervo pendentes.
+
+## Sessão de 07/12/2026 — validação da primeira etapa da 1.4.0
+
+- **PR #37:** CI aprovado em `69cddb4`. `npm run check` local também aprovado (TypeScript, lint e 144 testes).
+- **Exclusão da conta:** migração executada em PostgreSQL local via PGlite com tabela de usuários e identidade simuladas. Anônimo, sessão sem identidade e exclusão de outra conta foram rejeitados. A exclusão da própria conta funcionou e repetir a operação preservou a outra conta.
+- **Fechamento pendente:** ainda falta testar cadastro, confirmação e recuperação por e-mail em Supabase configurado e implementar e validar a migração e a sincronização do acervo. O PR segue em rascunho. O login com Google ficou previsto para a 1.4.1, depois do fechamento da 1.4.0.
+
+## Sessão de 07/12/2026 — primeira etapa da 1.4.0
+
+- **Branch:** `feat/account-sync-1.4.0`, a partir de `develop` (`2335036`, PR #36 do Sentry integrado). Código publicado em `c2ab95a`; [PR #37 em rascunho](https://github.com/NeytanBelisario/Gardenfy/pull/37).
+- **Feito:** tela de conta no Perfil, cadastro por nome de usuário, e-mail e senha, entrada por e-mail, recuperação por código, sessão persistente, saída e exclusão da própria conta. O nome de usuário é de exibição. A migração de exclusão está no repositório. Jardins seguem armazenados no aparelho e o uso sem conta continua disponível.
+- **Checks:** `npm run check` com Node 22.22.2 e npm 10.9.7, incluindo TypeScript, lint e 144 testes. Export Expo Android/web com URL e chave fictícias e rota `/account`. Nenhuma chamada de Auth real, migração aplicada, execução em aparelho ou teste no painel do Sentry.
+- **Próximo passo:** configurar o provedor de e-mail e a recuperação por código em um Supabase de teste, aplicar a migração nesse ambiente e validar a jornada. Continuar a 1.4.0 com migração do acervo local, isolamento por conta e sincronização de dados e fotos.
+
 ## Sessão de 16/11/2026 — relatório de falhas 1.3.4
 
 - **Base:** PR #35 (1.3.3) já integrado em `develop` (`2c99623`); branch `fix/sentry-1.3.4` a partir dele.

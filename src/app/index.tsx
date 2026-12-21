@@ -1,34 +1,37 @@
 import React, { useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
 import { AppHeader } from '../components/shell/AppHeader';
 import { AppNavbar } from '../components/shell/AppNavbar';
+import { PlantPhoto } from '../components/PlantPhoto';
 import { GardenIdentityIcon } from '../features/gardens/icons';
 import type { GardenDetails } from '../features/gardens/types';
 import { useGardensState } from '../features/gardens/store';
+import { plantPhotos } from '../features/gardens/photoStorage';
 import { TodaySection } from '../features/gardens/TodaySection';
 import { FirstStepsCard } from '../features/onboarding/FirstStepsCard';
 import { StreakDialog } from '../features/gardens/StreakDialog';
 import { describeStreak, getStreak } from '../features/gardens/streak';
+import { useAccount } from '../features/account/AccountProvider';
+import { accountPresentation } from '../features/account/accountPresentation';
 import { useNavbarVisibilityOnScroll } from '../hooks/useNavbarVisibilityOnScroll';
 import { colors } from '../theme/tokens';
 
-function GardenCard({ garden }: { garden: GardenDetails }) {
+function GardenCard({ garden, twoColumns }: { garden: GardenDetails; twoColumns: boolean }) {
   const router = useRouter();
+  const cover = garden.imageUrl || garden.plants.find(plant => plant.imageUrl)?.imageUrl;
   return (
     <Pressable accessibilityRole="button"
       accessibilityLabel={'Abrir ' + garden.name + ', ' + garden.plantCount + (garden.plantCount === 1 ? ' planta' : ' plantas')}
-      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.card, { width: twoColumns ? '48%' : '100%' }, pressed && styles.pressed]}
       onPress={() => router.push({ pathname: '/gardens/[id]', params: { id: garden.id } })}>
-      <View style={styles.cardHeader}>
-        <View style={styles.gardenIcon}><GardenIdentityIcon icon={garden.icon} size={30} color={colors.ink} /></View>
-        <View style={styles.cardCopy}>
-          <Text style={styles.gardenName}>{garden.name}</Text>
-          <Text style={styles.secondary}>{garden.label} · {garden.plantCount} {garden.plantCount === 1 ? 'planta' : 'plantas'}</Text>
-        </View>
-        <Ionicons name="chevron-forward" size={20} color={colors.accent} />
+      {cover ? <PlantPhoto uri={plantPhotos.resolve(cover)} compact style={styles.cover} label={'Plantas de ' + garden.name} />
+        : <View style={styles.cover}><GardenIdentityIcon icon={garden.icon} size={48} color={colors.accent} /></View>}
+      <View style={styles.cardCopy}>
+        <Text style={styles.gardenName} numberOfLines={2}>{garden.name}</Text>
+        <Text style={styles.secondary}>{garden.plantCount} {garden.plantCount === 1 ? 'planta' : 'plantas'} · {garden.label}</Text>
       </View>
     </Pressable>
   );
@@ -36,45 +39,49 @@ function GardenCard({ garden }: { garden: GardenDetails }) {
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { gardens } = useGardensState();
+  const { gardens, rewards } = useGardensState();
+  const { session } = useAccount();
+  const { name } = accountPresentation(session?.user);
+  const { width, fontScale } = useWindowDimensions();
   const { navbarHidden, handleNavbarScroll } = useNavbarVisibilityOnScroll();
   const [streakOpen, setStreakOpen] = useState(false);
   const streak = getStreak(gardens);
+  const twoColumns = width >= 360 && fontScale <= 1.2;
+  const greeting = new Date().getHours() < 12 ? 'Bom dia' : new Date().getHours() < 18 ? 'Boa tarde' : 'Boa noite';
   return (
     <View style={styles.screen}>
       <AppHeader mode="menu" />
       <ScrollView showsVerticalScrollIndicator={false} scrollEventThrottle={16}
         onScroll={event => handleNavbarScroll(event.nativeEvent.contentOffset.y)} contentContainerStyle={styles.content}>
-        <View style={styles.hero}>
-          <Text style={styles.eyebrow}>UM POUCO DE VERDE, TODOS OS DIAS</Text>
-          <Text style={styles.heroTitle}>Seu espaço para cultivar.</Text>
-          <Text style={styles.heroText}>Reúna suas plantas e acompanhe cada cuidado, no seu ritmo.</Text>
-          {streak.trackedPlants ? (
-            <Pressable accessibilityRole="button" accessibilityLabel={(streak.current ? 'Sequência: ' + describeStreak(streak.current) : 'Sequência zerada') + '. Ver detalhes'} onPress={() => setStreakOpen(true)} style={({ pressed }) => [styles.streak, pressed && styles.pressed]}>
-              <Ionicons name="flame" size={18} color={streak.current ? '#ffb547' : '#b8ceaf'} />
-              <Text style={styles.streakText}>{streak.current ? describeStreak(streak.current) : 'Recomece sua sequência hoje'}</Text>
-              <Ionicons name="chevron-forward" size={16} color="#c4d9b9" />
-            </Pressable>
-          ) : null}
-        </View>
-        <FirstStepsCard gardens={gardens} />
-        <TodaySection gardens={gardens} />
-        <View style={styles.sectionHeader}>
-          <Text accessibilityRole="header" style={styles.sectionTitle}>Meus jardins</Text>
-          {gardens.length ? <Pressable accessibilityRole="button" accessibilityLabel="Criar jardim" onPress={() => router.push('/gardens/new')} style={styles.newButton}>
-            <Ionicons name="add" size={20} color={colors.ink} /><Text style={styles.newButtonText}>Novo jardim</Text>
-          </Pressable> : null}
-        </View>
-        {gardens.length ? gardens.map(garden => <GardenCard key={garden.id} garden={garden} />) : (
-          <View style={styles.empty}>
-            <Image source={require('../public/nogardenicon.png')} style={styles.emptyImage} resizeMode="contain" />
-            <Text style={styles.emptyTitle}>Tudo começa com um jardim</Text>
-            <Text style={styles.emptyText}>Escolha um nome, adicione plantas pelo catálogo e registre regas e adubações.</Text>
-            <Pressable accessibilityRole="button" accessibilityLabel="Criar meu primeiro jardim" onPress={() => router.push('/gardens/new')} style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}>
-              <Ionicons name="add" size={22} color={colors.onInk} /><Text style={styles.primaryButtonText}>Criar meu primeiro jardim</Text>
+        {gardens.length ? <>
+          <View style={[styles.greeting, rewards.redeemed.includes('greenhouse') && styles.greenhouse]}>
+            <Text accessibilityRole="header" style={styles.greetingTitle}>{greeting}{session && name !== 'Meu perfil' ? ', ' + name.split(' ')[0] : ''}</Text>
+            {streak.trackedPlants ? <Pressable accessibilityRole="button" accessibilityLabel={'Sequência: ' + describeStreak(streak.current) + '. Ver detalhes'} onPress={() => setStreakOpen(true)} style={styles.streak}>
+              <Ionicons name="leaf-outline" size={18} color={colors.accent} />
+              <Text style={styles.streakText}>{streak.current ? describeStreak(streak.current) + ' de cuidado' : 'Sua rotina de cuidados começa hoje'}</Text>
+              <Ionicons name="chevron-forward" size={16} color={colors.accent} />
+            </Pressable> : null}
+          </View>
+          <TodaySection gardens={gardens} />
+          <FirstStepsCard gardens={gardens} />
+          <View style={styles.sectionHeader}>
+            <Text accessibilityRole="header" style={styles.sectionTitle}>Meus jardins</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="Criar jardim" onPress={() => router.push('/gardens/new')} style={styles.newButton}>
+              <Ionicons name="add" size={24} color={colors.ink} />
             </Pressable>
           </View>
-        )}
+          <View style={styles.grid}>{gardens.map(garden => <GardenCard key={garden.id} garden={garden} twoColumns={twoColumns} />)}</View>
+        </> : <View style={styles.welcome}>
+          <Image source={require('../../assets/images/gardenfy-welcome.jpg')} style={[styles.welcomePhoto, { height: Math.min((Math.min(width, 720) - 40) / 1.5, 280) }]} resizeMode="cover" accessibilityLabel="Costela-de-adão em um vaso claro" />
+          <View style={styles.welcomeCopy}>
+            <Text accessibilityRole="header" style={styles.welcomeTitle}>Seu primeiro jardim começa aqui</Text>
+            <Text style={styles.welcomeText}>Organize suas plantas e acompanhe os cuidados.</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="Criar meu primeiro jardim" onPress={() => router.push('/gardens/new')} style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}>
+              <Ionicons name="add" size={22} color={colors.onInk} /><Text style={styles.primaryButtonText}>Criar primeiro jardim</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" onPress={() => router.push('/scan')} style={styles.secondaryButton}><Text style={styles.secondaryButtonText}>Identificar por foto</Text><Ionicons name="arrow-forward" size={18} color={colors.ink} /></Pressable>
+          </View>
+        </View>}
       </ScrollView>
       <AppNavbar hidden={navbarHidden} />
       {streakOpen ? <StreakDialog streak={streak} onClose={() => setStreakOpen(false)} /> : null}
@@ -84,28 +91,29 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  content: { width: '100%', maxWidth: 720, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 12, paddingBottom: 140, gap: 16 },
-  hero: { backgroundColor: colors.ink, borderRadius: 28, padding: 26, gap: 12 },
-  eyebrow: { color: '#c4d9b9', fontSize: 10, fontWeight: '800', letterSpacing: 1.5 },
-  heroTitle: { color: colors.onInk, fontSize: 32, lineHeight: 38, fontWeight: '800', letterSpacing: -1 },
-  heroText: { color: '#d6e2d0', fontSize: 15, lineHeight: 23, maxWidth: 420 },
-  streak: { alignSelf: 'flex-start', marginTop: 6, minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' },
-  streakText: { color: colors.onInk, fontSize: 14, fontWeight: '800' },
-  sectionHeader: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginTop: 8 },
-  sectionTitle: { fontSize: 22, fontWeight: '800', color: colors.ink },
-  newButton: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, borderRadius: 14, backgroundColor: '#e9efe4' },
-  newButtonText: { color: colors.ink, fontSize: 13, fontWeight: '700' },
-  card: { backgroundColor: colors.surface, borderRadius: 24, padding: 20, gap: 16, borderWidth: 1, borderColor: colors.border },
-  cardHeader: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  gardenIcon: { width: 58, height: 58, borderRadius: 18, backgroundColor: colors.surfaceMuted, alignItems: 'center', justifyContent: 'center' },
-  cardCopy: { flex: 1, minWidth: 0, gap: 5 },
-  gardenName: { color: colors.ink, fontSize: 20, lineHeight: 26, fontWeight: '800' },
-  secondary: { color: colors.text, fontSize: 13, lineHeight: 20 },
-  empty: { borderRadius: 24, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, padding: 24, alignItems: 'center', gap: 14 },
-  emptyImage: { width: 180, height: 120 },
-  emptyTitle: { color: colors.ink, fontSize: 23, lineHeight: 29, fontWeight: '800', textAlign: 'center' },
-  emptyText: { color: colors.text, fontSize: 15, lineHeight: 23, textAlign: 'center', maxWidth: 340 },
-  primaryButton: { minHeight: 52, borderRadius: 16, backgroundColor: colors.ink, paddingHorizontal: 18, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%', maxWidth: 350 },
-  primaryButtonText: { flexShrink: 1, color: colors.onInk, fontSize: 14, fontWeight: '700', textAlign: 'center' },
+  content: { width: '100%', maxWidth: 720, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 16, paddingBottom: 130, gap: 20 },
+  welcome: { borderRadius: 24, overflow: 'hidden', backgroundColor: colors.surfaceWarm },
+  welcomePhoto: { width: '100%' },
+  welcomeCopy: { padding: 22, alignItems: 'center', gap: 16 },
+  welcomeTitle: { color: colors.ink, fontSize: 27, lineHeight: 33, fontWeight: '700', letterSpacing: -0.7, textAlign: 'center' },
+  welcomeText: { color: colors.text, fontSize: 16, lineHeight: 24, textAlign: 'center', maxWidth: 320 },
+  primaryButton: { minHeight: 52, width: '100%', borderRadius: 16, backgroundColor: colors.ink, paddingHorizontal: 16, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  primaryButtonText: { flexShrink: 1, color: colors.onInk, fontSize: 16, fontWeight: '600', textAlign: 'center' },
+  secondaryButton: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  secondaryButtonText: { color: colors.ink, fontSize: 15, fontWeight: '600' },
+  greeting: { gap: 8 },
+  greenhouse: { padding: 18, borderRadius: 20, backgroundColor: colors.leafTint, borderLeftWidth: 4, borderLeftColor: colors.greenhouse },
+  greetingTitle: { color: colors.ink, fontSize: 27, fontWeight: '700', letterSpacing: -0.6 },
+  streak: { alignSelf: 'flex-start', minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  streakText: { flexShrink: 1, color: colors.text, fontSize: 14 },
+  sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  sectionTitle: { fontSize: 22, fontWeight: '700', color: colors.ink },
+  newButton: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 24, backgroundColor: colors.surfaceMuted },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  card: { borderRadius: 20, overflow: 'hidden', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  cover: { width: '100%', aspectRatio: 1.4, borderRadius: 0, backgroundColor: colors.surfaceMuted, alignItems: 'center', justifyContent: 'center' },
+  cardCopy: { padding: 14, gap: 4 },
+  gardenName: { color: colors.ink, fontSize: 18, fontWeight: '600' },
+  secondary: { color: colors.text, fontSize: 13, lineHeight: 19 },
   pressed: { opacity: 0.75 },
 });

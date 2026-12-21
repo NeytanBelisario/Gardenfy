@@ -22,3 +22,11 @@ Use os tokens em código novo. Os valores literais que sobraram (tons pontuais d
 - Alvos de toque de pelo menos 48 dp (ou 44 dp com `hitSlop` para ícones dentro de cartões).
 - `useAccessibilityPrefs` (`src/hooks`) informa se o leitor de tela e o "reduzir movimento" estão ativos. O toast de Desfazer fica três vezes mais tempo com leitor de tela, e as animações (`usePopOnTrue`) não rodam com "reduzir movimento".
 - Telas estreitas: `useCompactLayout` (largura lógica < 380 dp, considerando a fonte ampliada).
+
+## Direção visual da 1.5.1
+
+Proposta visual aprovada para experimentar em 20/12/2026. Verde-floresta, creme e sálvia com títulos de peso 600–700, ações legíveis e superfícies de borda discreta. Início sem jardim reúne imagem e primeira ação; início com acervo prioriza Para hoje. Jardins usam capas das plantas cadastradas, com fallback de ícone. A imagem editorial do primeiro acesso é local e ilustrativa.
+
+Barra inferior com Jardins, Identificar e Espaço em caixa normal. Menu lateral reúne conta, progresso e preferências; Meu perfil abre a conta. Foto no cabeçalho e moldura adquirida continuam disponíveis. Cards de plantas mantêm timer, local de luz e registro de rega, com ação Regar rotulada. Recompensas mostram prévias dos efeitos reais de borda, moldura e tema.
+
+Base anterior preservada no commit `29550d5`, também na branch remota `chore/backup-ui-before-redesign-1.5.1`. A revisão visual segue na branch da 1.5 e pode ser revertida pelos commits próprios desta rodada. Dados e formato de persistência seguem compatíveis com a base anterior.

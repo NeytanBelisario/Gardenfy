@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gardenfy · Prévia de recompensas</title>
+  <style>
+    :root { color-scheme: light; font: 16px system-ui, sans-serif; color: #17361d; background: #fbf9f5; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 920px; margin: auto; padding: clamp(16px, 4vw, 48px); }
+    header { margin-bottom: 24px; }
+    h1 { margin: 5px 0 8px; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.05; letter-spacing: -.045em; }
+    h2 { margin: 0 0 12px; font-size: 1.22rem; }
+    p { margin: 0 0 12px; }
+    small { color: #586653; }
+    .layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+    .stack { display: grid; gap: 16px; }
+    .card { background: #fff; border: 1px solid #e7e9e0; border-radius: 24px; padding: 20px; }
+    .hero { color: #fff; background: linear-gradient(145deg, #17361d, #335c35); }
+    .hero small { color: #ecf4e8; }
+    .stats { display: flex; flex-wrap: wrap; gap: 28px; margin-bottom: 14px; }
+    .stats strong { display: block; font-size: 1.8rem; }
+    .hint { display: block; margin-top: 8px; }
+    .actions { display: grid; gap: 8px; }
+    button { font: inherit; font-weight: 650; min-height: 48px; border-radius: 14px; border: 1px solid #c2c8bf; background: #eef2e8; color: #17361d; padding: 8px 12px; cursor: pointer; }
+    button:focus-visible { outline: 3px solid #2f6f8f; outline-offset: 3px; }
+    button:disabled { opacity: .55; cursor: default; }
+    .actions button:first-child { background: #23532d; color: #fff; }
+    .item { display: grid; grid-template-columns: 42px 1fr; column-gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid #e7e9e0; }
+    .item button { grid-column: 2; margin-top: 6px; justify-self: start; }
+    .item small { display: block; }
+    .swatch { width: 42px; height: 42px; background: #eed0bb; border: 2px solid #a45036; border-radius: 12px; }
+    .folhagem { background: #e6f0e1; border-color: #476644; border-width: 5px; }
+    .estufa { background: linear-gradient(135deg, #e9f1d3 50%, #456c46 50%); border-color: #456c46; }
+    .status { min-height: 2.5rem; margin: 12px 0 0; color: #33452f; font-size: .9rem; }
+    .reset { margin-top: 10px; }
+    .reset { background: #fff; }
+    @media (max-width: 650px) { .layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <small>Gardenfy · Dados simulados</small>
+      <h1>Pontos e recompensas</h1>
+      <p>Cuide das suas plantas, ganhe pontos e troque por recompensas.</p>
+    </header>
+    <div class="layout">
+      <div class="stack">
+        <section class="card hero" aria-labelledby="points-title">
+          <h2 id="points-title">Meus pontos</h2>
+          <div class="stats">
+            <div><strong id="balance">26</strong><small>Pontos disponíveis para trocar</small></div>
+          </div>
+        </section>
+        <section class="card" aria-labelledby="today">
+          <h2 id="today">Ganhe pontos hoje</h2>
+          <p id="care-description">Sua Monstera precisa de água hoje.</p>
+          <div class="actions">
+            <button id="water">Regar a Monstera · +2 pontos</button>
+            <button id="complete" aria-describedby="bonus-hint" disabled>Resgatar bônus do dia · +5 pontos</button>
+          </div>
+          <small class="hint" id="bonus-hint">Regue a Monstera para liberar o bônus. Regas adiantadas valem 0 pontos.</small>
+          <p class="status" id="status" role="status"></p>
+          <button id="reset" class="reset">Reiniciar simulação</button>
+        </section>
+      </div>
+      <section class="card" aria-labelledby="shop">
+        <h2 id="shop">Troque seus pontos</h2>
+        <div class="item"><span class="swatch" aria-hidden="true"></span><div><strong>Vaso terracota</strong><small>30 pontos</small></div><button data-cost="30" data-item="Vaso terracota" disabled>Faltam 4 pontos</button></div>
+        <div class="item"><span class="swatch folhagem" aria-hidden="true"></span><div><strong>Moldura Folhagem</strong><small>55 pontos</small></div><button data-cost="55" data-item="Moldura Folhagem" disabled>Faltam 29 pontos</button></div>
+        <div class="item"><span class="swatch estufa" aria-hidden="true"></span><div><strong>Tema Estufa</strong><small>90 pontos</small></div><button data-cost="90" data-item="Tema Estufa" disabled>Faltam 64 pontos</button></div>
+        <p class="status" id="shop-status" role="status"></p>
+      </section>
+    </div>
+  </main>
+  <script>
+    const ui = Object.fromEntries(['balance', 'water', 'complete', 'status', 'reset'].map((id) => [id, document.getElementById(id)]));
+    const bonusHint = document.getElementById('bonus-hint');
+    const products = [...document.querySelectorAll('[data-cost]')];
+    const initial = () => ({ points: 26, watered: false, completed: false, owned: new Set() });
+    let state = initial();
+
+    function render(message = '', shopMessage = '') {
+      ui.balance.textContent = state.points;
+      document.getElementById('care-description').textContent = state.watered
+        ? 'A rega de hoje foi registrada.'
+        : 'Sua Monstera precisa de água hoje.';
+      ui.water.disabled = state.watered;
+      ui.water.textContent = state.watered ? 'Monstera regada · +2 pontos' : 'Regar a Monstera · +2 pontos';
+      ui.complete.disabled = !state.watered || state.completed;
+      ui.complete.textContent = state.completed ? 'Bônus resgatado · +5 pontos' : 'Resgatar bônus do dia · +5 pontos';
+      if (state.completed) {
+        bonusHint.textContent = 'Volte amanhã para ganhar mais pontos com os cuidados do dia.';
+      } else if (state.watered) {
+        bonusHint.textContent = 'Cuidados de hoje concluídos. Seu bônus está disponível.';
+      } else {
+        bonusHint.textContent = 'Regue a Monstera para liberar o bônus. Regas adiantadas valem 0 pontos.';
+      }
+      ui.status.textContent = message;
+      document.getElementById('shop-status').textContent = shopMessage;
+      for (const button of products) {
+        const owned = state.owned.has(button.dataset.item);
+        const missing = Number(button.dataset.cost) - state.points;
+        button.disabled = owned || missing > 0;
+        if (owned) {
+          button.textContent = 'Já resgatado';
+        } else if (missing > 0) {
+          button.textContent = missing === 1 ? 'Falta 1 ponto' : `Faltam ${missing} pontos`;
+        } else {
+          button.textContent = `Trocar ${button.dataset.cost} pontos por ${button.dataset.item}`;
+        }
+      }
+    }
+
+    ui.water.onclick = () => {
+      if (state.watered) return;
+      state.watered = true;
+      state.points += 2;
+      render('Monstera regada. Você ganhou 2 pontos e liberou o bônus do dia.');
+    };
+    ui.complete.onclick = () => {
+      if (!state.watered || state.completed) return;
+      state.completed = true;
+      state.points += 5;
+      render('Você ganhou 5 pontos. Já pode resgatar o vaso terracota.');
+    };
+    for (const button of products) {
+      button.onclick = () => {
+        const { item, cost } = button.dataset;
+        if (state.points < Number(cost) || state.owned.has(item)) return;
+        state.points -= Number(cost);
+        state.owned.add(item);
+        render('', `${item} resgatado. Você tem ${state.points} pontos disponíveis.`);
+      };
+    }
+    ui.reset.onclick = () => {
+      state = initial();
+      render('Simulação reiniciada.');
+    };
+  </script>
+</body>
+</html>
