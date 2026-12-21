@@ -15,7 +15,7 @@ function formatNext(date: Date, now = new Date()) {
   return when + ' às ' + date.getHours() + 'h';
 }
 
-export function RemindersCard() {
+export function RemindersCard({ inline = false }: { inline?: boolean }) {
   const settings = useReminderSettings();
   const { gardens } = useGardensState();
   const [permission, setPermission] = useState<NotificationPermission>('undetermined');
@@ -47,12 +47,12 @@ export function RemindersCard() {
   const next = enabled ? buildReminderSchedule(gardens, settings).find((item) => item.kind === 'water') : undefined;
 
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, inline && styles.inline]}>
       <View style={styles.header}>
-        <View style={styles.icon}><Ionicons name={enabled ? 'notifications' : 'notifications-outline'} size={22} color={colors.sun} /></View>
+        <View style={inline ? undefined : styles.icon}><Ionicons name={enabled ? 'notifications' : 'notifications-outline'} size={24} color={inline ? colors.ink : colors.sun} /></View>
         <View style={styles.headerCopy}>
           <Text accessibilityRole="header" style={styles.title}>Lembretes de rega</Text>
-          <Text style={styles.text}>Um aviso por dia, só quando alguma planta precisa de água.</Text>
+          {!inline ? <Text style={styles.text}>Um aviso por dia, só quando alguma planta precisa de água.</Text> : null}
         </View>
         <Switch accessibilityLabel="Lembretes de rega" value={enabled} disabled={!remindersSupported || busy} onValueChange={toggle}
           trackColor={{ false: '#d5d9cf', true: '#8fbf86' }} thumbColor={enabled ? colors.ink : colors.surface} />
@@ -97,6 +97,7 @@ export function RemindersCard() {
 }
 
 const styles = StyleSheet.create({
+  inline: { backgroundColor: 'transparent', borderWidth: 0, borderBottomWidth: 1, borderRadius: 0, paddingHorizontal: 0, paddingVertical: 18 },
   card: { backgroundColor: colors.surface, borderRadius: 24, padding: 20, gap: 14, borderWidth: 1, borderColor: colors.border },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   icon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.sunTint },

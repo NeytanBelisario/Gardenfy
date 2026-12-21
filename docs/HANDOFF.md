@@ -2,6 +2,15 @@
 
 Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não armazene credenciais ou configurações privadas.
 
+## Sessão de 20/12/2026 — Meu espaço, preparação da 1.5.1
+
+- **Branch / PR:** continuidade autorizada de `feat/profile-progress-1.5.0`, PR #38 aberto. Manifestos e lockfile em 1.5.1, Android `versionCode` 7.
+- **Feito:** perfil inspirado na referência, identidade da conta e foto, card de sequência/pontos, três contagens, conquistas e histórico dos últimos 20 cuidados expansíveis, lembretes, privacidade e suporte. Foto procura metadados e identidade Google, aceitando `picture` quando `avatar_url` estiver vazio ou inválido.
+- **Checks:** `npm run check` com 148 testes, TypeScript e lint. Chromium em 320/390/768 com navegação e estados vazios. Foto e saída em sessão simulada e rede interceptada. Sem CSP ou erro JS no navegador limpo. Inspeção HTTP sem cabeçalho CSP. Aviso fornecido corresponde à CSP de extensão do Chrome, sem causa demonstrada para a foto real.
+- **Foto real:** usuário confirmou que apareceu após recarregar o preview.
+- **Pendências:** Android e revisão visual do perfil. Sem build. Integração ao servidor da 1.4/1.5 segue pendente.
+- **Próximo passo:** revisar `http://localhost:8082/profile` e PR #38. Detalhes em `releases/1.5.1.md`.
+
 ## Sessão de 20/12/2026 — foto da conta e menu da 1.5.0
 
 - **Branch / PR:** continuidade de `feat/profile-progress-1.5.0` (PR #38), conforme pedido de ajustes da versão em andamento. `develop` conferido e atualizado antes do trabalho.
