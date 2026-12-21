@@ -5,9 +5,6 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { AppHeader } from '../components/shell/AppHeader';
 import { AppNavbar } from '../components/shell/AppNavbar';
-import { AccountAvatar } from '../features/account/AccountAvatar';
-import { useAccount } from '../features/account/AccountProvider';
-import { accountPresentation } from '../features/account/accountPresentation';
 import { ProfileProgressCard } from '../features/gardens/ProfileProgressCard';
 import { gardenCareCount } from '../features/gardens/careActivity';
 import { describeStreak, getStreak } from '../features/gardens/streak';
@@ -27,9 +24,7 @@ export default function ProfileScreen() {
   useEffect(() => {
     if (section === 'reminders' && remindersY !== null) scroll.current?.scrollTo({ y: remindersY, animated: true });
   }, [section, remindersY]);
-  const { session, loading } = useAccount();
   const { gardens, rewards } = useGardensState();
-  const { name } = accountPresentation(session?.user);
   const points = Math.max(0, pointBalance(rewards));
   const plantsCount = gardens.reduce((total, garden) => total + garden.plantCount, 0);
   const careCount = gardens.reduce((total, garden) => total + gardenCareCount(garden), 0);
@@ -42,21 +37,9 @@ export default function ProfileScreen() {
 
   return (
     <View style={styles.screen}>
-      <AppHeader mode="menu" />
+      <AppHeader mode="menu" title="Meu espaço" showAccountShortcut />
       <ScrollView ref={scroll} showsVerticalScrollIndicator={false} scrollEventThrottle={16}
         onScroll={event => handleNavbarScroll(event.nativeEvent.contentOffset.y)} contentContainerStyle={styles.content}>
-        <Text accessibilityRole="header" style={styles.title}>Meu espaço</Text>
-        <View style={styles.identity}>
-          <View style={rewards.redeemed.includes('foliage') ? styles.foliage : undefined}><AccountAvatar size={68} /></View>
-          <View style={styles.identityCopy}>
-            <Text style={styles.name}>{name}</Text>
-            <Text style={styles.text}>{loading ? 'Carregando sua conta…' : session ? 'Sua conta está conectada' : 'Você está usando sem conta'}</Text>
-            <Pressable accessibilityRole="button" onPress={() => router.push('/account')} style={styles.accountLink}>
-              <Text style={styles.link}>{session ? 'Gerenciar conta' : 'Entrar ou criar conta'}</Text>
-            </Pressable>
-          </View>
-        </View>
-
         <View style={styles.progress}>
           <Text accessibilityRole="header" style={styles.progressTitle}>Seu progresso</Text>
           <Text style={styles.progressText}>Sequência atual · {describeStreak(current)}</Text>
@@ -117,15 +100,8 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  content: { width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: 22, paddingTop: 24, paddingBottom: 140, gap: 28 },
-  title: { color: colors.ink, fontSize: 32, fontWeight: '800', letterSpacing: -0.8 },
-  identity: { flexDirection: 'row', alignItems: 'center', gap: 16, borderBottomWidth: 1, borderBottomColor: colors.borderStrong, paddingBottom: 24 },
-  identityCopy: { flex: 1, gap: 5 },
-  name: { color: colors.ink, fontSize: 20, fontWeight: '800' },
+  content: { width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: 22, paddingTop: 16, paddingBottom: 140, gap: 28 },
   text: { color: colors.text, fontSize: 14, lineHeight: 21 },
-  accountLink: { minHeight: 48, justifyContent: 'center', alignSelf: 'flex-start' },
-  link: { color: colors.ink, fontSize: 15, fontWeight: '700', textDecorationLine: 'underline' },
-  foliage: { borderWidth: 3, borderRadius: 40, borderColor: colors.accentStrong, padding: 3 },
   progress: { borderRadius: 24, backgroundColor: colors.ink, padding: 22, gap: 8 },
   progressTitle: { color: colors.onInk, fontSize: 25, fontWeight: '800' },
   progressText: { color: colors.onInk, fontSize: 18, fontWeight: '600' },

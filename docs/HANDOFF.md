@@ -2,6 +2,13 @@
 
 Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não armazene credenciais ou configurações privadas.
 
+## Sessão de 20/12/2026 — perfil compacto
+
+- **Branch / PR:** continuidade da 1.5.1 em `feat/profile-progress-1.5.0`, PR #38.
+- **Feito:** a pedido do usuário, bloco de identidade e título duplicado substituídos pelo cabeçalho Meu espaço e lápis para gerenciar a conta. Visitantes têm atalho de entrada no mesmo lugar. Card de progresso no início da página. Foto Google e moldura adquirida disponíveis no menu lateral.
+- **Validação:** TypeScript, lint e testes automatizados; Chromium com conta simulada e visitante, lápis/entrada abrindo `/account`, larguras 320/390/768 e revisão visual. Android pendente.
+- **Próximo passo:** revisar perfil compacto no preview. Sugestões adicionais de navegação e apresentação aguardam escolha do usuário.
+
 ## Sessão de 20/12/2026 — Meu espaço, preparação da 1.5.1
 
 - **Branch / PR:** continuidade autorizada de `feat/profile-progress-1.5.0`, PR #38 aberto. Manifestos e lockfile em 1.5.1, Android `versionCode` 7.

@@ -41,6 +41,7 @@ type AppHeaderProps = {
   title?: string;
   mode?: 'menu' | 'back';
   onPressLeading?: () => void;
+  showAccountShortcut?: boolean;
 };
 
 const menuItems = [
@@ -58,6 +59,7 @@ export function AppHeader({
   title = 'Gardenfy',
   mode = 'menu',
   onPressLeading,
+  showAccountShortcut = false,
 }: AppHeaderProps) {
   const router = useRouter();
   const { session } = useAccount();
@@ -226,7 +228,7 @@ export function AppHeader({
   };
 
   const handleProfilePress = () => {
-    router.push('/profile');
+    router.push(showAccountShortcut ? '/account' : '/profile');
   };
 
   const handleSignOut = async () => {
@@ -272,7 +274,7 @@ export function AppHeader({
             ]}
           >
             <View style={styles.drawerHeading}>
-              <AccountAvatar size={52} />
+              <View style={rewards.redeemed.includes('foliage') ? styles.foliageFrame : undefined}><AccountAvatar size={52} /></View>
               <Text accessibilityRole="header" style={styles.drawerHeadingText}>Meu perfil</Text>
               <Pressable accessibilityRole="button" accessibilityLabel="Fechar menu" onPress={handleCloseMenu} style={styles.headerIconButton}>
                 <Ionicons name="close" size={30} color={COLORS.primary} />
@@ -345,8 +347,8 @@ export function AppHeader({
           <Text numberOfLines={2} style={styles.headerBrand}>{title}</Text>
         </View>
 
-        <Pressable accessibilityRole="button" accessibilityLabel="Abrir meu espaço" style={styles.avatarWrap} onPress={handleProfilePress}>
-          <AccountAvatar size={40} />
+        <Pressable accessibilityRole="button" accessibilityLabel={showAccountShortcut ? (session ? 'Gerenciar conta' : 'Entrar ou criar conta') : 'Abrir meu espaço'} style={showAccountShortcut ? styles.headerIconButton : styles.avatarWrap} onPress={handleProfilePress}>
+          {showAccountShortcut ? <Ionicons name={session ? 'pencil-outline' : 'person-add-outline'} size={23} color={COLORS.primary} /> : <AccountAvatar size={40} />}
         </Pressable>
       </View>
     </>
@@ -453,6 +455,7 @@ const styles = StyleSheet.create({
   pointsBadge: { backgroundColor: colors.ink, color: colors.onInk, borderRadius: 20, paddingVertical: 7, paddingHorizontal: 16, fontWeight: '800', fontSize: 18 },
   logoutText: { color: colors.danger },
   logoutIcon: { backgroundColor: colors.dangerTint },
+  foliageFrame: { borderWidth: 3, borderColor: colors.accentStrong, borderRadius: 32, padding: 2 },
   header: {
     backgroundColor: 'rgba(251, 249, 245, 0.76)',
     paddingHorizontal: 18,
