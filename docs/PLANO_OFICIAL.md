@@ -278,7 +278,8 @@ Toda ideia nova entra aqui. Depois da análise, ganha versão na linha do tempo.
 
 | Data | Ideia | Status | Versão | Notas |
 |---|---|---|---|---|
-| 20/12/2026 | Trocar o foco das recompensas por créditos de análise da planta com IA e benefícios de assinatura | `ideia` | — | Usuário propôs para a 1.5.2. Avaliar catálogo de benefícios, custos por análise e relação entre pontos e Plus. Saúde segue planejada para 1.6 e cobrança para 2.0 até definição do escopo |
+| 20/12/2026 | Análises de plantas com IA e benefícios de assinatura | `ideia` | — | Proposta para a 1.5.2 refinada pelo usuário. Por enquanto, acesso nas telas de jardim/planta; inclusão em Recompensas adiada. Saúde segue planejada para 1.6 e cobrança para 2.0 até definição do escopo |
+| 20/12/2026 | Análise completa do jardim, evolução por fotos e agenda Free/Plus | `ideia` | — | Botão Análise completa no jardim para Plus ou créditos em avaliação. Planta com overview, fotos datadas, comparação por IA, prioridades, previsões identificadas como estimativas e acompanhamento. Agenda gratuita útil com dia/semana e lembretes básicos; Plus com planejamento ampliado, filtros e sugestões revisáveis. Acervo atual preserva a foto atual, exigindo álbum histórico novo para comparar fotos anteriores |
 | 10/12/2026 | Usar um único saldo de pontos nas recompensas | `em andamento` | 1.5.0 | Implementado no aparelho, integração com a conta pendente |
 | 07/12/2026 | Melhorar mensagens de acesso e opções de tentar novamente, trocar conta e voltar ao jardim | `ideia` | — | Candidata a um ajuste curto de contas |
 | 07/12/2026 | Mostrar métodos de acesso no Perfil e orientar quem já tem conta com o mesmo e-mail | `ideia` | — | Depende de validar no Supabase a identidade da conta existente |
@@ -316,6 +317,8 @@ Modelo para uma ideia nova:
 | 2.2.0 | Floriculturas parceiras e modelo de comissão |
 
 ## 9. Histórico de decisões
+
+- **20/12/2026** — Usuário refinou a proposta da próxima etapa para evolução das plantas, análises, previsões, estatísticas e agenda Free/Plus. Pediu avaliar acesso por Análise completa no jardim e análises individuais nas plantas, com Plus ou créditos a definir. Inclusão em Recompensas adiada. Nesta etapa foram detalhadas propostas e dependências, incluindo fotos históricas próprias e datadas, sem iniciar implementação ou antecipar a cobrança/serviço de Saúde.
 
 - **20/12/2026** — Usuário propôs para a próxima 1.5.2 mudar recompensas para análises de plantas com IA e benefícios exclusivos de assinatura, solicitando sugestões. Ideia registrada para definir o catálogo e as regras de acesso. Créditos por pontos e cota mensal Plus em análise, com custos e regras no servidor a definir. Escopo de implementação da 1.5.2 aguarda definição; planejamento de Saúde na 1.6 e cobrança na 2.0 preservado nesta análise.
 

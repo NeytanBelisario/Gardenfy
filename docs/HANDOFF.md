@@ -2,6 +2,13 @@
 
 Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não armazene credenciais ou configurações privadas.
 
+## Sessão de 20/12/2026 — evolução e análise do jardim em discussão
+
+- **Direção do usuário:** evolução por fotos, análises, previsões e estatísticas; agenda gratuita útil e Premium mais completa. Botão Análise completa na página do jardim para Plus ou créditos em avaliação. Análise individual na página da planta. Inclusão em Recompensas adiada.
+- **Limite da base:** o fluxo atual mantém foto atual e histórico de cuidados/identificações, mas pode limpar fotos substituídas. Álbum com fotos próprias datadas precisa ser desenvolvido antes da comparação longitudinal. Fotografias anteriores já removidas exigem novo envio do usuário.
+- **Proposta:** resumo real de agenda/cuidados separado das observações e estimativas da IA; comparação das fotos por período, prioridades justificadas e plano de acompanhamento revisável. Análise de jardim mostra cobertura, seleção de plantas e custo antes de iniciar. Cotas, preços, acesso Plus e versão definitiva aguardam definição.
+- **Checks:** leitura dos modelos/armazenamento e revisão documental com `git diff --check`. Implementação aguarda definição do escopo.
+
 ## Sessão de 20/12/2026 — proposta de recompensas e assinatura
 
 - **Pedido:** usuário propôs para a 1.5.2 mudar o foco das recompensas para análises da planta com IA e benefícios exclusivos da assinatura, solicitando mais sugestões.
