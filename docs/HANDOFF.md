@@ -2,6 +2,12 @@
 
 Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não armazene credenciais ou configurações privadas.
 
+## Sessão de 20/12/2026 — foto restaurada no cabeçalho
+
+- **Branch / PR:** `feat/profile-progress-1.5.0`, PR #38, preparação da 1.5.1.
+- **Correção solicitada:** cabeçalho de Meu espaço volta a mostrar a foto da conta. Acesso à conta concentrado no botão Meu perfil do menu lateral, que abre `/account`. Perfil mantém o conteúdo compacto.
+- **Checks:** TypeScript, lint e testes automatizados. Navegação no Chromium com visitante. Android pendente.
+
 ## Sessão de 20/12/2026 — perfil compacto
 
 - **Branch / PR:** continuidade da 1.5.1 em `feat/profile-progress-1.5.0`, PR #38.

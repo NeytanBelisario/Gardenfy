@@ -37,7 +37,7 @@ export default function ProfileScreen() {
 
   return (
     <View style={styles.screen}>
-      <AppHeader mode="menu" title="Meu espaço" showAccountShortcut />
+      <AppHeader mode="menu" title="Meu espaço" />
       <ScrollView ref={scroll} showsVerticalScrollIndicator={false} scrollEventThrottle={16}
         onScroll={event => handleNavbarScroll(event.nativeEvent.contentOffset.y)} contentContainerStyle={styles.content}>
         <View style={styles.progress}>

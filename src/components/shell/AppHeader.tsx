@@ -41,11 +41,10 @@ type AppHeaderProps = {
   title?: string;
   mode?: 'menu' | 'back';
   onPressLeading?: () => void;
-  showAccountShortcut?: boolean;
 };
 
 const menuItems = [
-  { label: 'Minha conta', icon: 'person-outline', route: '/account' },
+  { label: 'Meu perfil', icon: 'person-outline', route: '/account' },
   { label: 'Perfil e conquistas', icon: 'trophy-outline', route: '/profile' },
   { label: 'Notificações', icon: 'notifications-outline', route: '/profile', section: 'reminders' },
   { label: 'Seus dados e privacidade', icon: 'shield-checkmark-outline', route: '/privacy' },
@@ -59,7 +58,6 @@ export function AppHeader({
   title = 'Gardenfy',
   mode = 'menu',
   onPressLeading,
-  showAccountShortcut = false,
 }: AppHeaderProps) {
   const router = useRouter();
   const { session } = useAccount();
@@ -228,7 +226,7 @@ export function AppHeader({
   };
 
   const handleProfilePress = () => {
-    router.push(showAccountShortcut ? '/account' : '/profile');
+    router.push('/profile');
   };
 
   const handleSignOut = async () => {
@@ -347,8 +345,8 @@ export function AppHeader({
           <Text numberOfLines={2} style={styles.headerBrand}>{title}</Text>
         </View>
 
-        <Pressable accessibilityRole="button" accessibilityLabel={showAccountShortcut ? (session ? 'Gerenciar conta' : 'Entrar ou criar conta') : 'Abrir meu espaço'} style={showAccountShortcut ? styles.headerIconButton : styles.avatarWrap} onPress={handleProfilePress}>
-          {showAccountShortcut ? <Ionicons name={session ? 'pencil-outline' : 'person-add-outline'} size={23} color={COLORS.primary} /> : <AccountAvatar size={40} />}
+        <Pressable accessibilityRole="button" accessibilityLabel="Abrir meu espaço" style={styles.avatarWrap} onPress={handleProfilePress}>
+          <AccountAvatar size={40} />
         </Pressable>
       </View>
     </>
