@@ -2,6 +2,12 @@
 
 Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não armazene credenciais ou configurações privadas.
 
+## Sessão de 21/12/2026 — agenda da 1.5.3
+
+- PR #39 integrado em `develop` no commit `ce168fa`. A branch `feat/care-agenda-1.5.3` parte dessa base. O commit `eabf22d` reúne o redesign e a versão 1.5.3 com Android `versionCode` 9.
+- Agenda com semana de segunda a domingo, filtro por data, atalho Hoje, explicação sob demanda e cartões para cuidados registrados, previstos e atrasados. O componente atende o jardim e a agenda geral.
+- TypeScript, lint e 157 testes passaram. Chromium em 320, 390 e 768 px validou a navegação entre períodos, seleção de dia, acesso Plus de visitante, registro e persistência de rega, e agenda geral. Android físico e acesso Plus com conta real seguem pendentes. Preview em `http://localhost:8082`.
+
 ## Sessão de 21/12/2026 — detalhes da planta redesenhados
 
 - Ajuste visual no [PR #39](https://github.com/NeytanBelisario/Gardenfy/pull/39), branch `feat/plant-evolution-1.5.2`. Cabeçalho simples, abas sublinhadas, cartão de rega com acesso direto à frequência, luz e adubação em linhas e histórico recolhível.
