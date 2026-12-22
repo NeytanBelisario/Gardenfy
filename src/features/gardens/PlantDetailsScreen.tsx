@@ -97,8 +97,8 @@ export default function PlantDetailsScreen() {
             <View style={styles.heroCopy}>
               <View style={styles.nameRow}>
                 <Text accessibilityRole="header" style={[styles.title, compact && styles.titleCompact]}>{plant.name}</Text>
-                <Pressable accessibilityRole="button" accessibilityLabel={'Editar ' + plant.name} disabled={busy} onPress={() => setManagement({ mode: 'edit', plant })} hitSlop={8} style={({ pressed }) => [styles.editButton, pressed && styles.pressed]}>
-                  <Ionicons name="pencil-outline" size={20} color={colors.accentStrong} />
+                <Pressable accessibilityRole="button" accessibilityLabel={'Editar ' + plant.name} disabled={busy} onPress={() => setManagement({ mode: 'edit', plant })} style={({ pressed }) => [styles.editButton, pressed && styles.pressed]}>
+                  <View style={styles.editIcon}><Ionicons name="pencil" size={14} color={colors.accentStrong} /></View>
                 </Pressable>
               </View>
               {plant.species ? <Text style={styles.species}>{plant.species.scientificName}</Text> : plant.subtitle ? <Text style={styles.caption}>{plant.subtitle}</Text> : null}
@@ -171,8 +171,9 @@ const styles = StyleSheet.create({
   photo: { width: 112, height: 112, borderRadius: 16 },
   photoCompact: { width: 88, height: 88 },
   heroCopy: { flex: 1, gap: 5, alignItems: 'flex-start' },
-  nameRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 4, alignSelf: 'stretch' },
-  editButton: { width: 36, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  nameRow: { flexDirection: 'row', alignItems: 'flex-start', alignSelf: 'stretch' },
+  editButton: { width: 44, height: 44, alignItems: 'center', paddingTop: 1 },
+  editIcon: { width: 28, height: 28, borderRadius: 14, backgroundColor: colors.surfaceMuted, alignItems: 'center', justifyContent: 'center' },
   title: { flex: 1, color: colors.ink, fontSize: 26, lineHeight: 29, fontWeight: '800', letterSpacing: -0.5 },
   titleCompact: { fontSize: 22, lineHeight: 25 },
   species: { color: colors.accentStrong, fontSize: 14, fontStyle: 'italic' },
