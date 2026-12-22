@@ -2,6 +2,11 @@
 
 Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não armazene credenciais ou configurações privadas.
 
+## Sessão de 21/12/2026 — detalhes da planta redesenhados
+
+- Ajuste visual no [PR #39](https://github.com/NeytanBelisario/Gardenfy/pull/39), branch `feat/plant-evolution-1.5.2`. Cabeçalho simples, abas sublinhadas, cartão de rega com acesso direto à frequência, luz e adubação em linhas e histórico recolhível.
+- Chromium verificou a página a 320, 390 e 768 px, abertura dos diálogos de frequência e luz, aba Evolução, registro de rega e adubação e histórico após recarregar. Preview em `http://localhost:8082`.
+
 ## Sessão de 21/12/2026 — indicadores de rega e luz
 
 - Os cartões do jardim receberam indicadores de próxima rega e adequação da luz no [PR #39](https://github.com/NeytanBelisario/Gardenfy/pull/39), branch `feat/plant-evolution-1.5.2`. Usam o calendário de rega, o local informado e a referência da espécie. O cartão identifica quando a referência usada é uma estimativa da IA.
