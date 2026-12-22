@@ -6,7 +6,7 @@ Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não a
 
 - Ajuste visual no [PR #39](https://github.com/NeytanBelisario/Gardenfy/pull/39), branch `feat/plant-evolution-1.5.2`. Cabeçalho simples, abas sublinhadas, cartão de rega com acesso direto à frequência, luz e adubação em linhas e histórico recolhível.
 - Chromium verificou a página a 320, 390 e 768 px, abertura dos diálogos de frequência e luz, aba Evolução, registro de rega e adubação e histórico após recarregar. Preview em `http://localhost:8082`.
-- Após a revisão, o botão de edição da planta ganhou um ícone menor, alinhado à primeira linha do nome, com área de toque de 44 px. A abertura e o cancelamento da edição passaram no Chromium.
+- Após a revisão, o botão de edição da planta ganhou um lápis preenchido de 26 px em verde escuro, alinhado à primeira linha do nome, com área de toque de 44 px. A abertura e o cancelamento da edição passaram no Chromium.
 
 ## Sessão de 21/12/2026 — indicadores de rega e luz
 
