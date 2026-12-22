@@ -2,6 +2,11 @@
 
 Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não armazene credenciais ou configurações privadas.
 
+## Sessão de 21/12/2026 — indicadores de rega e luz
+
+- Os cartões do jardim receberam indicadores de próxima rega e adequação da luz no [PR #39](https://github.com/NeytanBelisario/Gardenfy/pull/39), branch `feat/plant-evolution-1.5.2`. Usam o calendário de rega, o local informado e a referência da espécie. O cartão identifica quando a referência usada é uma estimativa da IA.
+- Chromium validou os estados de primeira rega, rega em dois dias, atraso, local por definir, luz adequada e luz a rever. Layout conferido a 320, 390 e 768 px, com abertura dos detalhes e do cadastro. Preview em `http://localhost:8082`.
+
 ## Sessão de 21/12/2026 — lista de plantas compacta
 
 - Ajuste visual no [PR #39](https://github.com/NeytanBelisario/Gardenfy/pull/39), branch `feat/plant-evolution-1.5.2`. Abas do jardim com sublinhado, botão Adicionar na linha do título e contador ao lado de Plantas do jardim. Os cartões mostram foto, nome e situação dos cuidados. Rega e luz ficam nos detalhes da planta. O cadastro reúne catálogo e identificação por foto.
