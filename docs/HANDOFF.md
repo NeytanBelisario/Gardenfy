@@ -2,6 +2,11 @@
 
 Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não armazene credenciais ou configurações privadas.
 
+## Sessão de 22/12/2026 — fechamento visual da 1.5.3
+
+- Jardim e planta compartilham um lápis contornado com fundo circular e área de toque de 44 px. Chromium confirmou a abertura e o cancelamento dos dois diálogos de edição. TypeScript, lint e 157 testes passaram.
+- Ajustes visuais encerrados a pedido do usuário. Branch `feat/care-agenda-1.5.3`, [PR #40](https://github.com/NeytanBelisario/Gardenfy/pull/40) para `develop`. A integração, os testes em Android físico e a validação do Plus com conta real estão pendentes. Preview em `http://localhost:8082`.
+
 ## Sessão de 21/12/2026 — agenda da 1.5.3
 
 - PR #39 integrado em `develop` no commit `ce168fa`. A branch `feat/care-agenda-1.5.3` parte dessa base. O commit `eabf22d` reúne o redesign e a versão 1.5.3 com Android `versionCode` 9.
