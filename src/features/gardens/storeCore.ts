@@ -5,9 +5,10 @@ import { buildAnalyzedPlant, buildPlaceholderPlant, recalculateGardenStats } fro
 import { deserializeGardenData, GARDENS_STORAGE_KEY, isLightSpot, isWateringInterval, serializeGardens, type GardensStorage } from './persistence';
 import type { PlantPhotoStorage } from './photoStorageCore';
 import { isCareEstimate, plantSpeciesName, sameSpecies, type CareEstimate } from './careEstimate';
-import type { PlantLightSpot, CreateGardenDraft, GardenDetails, PlantAnalysisResult, PlantCatalogItem, GardenPlant, PlantCareType, PlantCareDraft, PlantCareRecord } from './types';
+import type { PlantLightSpot, CreateGardenDraft, GardenDetails, PlantAnalysisResult, PlantCatalogItem, GardenPlant, PlantCareType, PlantCareDraft, PlantCareRecord, PlantProgressDraft, PlantProgressPhoto } from './types';
 import { correctWaterReward, dailyBonusStatus, emptyRewards, pointBalance, pointsForWater, rewardCatalog, rewardDay, type RewardId, type Rewards } from './rewards';
 import { getWaterStatus } from './watering';
+import { normalizeProgressDraft, plantPhotoReferences } from './plantProgress';
 
 export type GardensState = {
   gardens: GardenDetails[];
@@ -72,7 +73,7 @@ export function createGardensStore(storage: GardensStorage, photos: PlantPhotoSt
 
   function photoInUse(reference: string) {
     return state.gardens.some((garden) => garden.imageUrl === reference || garden.plants.some((plant) =>
-      plant.imageUrl === reference || plant.lastAnalyzedPhotoUri === reference
+      plantPhotoReferences(plant).includes(reference)
     ));
   }
 
@@ -148,6 +149,40 @@ export function createGardensStore(storage: GardensStorage, photos: PlantPhotoSt
         const updated = { ...plant, name, subtitle: draft.subtitle.trim() };
         await commit(replaceGarden({ ...garden, plants: garden.plants.map((item) => item.id === plantId ? updated : item) }));
         return updated;
+      });
+    },
+    addPlantProgressPhoto(gardenId: string, plantId: string, uri: string, draft: PlantProgressDraft) {
+      return enqueue(async () => {
+        const garden = findGarden(gardenId);
+        const plant = garden.plants.find(item => item.id === plantId);
+        if (!plant) throw new Error('Planta não encontrada.');
+        const normalized = normalizeProgressDraft(draft);
+        const photo = await photos.save(uri);
+        const entry: PlantProgressPhoto = { id: createId('progress'), uri: photo, ...normalized, source: 'user' };
+        const next = { ...plant, progressPhotos: [...(plant.progressPhotos ?? []), entry] };
+        await commit(replaceGarden({ ...garden, plants: garden.plants.map(item => item.id === plantId ? next : item) }), photo);
+        return entry;
+      });
+    },
+    updatePlantProgressPhoto(gardenId: string, plantId: string, photoId: string, draft: PlantProgressDraft) {
+      return enqueue(async () => {
+        const garden = findGarden(gardenId);
+        const plant = garden.plants.find(item => item.id === plantId);
+        if (!plant?.progressPhotos?.some(photo => photo.id === photoId)) throw new Error('Foto não encontrada.');
+        const normalized = normalizeProgressDraft(draft);
+        const next = { ...plant, progressPhotos: plant.progressPhotos.map(photo => photo.id === photoId ? { ...photo, ...normalized } : photo) };
+        await commit(replaceGarden({ ...garden, plants: garden.plants.map(item => item.id === plantId ? next : item) }));
+      });
+    },
+    deletePlantProgressPhoto(gardenId: string, plantId: string, photoId: string) {
+      return enqueue(async () => {
+        const garden = findGarden(gardenId);
+        const plant = garden.plants.find(item => item.id === plantId);
+        const photo = plant?.progressPhotos?.find(item => item.id === photoId);
+        if (!plant || !photo) throw new Error('Foto não encontrada.');
+        const next = { ...plant, progressPhotos: plant.progressPhotos?.filter(item => item.id !== photoId) };
+        await commit(replaceGarden({ ...garden, plants: garden.plants.map(item => item.id === plantId ? next : item) }));
+        if (!photoInUse(photo.uri)) await cleanupPhoto(photo.uri);
       });
     },
     setPlantWateringInterval(gardenId: string, plantId: string, days: number | undefined) {
@@ -272,7 +307,7 @@ export function createGardensStore(storage: GardensStorage, photos: PlantPhotoSt
         const plant = garden.plants.find((item) => item.id === plantId);
         if (!plant) throw new Error('Planta não encontrada.');
         await commit(replaceGarden(recalculateGardenStats({ ...garden, plants: garden.plants.filter((item) => item.id !== plantId) })));
-        for (const photo of new Set([plant.imageUrl, plant.lastAnalyzedPhotoUri])) {
+        for (const photo of new Set(plantPhotoReferences(plant))) {
           if (photo && !photoInUse(photo)) await cleanupPhoto(photo);
         }
       });
@@ -280,7 +315,7 @@ export function createGardensStore(storage: GardensStorage, photos: PlantPhotoSt
     deleteGarden(gardenId: string) {
       return enqueue(async () => {
         const garden = findGarden(gardenId);
-        const oldPhotos = new Set([garden.imageUrl, ...garden.plants.flatMap((plant) => [plant.imageUrl, plant.lastAnalyzedPhotoUri])]);
+        const oldPhotos = new Set([garden.imageUrl, ...garden.plants.flatMap(plantPhotoReferences)]);
         await commit(state.gardens.filter((item) => item.id !== gardenId));
         for (const photo of oldPhotos) {
           if (photo && !photoInUse(photo)) await cleanupPhoto(photo);
@@ -311,6 +346,7 @@ export function createGardensStore(storage: GardensStorage, photos: PlantPhotoSt
         });
         const plant: GardenPlant = {
           ...base, name: previous?.name ?? name, imageUrl: photo, species,
+          progressPhotos: [...(base.progressPhotos ?? []), { id: createId('progress'), uri: photo, occurredAt, note: '', source: 'identification' }],
           history: [...base.history, { id: createId('identification'), kind: 'identification', occurredAt, species }],
         };
         const plants = previous ? garden.plants.map((item) => item.id === plantId ? plant : item) : [...garden.plants, plant];

@@ -37,7 +37,18 @@ export type GardenPlant = {
   };
   metrics: GardenMetric[];
   history: PlantHistoryEntry[];
+  progressPhotos?: PlantProgressPhoto[];
 };
+
+export type PlantProgressPhoto = {
+  id: string;
+  uri: string;
+  occurredAt: string;
+  note: string;
+  source: 'user' | 'identification';
+};
+
+export type PlantProgressDraft = Pick<PlantProgressPhoto, 'occurredAt' | 'note'>;
 
 export type PlantAnalysisResult = {
   plantName: string;

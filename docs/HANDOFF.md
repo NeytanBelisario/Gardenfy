@@ -2,6 +2,34 @@
 
 Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não armazene credenciais ou configurações privadas.
 
+## Sessão de 21/12/2026 — detalhes da planta redesenhados
+
+- Ajuste visual no [PR #39](https://github.com/NeytanBelisario/Gardenfy/pull/39), branch `feat/plant-evolution-1.5.2`. Cabeçalho simples, abas sublinhadas, cartão de rega com acesso direto à frequência, luz e adubação em linhas e histórico recolhível.
+- Chromium verificou a página a 320, 390 e 768 px, abertura dos diálogos de frequência e luz, aba Evolução, registro de rega e adubação e histórico após recarregar. Preview em `http://localhost:8082`.
+- Após a revisão, o botão de edição da planta ganhou um lápis preenchido de 26 px em verde escuro, alinhado à primeira linha do nome, com área de toque de 44 px. A abertura e o cancelamento da edição passaram no Chromium.
+
+## Sessão de 21/12/2026 — indicadores de rega e luz
+
+- Os cartões do jardim receberam indicadores de próxima rega e adequação da luz no [PR #39](https://github.com/NeytanBelisario/Gardenfy/pull/39), branch `feat/plant-evolution-1.5.2`. Usam o calendário de rega, o local informado e a referência da espécie. O cartão identifica quando a referência usada é uma estimativa da IA.
+- Chromium validou os estados de primeira rega, rega em dois dias, atraso, local por definir, luz adequada e luz a rever. Layout conferido a 320, 390 e 768 px, com abertura dos detalhes e do cadastro. Preview em `http://localhost:8082`.
+
+## Sessão de 21/12/2026 — lista de plantas compacta
+
+- Ajuste visual no [PR #39](https://github.com/NeytanBelisario/Gardenfy/pull/39), branch `feat/plant-evolution-1.5.2`. Abas do jardim com sublinhado, botão Adicionar na linha do título e contador ao lado de Plantas do jardim. Os cartões mostram foto, nome e situação dos cuidados. Rega e luz ficam nos detalhes da planta. O cadastro reúne catálogo e identificação por foto.
+- TypeScript, lint e 156 testes passaram. No Chromium, foram verificadas três larguras (320, 390 e 768 px), abas, abertura dos detalhes e entrada nos fluxos de catálogo e identificação. Preview em `http://localhost:8082`.
+
+## Sessão de 21/12/2026 — navegação da 1.5.2 simplificada
+
+- Ajuste no [PR #39](https://github.com/NeytanBelisario/Gardenfy/pull/39), na branch `feat/plant-evolution-1.5.2`. O jardim ganhou as abas Plantas, Agenda e Resumo. A planta ganhou Cuidados e Evolução, com álbum e estatísticas na mesma página. A agenda geral continua em Meu espaço e os links antigos redirecionam para a seção correspondente.
+- Chromium com dados isolados confirmou troca de abas na mesma página, retorno do álbum ao resumo, rota antiga do resumo, cadastro e comparação de fotos e rega pela agenda. Preview em `http://localhost:8082`.
+
+## Sessão de 21/12/2026 — álbum e agenda da 1.5.2
+
+- O PR #38 foi integrado em `develop` no commit `219546e`. A branch `feat/plant-evolution-1.5.2` parte dessa base. A implementação está em `5b749f0`.
+- Disponíveis no preview: álbum local com comparação manual, agenda por dia e semana, visão mensal condicionada a Plus e resumo de cuidados de planta e jardim. Manifestos em 1.5.2, Android `versionCode` 8.
+- TypeScript, lint, 156 testes e exportações Android e web passaram. No Chromium com dados isolados, foram conferidos galeria, persistência após recarregar, comparação, edição, exclusão, rega na agenda, bloqueio mensal para visitante e resumos por planta e jardim. A migração SQL foi executada em PostgreSQL local com papéis simulados para validar isolamento entre contas, expiração e acesso somente leitura.
+- A migração de acesso ainda precisa ser aplicada em ambiente de teste para validar Plus com conta real. Android físico está pendente. As fotos continuam locais. A escolha do provedor e das regras de uso da IA segue aberta. [PR #39](https://github.com/NeytanBelisario/Gardenfy/pull/39) em rascunho para `develop` e preview em `http://localhost:8082`.
+
 ## Sessão de 20/12/2026 — evolução e análise do jardim em discussão
 
 - **Direção do usuário:** evolução por fotos, análises, previsões e estatísticas; agenda gratuita útil e Premium mais completa. Botão Análise completa na página do jardim para Plus ou créditos em avaliação. Análise individual na página da planta. Inclusão em Recompensas adiada.

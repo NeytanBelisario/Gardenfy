@@ -96,9 +96,9 @@ export function PlantHistoryCard({ plant, routine, disabled, onManage }: {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 28, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, boxShadow: '0px 10px 28px rgba(23, 54, 29, 0.08)', overflow: 'hidden' },
-  header: { minHeight: 72, flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 18, paddingVertical: 14 },
-  headerIcon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceWarm },
+  card: { borderRadius: 16, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
+  header: { minHeight: 66, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 12 },
+  headerIcon: { width: 32, alignItems: 'center', justifyContent: 'center' },
   headerCopy: { flex: 1, gap: 2 },
   title: { color: colors.ink, fontSize: 18, fontWeight: '800' },
   subtitle: { color: colors.textSoft, fontSize: 14, lineHeight: 20 },

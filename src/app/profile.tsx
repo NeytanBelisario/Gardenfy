@@ -62,6 +62,11 @@ export default function ProfileScreen() {
 
         <View style={styles.section}>
           <Text accessibilityRole="header" style={styles.sectionTitle}>Sua atividade</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Agenda de cuidados" onPress={() => router.push('/agenda')} style={styles.row}>
+            <Ionicons name="calendar-outline" size={24} color={colors.ink} />
+            <Text style={styles.rowText}>Agenda de cuidados</Text>
+            <Ionicons name="chevron-forward" size={20} color={colors.text} />
+          </Pressable>
           <ProfileProgressCard gardens={gardens} inline />
           <Pressable accessibilityRole="button" accessibilityLabel="Histórico de cuidados" accessibilityState={{ expanded: historyOpen }} onPress={() => setHistoryOpen(!historyOpen)} style={styles.row}>
             <Ionicons name="calendar-outline" size={24} color={colors.ink} />

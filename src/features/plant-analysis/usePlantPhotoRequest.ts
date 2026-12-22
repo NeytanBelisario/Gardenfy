@@ -5,7 +5,7 @@ import { PlantAnalysisError } from './analysisErrors';
 import type { AnalysisPhoto } from './analysisService';
 import { selectAnalysisPhoto, type PhotoPicker, type PhotoSource } from './photoSelection';
 
-const picker: PhotoPicker = {
+export const plantPhotoPicker: PhotoPicker = {
   requestPermission: (source) => source === 'camera' ? ImagePicker.requestCameraPermissionsAsync() : ImagePicker.requestMediaLibraryPermissionsAsync(),
   launch: (source) => {
     const options: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], allowsEditing: true, base64: true, quality: 0.8 };
@@ -36,7 +36,7 @@ export function usePlantPhotoRequest<T>(request: (photo: AnalysisPhoto, signal?:
     setPhase(source ? 'selecting' : 'analyzing');
     try {
       if (!ENV.supabaseUrl?.trim() || !ENV.supabasePublishableKey?.trim()) throw new PlantAnalysisError('configuration');
-      const photo = source ? await selectAnalysisPhoto(picker, source) : retryPhoto;
+      const photo = source ? await selectAnalysisPhoto(plantPhotoPicker, source) : retryPhoto;
       if (!mounted.current) return;
       if (abort.signal.aborted) throw new PlantAnalysisError('cancelled');
       if (!photo) { setNotice('Seleção cancelada. Nenhuma alteração foi salva.'); return; }
