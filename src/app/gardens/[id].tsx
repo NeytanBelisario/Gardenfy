@@ -14,18 +14,23 @@ import { gardenCareCount } from '../../features/gardens/careActivity';
 import { compareWaterUrgency, getWaterStatus } from '../../features/gardens/watering';
 import { useGardenDetails } from '../../features/gardens/store';
 import { colors } from '../../theme/tokens';
-import { Button } from '../../components/ui/Button';
+import { CareAgenda } from '../../features/gardens/CareAgendaScreen';
+import { GardenOverview } from '../../features/gardens/GardenOverview';
+import { GardenSectionTabs } from '../../features/gardens/GardenSectionTabs';
 
 /** The search box only earns its space once the list gets long. */
 const SEARCH_FROM = 6;
+const sections = [{ id: 'plants', label: 'Plantas' }, { id: 'agenda', label: 'Agenda' }, { id: 'overview', label: 'Resumo' }] as const;
+type Section = typeof sections[number]['id'];
 
 
 export default function GardenDetailsScreen() {
   const router = useRouter();
   const { navbarHidden, handleNavbarScroll } = useNavbarVisibilityOnScroll();
-  const params = useLocalSearchParams<{ id?: string | string[] }>();
+  const params = useLocalSearchParams<{ id?: string | string[]; section?: string }>();
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
   const garden = useGardenDetails(id);
+  const [section, setSection] = useState<Section>(() => params.section === 'agenda' || params.section === 'overview' ? params.section : 'plants');
   const [action, setAction] = useState<GardenManagementAction | null>(null);
   const [lightPlantId, setLightPlantId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
@@ -52,6 +57,10 @@ export default function GardenDetailsScreen() {
               </View>
               <Pressable accessibilityRole="button" accessibilityLabel="Editar jardim" onPress={() => setAction({ mode: 'edit' })} style={styles.editButton}><Ionicons name="pencil-outline" size={21} color={colors.ink} /></Pressable>
             </View>
+            <GardenSectionTabs sections={sections} active={section} onChange={setSection} />
+            {section === 'agenda' ? <View style={styles.section}><CareAgenda key={garden.id} selectedGardens={[garden]} gardenId={garden.id} /></View>
+              : section === 'overview' ? <View style={styles.section}><GardenOverview garden={garden} /></View>
+              : <>
             <View style={styles.tiles}>
               <Pressable accessibilityRole="button" onPress={add} style={({ pressed }) => [styles.tile, styles.tilePrimary, pressed && styles.pressed]}>
                 <Ionicons name="add" size={22} color={colors.onInk} /><Text style={styles.tilePrimaryText}>Adicionar planta</Text>
@@ -61,8 +70,6 @@ export default function GardenDetailsScreen() {
               </Pressable>
             </View>
 
-            <Button label="Agenda do jardim" icon="calendar-outline" variant="soft" style={{ marginTop: 16 }} onPress={() => router.push({ pathname: '/agenda', params: { id: garden.id } })} />
-            <Button label="Análise completa" icon="sparkles-outline" variant="secondary" style={{ marginTop: 12 }} onPress={() => router.push({ pathname: '/gardens/[id]/analysis', params: { id: garden.id } })} />
             <View style={styles.list}>
               <View style={styles.listHeader}>
                 <Text accessibilityRole="header" style={styles.heading}>Plantas do jardim</Text>
@@ -84,6 +91,7 @@ export default function GardenDetailsScreen() {
                 <Pressable accessibilityRole="button" onPress={garden.plantCount ? () => setQuery('') : add} style={styles.secondary}><Text style={styles.label}>{garden.plantCount ? 'Limpar busca' : 'Escolher minha primeira planta'}</Text></Pressable>
               </View> : null}
             </View>
+            </>}
           </> : <View style={[styles.empty, styles.notFound]}><Text style={styles.heading}>Jardim não encontrado</Text><Text style={styles.text}>Ele pode ter sido excluído. Seus outros jardins continuam disponíveis.</Text><Pressable accessibilityRole="button" onPress={() => router.replace('/')} style={styles.primary}><Text style={styles.primaryText}>Ver meus jardins</Text></Pressable></View>}
         </View>
       </ScrollView>
@@ -101,7 +109,8 @@ const styles = StyleSheet.create({
   summaryCopy: { flex: 1, gap: 6 },
   summaryTitle: { color: colors.ink, fontSize: 17, fontWeight: '600' },
   editButton: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
-  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  section: { marginTop: 18 },
+  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 18 },
   tile: { flex: 1, minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, padding: 12, borderRadius: 16, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   tilePrimary: { backgroundColor: colors.ink, borderColor: colors.ink },
   tilePrimaryText: { color: colors.onInk, fontSize: 15, fontWeight: '700', textAlign: 'center' },

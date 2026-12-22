@@ -2,6 +2,11 @@
 
 Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não armazene credenciais ou configurações privadas.
 
+## Sessão de 21/12/2026 — navegação da 1.5.2 simplificada
+
+- Ajuste no [PR #39](https://github.com/NeytanBelisario/Gardenfy/pull/39), na branch `feat/plant-evolution-1.5.2`. O jardim ganhou as abas Plantas, Agenda e Resumo. A planta ganhou Cuidados e Evolução, com álbum e estatísticas na mesma página. A agenda geral continua em Meu espaço e os links antigos redirecionam para a seção correspondente.
+- Chromium com dados isolados confirmou troca de abas na mesma página, retorno do álbum ao resumo, rota antiga do resumo, cadastro e comparação de fotos e rega pela agenda. Preview em `http://localhost:8082`.
+
 ## Sessão de 21/12/2026 — álbum e agenda da 1.5.2
 
 - O PR #38 foi integrado em `develop` no commit `219546e`. A branch `feat/plant-evolution-1.5.2` parte dessa base. A implementação está em `5b749f0`.

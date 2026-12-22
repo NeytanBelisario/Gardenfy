@@ -23,13 +23,16 @@ import { getWaterPointsEarned, recordPlantCare, useGardenDetails, useGardensStat
 import type { PlantCareType } from './types';
 import type { LightFit } from './careProfiles';
 import { colors } from '../../theme/tokens';
-import { Button } from '../../components/ui/Button';
+import { GardenSectionTabs } from './GardenSectionTabs';
+import { PlantEvolution } from './PlantEvolution';
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
 
 const lightFitColor: Record<LightFit, string> = { ideal: colors.accentStrong, ok: colors.sun, poor: colors.danger };
 
 const topGlow = 'linear-gradient(180deg, #dde8d4 0%, rgba(251, 249, 245, 0) 100%)';
+const sections = [{ id: 'care', label: 'Cuidados' }, { id: 'evolution', label: 'Evolução' }] as const;
+type Section = typeof sections[number]['id'];
 
 function RoundButton({ icon, label, disabled, onPress }: { icon: IoniconName; label: string; disabled?: boolean; onPress: () => void }) {
   return (
@@ -43,11 +46,12 @@ export default function PlantDetailsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const compact = useCompactLayout();
-  const params = useLocalSearchParams<{ id?: string | string[]; plantId?: string | string[] }>();
+  const params = useLocalSearchParams<{ id?: string | string[]; plantId?: string | string[]; section?: string; gardenSection?: string }>();
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
   const plantId = Array.isArray(params.plantId) ? params.plantId[0] : params.plantId;
   const garden = useGardenDetails(id);
   const plant = garden?.plants.find((item) => item.id === plantId);
+  const [section, setSection] = useState<Section>(() => params.section === 'evolution' ? 'evolution' : 'care');
   const { rewards } = useGardensState();
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
@@ -65,7 +69,11 @@ export default function PlantDetailsScreen() {
   const estimateStatus = useCareEstimateStatus(plant);
   const summary = water ? careSummary[water.state] : undefined;
   const locked = busy || !!action || !!management;
-  const back = () => { if (!busyRef.current) { if (garden) router.replace({ pathname: '/gardens/[id]', params: { id: garden.id } }); else router.replace('/'); } };
+  const back = () => {
+    if (busyRef.current) return;
+    if (garden) router.replace({ pathname: '/gardens/[id]', params: { id: garden.id, section: params.gardenSection ?? 'plants' } });
+    else router.replace('/');
+  };
   const record = async (careType: PlantCareType) => {
     if (!garden || !plant || busyRef.current || action || management) return;
     busyRef.current = true; setBusy(true); setError(null); setNotice(null);
@@ -104,8 +112,8 @@ export default function PlantDetailsScreen() {
             </View>
           </View>
 
-          <Button label="Evolução da planta" icon="images-outline" variant="soft" onPress={() => router.push({ pathname: '/gardens/[id]/plants/[plantId]/evolution', params: { id: garden.id, plantId: plant.id } })} />
-          <Button label="Visão geral da planta" icon="analytics-outline" variant="secondary" onPress={() => router.push({ pathname: '/gardens/[id]/analysis', params: { id: garden.id, plantId: plant.id } })} />
+          <GardenSectionTabs sections={sections} active={section} onChange={setSection} />
+          {section === 'evolution' ? <PlantEvolution key={plant.id} garden={garden} plant={plant} /> : <>
           <Text accessibilityRole="header" style={styles.heading}>Cuidados da planta</Text>
           <PlantWateringCard status={water} busy={locked} loading={estimateStatus === 'loading'} onAdjust={() => setIntervalOpen(true)} onWater={() => record('water')} />
 
@@ -136,6 +144,7 @@ export default function PlantDetailsScreen() {
           {notice ? <Text accessibilityLiveRegion="polite" style={styles.success}>{notice}</Text> : null}
 
           <PlantHistoryCard plant={plant} routine={routine} disabled={busy} onManage={(next) => { if (!busyRef.current) { setNotice(null); setAction(next); } }} />
+          </>}
         </> : <View style={styles.historyCard}><Text style={styles.heading}>Planta não encontrada</Text><Text style={styles.text}>Volte ao jardim para continuar com suas plantas.</Text><Pressable accessibilityRole="button" onPress={back} style={styles.secondary}><Text style={styles.label}>Voltar ao jardim</Text></Pressable></View>}
       </ScrollView>
       {garden && plant && action ? <PlantCareDialog key={action.mode + '-' + action.record.id} gardenId={garden.id} plantId={plant.id} action={action} onClose={() => setAction(null)} /> : null}
