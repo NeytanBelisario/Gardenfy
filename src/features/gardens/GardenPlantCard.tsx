@@ -1,81 +1,40 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+
 import { PlantPhoto } from '../../components/PlantPhoto';
 import { colors } from '../../theme/tokens';
+import { lastPlantCare } from './careActivity';
 import { plantPhotos } from './photoStorage';
-import { CycleTimer } from './CycleTimer';
-import { WaterNowButton } from './WaterNowButton';
-import { describeLightStatus, getLightStatus, spotPhrase } from './light';
-import { describeWaterStatus, getWaterStatus } from './watering';
-import { getCycleSegments, getWateringCycle, relativeDay } from './wateringCycle';
-import { careSummary, describeNextWatering, waterStateColors } from './waterPresentation';
+import { getWaterStatus } from './watering';
+import { careSummary } from './waterPresentation';
 import type { GardenPlant } from './types';
 
-const lightIconColor = { ideal: colors.accentStrong, ok: colors.sun, poor: colors.danger } as const;
-
-/** Garden list card: identity on top, next watering with a compact timer and quick actions below. */
-export function GardenPlantCard({ gardenId, plant, onOpen, onLight }: {
-  gardenId: string; plant: GardenPlant; onOpen: () => void; onLight: () => void;
-}) {
+export function GardenPlantCard({ plant, onOpen }: { plant: GardenPlant; onOpen: () => void }) {
   const water = getWaterStatus(plant);
-  const light = getLightStatus(plant);
-  const cycle = getWateringCycle(water);
-  const timer = cycle && water.lastWateredAt ? getCycleSegments(cycle, water.lastWateredAt) : undefined;
-  const next = describeNextWatering(water, cycle?.due);
-  const { tone } = waterStateColors(water.state);
   const summary = careSummary[water.state];
+  const started = water.lastWateredAt || lastPlantCare(plant, 'fertilize');
+  const status = started ? summary.label : 'Cuidados ainda não iniciados';
   const urgent = water.state === 'due' || water.state === 'overdue';
-  // "Hoje"/"Amanhã" already say the day; other states show the date or the hint.
-  const dateLine = !cycle ? next.line : water.state === 'overdue' ? 'desde ' + relativeDay(cycle.due) : water.state === 'ok' ? relativeDay(cycle.due) : '';
-  return (
-    <View style={styles.card}>
-      <Pressable accessibilityRole="button" accessibilityLabel={'Abrir cuidados de ' + plant.name + '. ' + summary.label} onPress={onOpen} style={({ pressed }) => [styles.header, pressed && styles.pressed]}>
-        <PlantPhoto uri={plantPhotos.resolve(plant.imageUrl)} compact style={styles.photo} label={'Foto de ' + plant.name} />
-        <View style={styles.identity}>
-          <Text style={styles.name} numberOfLines={2}>{plant.name}</Text>
-          {plant.species?.scientificName ?? plant.subtitle ? <Text style={styles.species} numberOfLines={1}>{plant.species?.scientificName ?? plant.subtitle}</Text> : null}
-        </View>
-        <Ionicons name="chevron-forward" size={22} color={colors.textLead} />
-      </Pressable>
 
-      <View style={styles.panel}>
-        <View style={styles.waterRow}>
-          <View style={styles.waterCopy}>
-            <Text style={styles.eyebrow}>Próxima rega</Text>
-            <Text style={styles.next}><Text style={[styles.nextTitle, { color: tone }]}>{next.title}</Text>{dateLine ? <Text style={styles.nextDate}>{'  ·  ' + dateLine}</Text> : null}</Text>
-          </View>
-          <WaterNowButton gardenId={gardenId} plant={plant} urgent={urgent} showLabel />
-        </View>
-        {timer ? <CycleTimer compact segments={timer.segments} tone={tone} accessibilityLabel={'Ciclo de rega de ' + plant.name + '. ' + describeWaterStatus(water)} /> : null}
-        <Pressable accessibilityRole="button" accessibilityLabel={light.spot ? 'Luz de ' + plant.name + ': ' + spotPhrase(light.spot).toLowerCase() + '. Mudar local' : 'Definir onde ' + plant.name + ' fica'} onPress={onLight} hitSlop={4} style={({ pressed }) => [styles.lightChip, pressed && styles.pressed]}>
-          <Ionicons name="sunny-outline" size={16} color={light.fit ? lightIconColor[light.fit] : colors.sun} />
-          <Text style={styles.lightText} numberOfLines={1}>
-            {light.spot ? spotPhrase(light.spot) : 'Definir onde ela fica'}
-            {light.spot && light.fit ? <Text style={{ color: lightIconColor[light.fit] }}>{' · ' + describeLightStatus(light)}</Text> : null}
-          </Text>
-          <Ionicons name="chevron-forward" size={14} color={colors.textSoft} />
-        </Pressable>
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={'Abrir cuidados de ' + plant.name + '. ' + status}
+      onPress={onOpen} style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
+      <PlantPhoto uri={plantPhotos.resolve(plant.imageUrl)} compact style={styles.photo} label={'Foto de ' + plant.name} />
+      <View style={styles.copy}>
+        <Text style={styles.name} numberOfLines={2}>{plant.name}</Text>
+        <Text style={[styles.status, urgent && { color: summary.color }]}>{status}</Text>
       </View>
-    </View>
+      <Ionicons name="chevron-forward" size={17} color={colors.textLead} />
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { padding: 14, gap: 12, borderRadius: 20, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 20 },
-  photo: { width: 68, height: 68, borderRadius: 16 },
-  identity: { flex: 1, gap: 4, alignItems: 'flex-start' },
-  name: { color: colors.ink, fontSize: 17, fontWeight: '600', letterSpacing: -0.3 },
-  species: { color: colors.textSoft, fontSize: 13 },
-  panel: { gap: 10, paddingTop: 4 },
-  waterRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  waterCopy: { flex: 1, gap: 2 },
-  eyebrow: { color: colors.textSoft, fontSize: 13 },
-  next: { flexShrink: 1 },
-  nextTitle: { fontSize: 17, fontWeight: '600' },
-  nextDate: { color: colors.text, fontSize: 14 },
-  lightChip: { alignSelf: 'flex-start', maxWidth: '100%', minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, borderRadius: 999, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  lightText: { flexShrink: 1, color: colors.textLead, fontSize: 13, fontWeight: '600' },
-  pressed: { opacity: 0.7 },
+  card: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: 16, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  photo: { width: 58, height: 58, borderRadius: 12 },
+  copy: { flex: 1, gap: 4 },
+  name: { color: colors.ink, fontSize: 16, fontWeight: '700' },
+  status: { color: colors.textSoft, fontSize: 13, lineHeight: 18 },
+  pressed: { opacity: 0.72 },
 });

@@ -2,6 +2,11 @@
 
 Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não armazene credenciais ou configurações privadas.
 
+## Sessão de 21/12/2026 — lista de plantas compacta
+
+- Ajuste visual no [PR #39](https://github.com/NeytanBelisario/Gardenfy/pull/39), branch `feat/plant-evolution-1.5.2`. Abas do jardim com sublinhado, botão Adicionar na linha do título e contador ao lado de Plantas do jardim. Os cartões mostram foto, nome e situação dos cuidados. Rega e luz ficam nos detalhes da planta. O cadastro reúne catálogo e identificação por foto.
+- TypeScript, lint e 156 testes passaram. No Chromium, foram verificadas três larguras (320, 390 e 768 px), abas, abertura dos detalhes e entrada nos fluxos de catálogo e identificação. Preview em `http://localhost:8082`.
+
 ## Sessão de 21/12/2026 — navegação da 1.5.2 simplificada
 
 - Ajuste no [PR #39](https://github.com/NeytanBelisario/Gardenfy/pull/39), na branch `feat/plant-evolution-1.5.2`. O jardim ganhou as abas Plantas, Agenda e Resumo. A planta ganhou Cuidados e Evolução, com álbum e estatísticas na mesma página. A agenda geral continua em Meu espaço e os links antigos redirecionam para a seção correspondente.
