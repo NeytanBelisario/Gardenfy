@@ -56,6 +56,17 @@ test('a failed backup restore preserves local data and cleans up restored photos
   assert.deepEqual(destination.removed, ['gardenfy-photo:photo-rollback.jpg']);
 });
 
+test('a remote restore refuses to replace gardens edited while the request was in progress', async () => {
+  const origin = await fixture();
+  const payload = await origin.store.exportBackup(async () => { throw new Error('no local photos expected'); });
+  const destination = await fixture();
+  const expected = destination.store.getSnapshot().gardens;
+  await destination.store.updateGarden(destination.garden.id, { name: 'Mudei offline', icon: 'eco', environment: 'indoor' });
+  await assert.rejects(destination.store.restoreBackup(payload, async () => { throw new Error('no local photos expected'); },
+    async () => {}, { expected }), /mudaram/);
+  assert.equal(destination.store.getSnapshot().gardens[0].name, 'Mudei offline');
+});
+
 test('v4 loads without manufacturing photo dates and the next write keeps existing data in v5', async () => {
   const { store, garden, plant, getRaw } = await fixture();
   const legacy = JSON.parse(getRaw());

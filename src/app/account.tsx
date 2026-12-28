@@ -8,7 +8,8 @@ import { useAccount } from '../features/account/AccountProvider';
 import { accountClient, accountError } from '../features/account/auth';
 import { normalizeEmail, validateNewPassword, validateRegistration } from '../features/account/credentials';
 import { completeGoogleSignIn, googleSignInError, startGoogleSignIn } from '../features/account/googleSignIn';
-import { GardenBackupPanel } from '../features/account/GardenBackupPanel';
+import { GardenSyncPanel } from '../features/account/GardenSyncPanel';
+import { deleteGardenWorkspace } from '../features/gardens/store';
 import { colors } from '../theme/tokens';
 
 type Mode = 'login' | 'register' | 'recover' | 'reset' | 'newPassword';
@@ -86,10 +87,13 @@ export default function AccountScreen() {
         setMessage('Não foi possível apagar a conta. Tente novamente mais tarde.');
         return;
       }
+      const cleanupFailed = await deleteGardenWorkspace(session.user.id).then(() => false, () => true);
       await auth.signOut({ scope: 'local' });
       setConfirmDelete(false);
       changeMode('login');
-      setMessage('Conta apagada. Seus jardins continuam no aparelho.');
+      setMessage(cleanupFailed
+        ? 'Conta e acervo na nuvem apagados. Não foi possível limpar todos os dados desta conta neste aparelho.'
+        : 'Conta e jardins sincronizados apagados. Seus jardins de visitante continuam disponíveis.');
     } catch {
       setMessage('Não foi possível confirmar a exclusão. Confira sua conexão antes de tentar novamente.');
     } finally {
@@ -199,19 +203,20 @@ export default function AccountScreen() {
           {typeof displayName === 'string' && <Text style={styles.text}>{displayName}</Text>}
           <Text style={styles.text}>{session?.user.email}</Text>
           {confirmDelete ? <>
-            <Text style={styles.text}>A exclusão é definitiva e remove a cópia guardada na sua conta. Os jardins deste aparelho ficam disponíveis localmente.</Text>
+            <Text style={styles.text}>A exclusão remove a conta e seus jardins na nuvem e neste aparelho. Seus jardins de visitante ficam separados.</Text>
             <Text style={styles.text}>{googleOnly ? 'Digite EXCLUIR para confirmar.' : 'Digite sua senha para confirmar.'}</Text>
             <TextInput accessibilityLabel={googleOnly ? 'Confirmação de exclusão' : 'Senha atual'} style={styles.input} value={password} onChangeText={setPassword} secureTextEntry={!googleOnly} autoCapitalize={googleOnly ? 'characters' : 'none'} autoComplete={googleOnly ? 'off' : 'current-password'} editable={!busy} />
             <Button label="Apagar minha conta" onPress={deleteAccount} busy={busy} disabled={!deletionConfirmed} />
             <Button label="Cancelar" variant="soft" onPress={() => { setPassword(''); setMessage(''); setConfirmDelete(false); }} disabled={busy} />
           </> : <>
-            {session?.user.id ? <GardenBackupPanel key={session.user.id} userId={session.user.id} disabled={busy} /> : null}
+            {session?.user.id ? <GardenSyncPanel key={session.user.id} disabled={busy} /> : null}
             <Button label="Sair da conta" onPress={submit} busy={busy} />
             <Button label="Excluir conta" variant="soft" onPress={() => { setPassword(''); setMessage(''); setConfirmDelete(true); }} disabled={busy} />
           </>}
         </>
       ) : (
         <>
+          {mode === 'login' && action !== 'delete' ? <Text style={styles.text}>Ao entrar, seus jardins e fotos serão sincronizados com a conta quando houver conexão.</Text> : null}
           {mode === 'register' && <View style={styles.field}>
             <Text style={styles.text}>Nome de usuário</Text>
             <TextInput accessibilityLabel="Nome de usuário" style={styles.input} value={username} onChangeText={setUsername} maxLength={40} editable={!busy} />

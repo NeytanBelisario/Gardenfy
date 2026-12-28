@@ -12,7 +12,7 @@ export default function DeleteAccountPage() {
     <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + 24 }]}>
       <Text accessibilityRole="header" style={styles.title}>Excluir conta Gardenfy</Text>
       <Text style={styles.text}>Entre na sua conta e confirme a exclusão. Isso apaga sua conta e a cópia dos jardins associada a ela na nuvem.</Text>
-      <Text style={styles.text}>Os jardins salvos somente no aparelho ficam disponíveis localmente. Para apagar esses jardins, use a opção de exclusão de cada jardim no app.</Text>
+      <Text style={styles.text}>Jardins de visitante ficam separados da conta. Para apagar esses jardins, use a opção de exclusão de cada jardim no app.</Text>
       <Button label="Continuar para excluir conta" onPress={() => router.push({ pathname: '/account', params: { action: 'delete' } })} />
     </ScrollView>
   );

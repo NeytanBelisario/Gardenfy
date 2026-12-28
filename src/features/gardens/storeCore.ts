@@ -80,27 +80,36 @@ export function createGardensStore(storage: GardensStorage, photos: PlantPhotoSt
 
   return {
     getSnapshot: () => state,
+    waitForWrites: () => writes,
     exportBackup(readPhoto: (uri: string) => Promise<string>) {
-      return enqueue(() => {
-        if (!state.gardens.length) throw new Error('Adicione um jardim antes de criar a cópia.');
-        return makeGardenBackup(state.gardens, readPhoto);
-      });
+      return enqueue(() => makeGardenBackup(state.gardens, readPhoto));
     },
-    restoreBackup(payload: unknown, writePhoto: (data: string) => Promise<string>, checkAccount: () => Promise<void>) {
+    restoreBackup(payload: unknown, writePhoto: (data: string) => Promise<string>, checkAccount: () => Promise<void>,
+      replace?: { expected: GardenDetails[]; keepLocal?: boolean; onApplied?: (gardens: GardenDetails[]) => void }) {
       return enqueue(async () => {
+        if (replace && replace.expected !== state.gardens) throw new Error('Os jardins mudaram enquanto a conta era atualizada.');
         const { gardens, photos: backupPhotos } = readGardenBackup(payload);
         const existing = new Set(state.gardens.map(garden => garden.id));
-        const missing = gardens.filter(garden => !existing.has(garden.id));
-        if (!missing.length) return 0;
+        const replacing = replace && !replace.keepLocal;
+        const incoming = replacing ? gardens : gardens.filter(garden => !existing.has(garden.id));
+        if (!replacing && !incoming.length) return 0;
+        const previousPhotos = replacing ? state.gardens.flatMap(garden => [
+          garden.imageUrl, ...garden.plants.flatMap(plantPhotoReferences),
+        ]).filter(Boolean) : [];
         const created = new Set<string>();
         try {
-          const restored = await restoreBackupPhotos(missing, backupPhotos, async data => {
+          const restored = await restoreBackupPhotos(incoming, backupPhotos, async data => {
             const reference = await writePhoto(data);
             created.add(reference);
             return reference;
           });
           await checkAccount();
-          await commit([...state.gardens, ...restored]);
+          const next = replacing ? restored : [...state.gardens, ...restored];
+          await commit(next);
+          replace?.onApplied?.(next);
+          for (const reference of new Set(previousPhotos)) {
+            if (!photoInUse(reference)) await cleanupPhoto(reference);
+          }
           return restored.length;
         } catch (error) {
           for (const reference of created) {

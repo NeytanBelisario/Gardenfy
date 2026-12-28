@@ -13,6 +13,7 @@ import { GardensBootstrap } from '../features/gardens/GardensBootstrap';
 import { initMonitoring, withMonitoring } from '../features/monitoring/monitoring';
 import { colors } from '../theme/tokens';
 import { AccountProvider } from '../features/account/AccountProvider';
+import { GardenCloudSync } from '../features/account/GardenCloudSync';
 
 initMonitoring();
 
@@ -31,7 +32,7 @@ function AppLayout() {
   return (
     <View style={styles.screen}>
       <StatusBar style="dark" />
-      <AccountProvider><GardensBootstrap><Slot /></GardensBootstrap></AccountProvider>
+      <AccountProvider><GardenCloudSync><GardensBootstrap><Slot /></GardensBootstrap></GardenCloudSync></AccountProvider>
       {Platform.OS === 'android' && !keyboardVisible ? <View accessible={false} style={[styles.systemInset, { height: insets.bottom }]} /> : null}
       <SuccessToastHost />
       <ReminderSync />
