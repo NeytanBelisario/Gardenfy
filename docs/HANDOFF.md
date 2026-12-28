@@ -2,6 +2,13 @@
 
 Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não armazene credenciais ou configurações privadas.
 
+## Sessão de 28/12/2026 — APK de validação da 1.5.4
+
+- PR #41 integrado em `develop` (`2385209`). A branch `feat/account-backup` recebeu `develop` em `7c6c469`, com CI aprovado. O [PR #42](https://github.com/NeytanBelisario/Gardenfy/pull/42) continua em rascunho, sem integração.
+- A pedido do usuário, [build EAS `273135ff`](https://expo.dev/accounts/ydiony/projects/Gardenfy/builds/273135ff-954d-4800-bd09-5803cb56de5f) disparado a partir de `7c6c469`, perfil `production`, versão 1.5.4 e `versionCode` 10. Estava em andamento neste registro. Resultado, SHA-256 e instalação ainda não conferidos.
+- O APK usa o Supabase do ambiente `production` do EAS. As migrações `20261207180000`, `20261220230000` e `20261228230000` não têm aplicação remota registrada, e a CLI do Supabase está sem login nesta máquina para confirmar. Sem a tabela `garden_backups`, a sincronização não funciona e os dados ficam no aparelho.
+- Próximo passo: instalar por cima da versão existente, sem desinstalar, e validar como visitante a instalação, os jardins, as plantas e os cuidados. Depois, preparar um Supabase de teste e um APK apontado para ele, validar conta e sincronização em dois Androids e só então integrar o PR #42.
+
 ## Sessão de 28/12/2026 — sincronização automática por conta
 
 - Usuário substituiu a cópia manual por sincronização automática para quem entra. Na branch `feat/account-backup`, [PR #42](https://github.com/NeytanBelisario/Gardenfy/pull/42), o commit `039d7cf` recupera o acervo ao entrar, separa cache de visitante por identidade, envia mudanças quando há conexão e mantém o acervo acessível offline. Em conflito entre versões, preserva ambas até uma escolha explícita. O limite do acervo na nuvem continua em 8 MiB.
@@ -14,6 +21,7 @@ Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não a
 - Implementação em `68959d2`: cópia manual por conta, importação de jardins ausentes, fotos do álbum e histórico, recuperação de senha vinculada à sessão que validou o código e entrada web em `/delete-account`. A migração protege a cópia por conta e remove a linha correspondente ao excluir a conta.
 - TypeScript, lint, 159 testes e exportações Expo Android e web passaram. PostgreSQL local confirmou isolamento, revisão concorrente e exclusão em cascata. Chromium com Supabase simulado confirmou cópia e restauração em perfis separados, repetição sem duplicatas, exclusão e recuperação por código.
 - Próximo passo: aplicar as migrações em um projeto Supabase de teste e validar entrega de e-mail, exclusão e cópia/restauração entre dois Androids. A cópia é manual, limitada a 8 MiB, sem mesclagem de jardins existentes. Pontos e preferências continuam locais.
+
 ## Sessão de 28/12/2026 — encerramento da revisão da 1.5.4
 
 - Usuário aprovou o resultado e encerrou a revisão. [PR #41](https://github.com/NeytanBelisario/Gardenfy/pull/41), branch `feat/home-routine-1.5.4`, aguarda integração. O último commit de interface é `a316b30`, com os checks do GitHub aprovados. Esta sessão altera apenas documentação.
