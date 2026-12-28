@@ -2,6 +2,11 @@
 
 Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não armazene credenciais ou configurações privadas.
 
+## Sessão de 28/12/2026 — encerramento da revisão da 1.5.4
+
+- Usuário aprovou o resultado e encerrou a revisão. [PR #41](https://github.com/NeytanBelisario/Gardenfy/pull/41), branch `feat/home-routine-1.5.4`, aguarda integração. O último commit de interface é `a316b30`, com os checks do GitHub aprovados. Esta sessão altera apenas documentação.
+- Prioridades apresentadas para discussão: validar a base no Android, implementar backup/restauração do acervo com teste entre aparelhos, concluir os fluxos de conta e preparar o teste fechado na Play. Saúde por foto continua planejada para 1.6. Lançamento público e cobrança do Plus continuam na 2.0. Nenhuma etapa posterior foi iniciada.
+
 ## Sessão de 28/12/2026 — refinamento visual da 1.5.4
 
 - [PR #41](https://github.com/NeytanBelisario/Gardenfy/pull/41), branch `feat/home-routine-1.5.4`. Agenda com intervalo abreviado e atalho da semana junto à data selecionada. Menu de ações por foto no álbum. Resumo mostra os álbuns com registros e oferece um ponto de entrada para a primeira foto de uma planta.
