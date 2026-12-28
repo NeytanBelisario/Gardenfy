@@ -2,6 +2,13 @@
 
 Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não armazene credenciais ou configurações privadas.
 
+## Sessão de 28/12/2026 — cópia do acervo e fluxos de conta
+
+- Usuário confirmou Google e saída. Branch `feat/account-backup` criada a partir de `develop` em `631bc49`. O PR #41 permanece aberto e o trabalho de contas usa a base já integrada.
+- Implementação em `68959d2`: cópia manual por conta, importação de jardins ausentes, fotos do álbum e histórico, recuperação de senha vinculada à sessão que validou o código e entrada web em `/delete-account`. A migração protege a cópia por conta e remove a linha correspondente ao excluir a conta.
+- TypeScript, lint e 159 testes passaram. PostgreSQL local confirmou isolamento, revisão concorrente e exclusão em cascata. Chromium com Supabase simulado confirmou cópia e restauração em perfis separados, repetição sem duplicatas, exclusão e recuperação por código.
+- Próximo passo: aplicar as migrações em um projeto Supabase de teste e validar entrega de e-mail, exclusão e cópia/restauração entre dois Androids. A cópia é manual, limitada a 8 MiB, sem mesclagem de jardins existentes. Pontos e preferências continuam locais.
+
 ## Sessão de 22/12/2026 — fechamento visual da 1.5.3
 
 - Jardim e planta compartilham um lápis contornado com fundo circular e área de toque de 44 px. Chromium confirmou a abertura e o cancelamento dos dois diálogos de edição. TypeScript, lint e 157 testes passaram.

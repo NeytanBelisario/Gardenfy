@@ -2,7 +2,7 @@
 
 > **Rascunho para revisão (versão 1.4.0 em desenvolvimento).** Antes de publicar na Play Store, confira se o texto continua batendo com o app.
 
-Última atualização: 7 de dezembro de 2026.
+Última atualização: 28 de dezembro de 2026.
 
 O Gardenfy é um app para cuidar de plantas: você organiza jardins, registra regas e recebe lembretes. Esta política explica quais dados o app usa, para quê, com quem eles são compartilhados e como você pode apagá-los. Ela segue a Lei Geral de Proteção de Dados (Lei 13.709/2018, LGPD).
 
@@ -12,10 +12,11 @@ O Gardenfy é um app para cuidar de plantas: você organiza jardins, registra re
 ## Resumo
 
 - A conta é opcional. Não há anúncios nem rastreamento de uso. Nada é vendido.
-- Seus jardins, plantas, fotos, histórico de cuidados e lembretes ficam **só no seu aparelho**.
+- Seus jardins, plantas, fotos, histórico de cuidados e lembretes são salvos no aparelho.
 - Só saem do aparelho, e só quando você usa o recurso:
   - a **foto** que você manda identificar, sem os dados de localização;
   - o **nome da espécie**, para buscar a referência de cuidados.
+  - a **cópia dos jardins**, se você entrar na conta e confirmar o envio.
 - Se o app quebrar, um **relatório técnico da falha** vai ao Sentry, sem seus jardins, plantas ou fotos.
 
 ## 1. Dados que ficam no seu aparelho
@@ -27,7 +28,7 @@ O Gardenfy é um app para cuidar de plantas: você organiza jardins, registra re
 | Regas, adubações e identificações | Histórico, barras de água e luz e o "Para hoje" |
 | Preferências de lembrete | Agendar a notificação diária |
 
-Os dados armazenados no aparelho são apagados quando você exclui o jardim ou a planta, limpa os dados do app nas configurações do Android ou desinstala o app. Nesta etapa o app ainda não faz backup na nuvem.
+Os dados armazenados no aparelho são apagados quando você exclui o jardim ou a planta, limpa os dados do app nas configurações do Android ou desinstala o app. A cópia na nuvem muda quando você salva outra cópia ou exclui a conta.
 
 ## 2. Dados enviados quando você usa um recurso
 
@@ -36,8 +37,12 @@ Os dados armazenados no aparelho são apagados quando você exclui o jardim ou a
 - O Supabase Auth recebe o nome de usuário e o e-mail para criar a conta. A senha é tratada pelo Supabase Auth, e o app guarda a sessão no aparelho para manter a entrada.
 - O e-mail é usado para confirmar o cadastro, entrar e recuperar o acesso.
 - Se você escolher entrar com Google, o Google autentica a conta e o Supabase Auth recebe a identidade básica usada na entrada, incluindo nome e e-mail.
-- Para excluir a conta, vá a **Perfil → Sua conta → Excluir conta** e confirme com sua senha.
+- Para excluir a conta, vá a **Perfil → Sua conta → Excluir conta** e confirme conforme o método de entrada. A página `/delete-account` na versão web também encaminha para esse fluxo.
 - A base legal é a execução do serviço solicitado (LGPD, art. 7º, V).
+
+### Cópia dos jardins
+
+Ao confirmar o envio, o Supabase recebe uma cópia dos jardins, plantas, cuidados e fotos. Só a conta que fez o envio pode consultar e restaurar essa cópia. A cópia atual é substituída ao salvar outra ou removida ao excluir a conta. Os dados no aparelho são gerenciados separadamente.
 
 ### Identificação por foto (Pl@ntNet)
 

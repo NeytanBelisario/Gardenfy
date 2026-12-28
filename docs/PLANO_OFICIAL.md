@@ -144,6 +144,8 @@ Cada feature tem objetivo, escopo da primeira entrega, o que fica fora, arquitet
 
 **Objetivo:** dados que não se perdem e uma identidade para moedas, perfil e compras.
 
+**Etapa de 28/12/2026:** usuário autorizou retomar backup, restauração e fluxos de conta e confirmou que testou login com Google e saída. A primeira entrega tem cópia manual por conta e restauração de jardins ausentes, além da entrada web para exclusão. Recuperação por e-mail e exclusão ainda precisam de validação com Supabase de teste. A sincronização automática e o tratamento de conflitos em jardins já existentes continuam no escopo futuro.
+
 **Escopo:**
 - **Supabase Auth:** cadastro com nome de usuário, e-mail e senha; entrada por e-mail e senha e recuperação por código. Login **opcional**: o app continua funcionando localmente sem conta.
 - **Modelo:** tabelas `profiles`, `gardens`, `plants`, `care_events` e `plant_photos` (Storage) com RLS por `auth.uid()`.
