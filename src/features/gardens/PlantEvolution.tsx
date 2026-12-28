@@ -14,10 +14,11 @@ import type { GardenDetails, GardenPlant, PlantProgressPhoto } from './types';
 
 const photoDate = (photo: PlantProgressPhoto) => new Date(photo.occurredAt).toLocaleDateString('pt-BR');
 
-export function PlantEvolution({ garden, plant }: { garden: GardenDetails; plant: GardenPlant }) {
+export function PlantEvolution({ garden, plant, startWithPhoto = false }: { garden: GardenDetails; plant: GardenPlant; startWithPhoto?: boolean }) {
   const photos = progressPhotos(plant);
   const stats = careStatistics([{ ...garden, plants: [plant] }]);
-  const [action, setAction] = useState<{ photo?: PlantProgressPhoto; deleting?: boolean }>();
+  const [action, setAction] = useState<{ photo?: PlantProgressPhoto; deleting?: boolean } | undefined>(() => startWithPhoto ? {} : undefined);
+  const [photoMenu, setPhotoMenu] = useState<string>();
   const [comparison, setComparison] = useState<string[]>([]);
   const [comparing, setComparing] = useState(false);
   const selected = photos.filter(photo => comparison.includes(photo.id));
@@ -46,6 +47,7 @@ export function PlantEvolution({ garden, plant }: { garden: GardenDetails; plant
     <Button label="Registrar evolução" icon="camera-outline" onPress={() => setAction({})} />
     {photos.length >= 2 ? <Button label="Comparar primeira e última" icon="images-outline" variant="secondary"
       onPress={() => {
+        setPhotoMenu(undefined);
         setComparison([photos[0].id, photos[photos.length - 1].id]);
         setComparing(true);
       }} /> : null}
@@ -56,7 +58,7 @@ export function PlantEvolution({ garden, plant }: { garden: GardenDetails; plant
     </View> : <>
       <Text accessibilityRole="header" style={styles.heading}>Registros</Text>
       <Text style={styles.text}>{photos.length} {photos.length === 1 ? 'foto' : 'fotos · Selecione duas para comparar'}</Text>
-      {selected.length === 2 ? <Button label="Comparar fotos selecionadas" onPress={() => setComparing(true)} /> : null}
+      {selected.length === 2 ? <Button label="Comparar fotos selecionadas" onPress={() => { setPhotoMenu(undefined); setComparing(true); }} /> : null}
       <View style={styles.grid}>{[...photos].reverse().map(photo => {
         const checked = comparison.includes(photo.id);
         return <View key={photo.id} style={styles.card}>
@@ -69,18 +71,23 @@ export function PlantEvolution({ garden, plant }: { garden: GardenDetails; plant
               <Ionicons name={checked ? 'checkmark-circle' : 'ellipse-outline'} size={23} color={colors.ink} />
             </View> : null}
           </Pressable>
-          <Text style={styles.date}>{photoDate(photo)}</Text>
-          {photo.note ? <Text style={styles.caption} numberOfLines={2}>{photo.note}</Text> : null}
-          <View style={styles.actions}>
-            <Pressable accessibilityRole="button" accessibilityLabel={'Editar registro de ' + formatHistoryDate(photo.occurredAt)}
-              onPress={() => setAction({ photo })} style={styles.iconButton}>
-              <Ionicons name="pencil-outline" size={18} color={colors.ink} />
-            </Pressable>
-            <Pressable accessibilityRole="button" accessibilityLabel={'Excluir foto de ' + formatHistoryDate(photo.occurredAt)}
-              onPress={() => setAction({ photo, deleting: true })} style={styles.iconButton}>
-              <Ionicons name="trash-outline" size={18} color={colors.danger} />
+          <View style={styles.photoFooter}>
+            <Text style={styles.date}>{photoDate(photo)}</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel={'Opções da foto de ' + formatHistoryDate(photo.occurredAt)}
+              accessibilityState={{ expanded: photoMenu === photo.id }}
+              onPress={() => setPhotoMenu(current => current === photo.id ? undefined : photo.id)} style={styles.iconButton}>
+              <Ionicons name="ellipsis-horizontal" size={21} color={colors.ink} />
             </Pressable>
           </View>
+          {photo.note ? <Text style={styles.caption} numberOfLines={2}>{photo.note}</Text> : null}
+          {photoMenu === photo.id ? <View style={styles.photoMenu}>
+            <Pressable accessibilityRole="button" onPress={() => { setPhotoMenu(undefined); setAction({ photo }); }} style={styles.menuRow}>
+              <Text style={styles.menuLabel}>Editar registro</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" onPress={() => { setPhotoMenu(undefined); setAction({ photo, deleting: true }); }} style={styles.menuRow}>
+              <Text style={[styles.menuLabel, styles.deleteLabel]}>Excluir foto</Text>
+            </Pressable>
+          </View> : null}
         </View>;
       })}</View>
     </>}
@@ -97,9 +104,13 @@ const styles = StyleSheet.create({
   card: { width: '48%', padding: 8, borderWidth: 1, borderColor: colors.border, borderRadius: 14, backgroundColor: colors.surface, gap: 5 },
   thumbnail: { width: '100%', aspectRatio: 1, borderRadius: 10 },
   check: { position: 'absolute', right: 5, top: 5, width: 28, height: 28, alignItems: 'center', justifyContent: 'center', borderRadius: 14, backgroundColor: colors.surface },
-  date: { color: colors.ink, fontSize: 13, fontWeight: '700' },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', alignSelf: 'flex-end' },
+  date: { flex: 1, color: colors.ink, fontSize: 13, fontWeight: '700' },
+  photoFooter: { flexDirection: 'row', alignItems: 'center' },
   iconButton: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  photoMenu: { borderTopWidth: 1, borderTopColor: colors.border },
+  menuRow: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 },
+  menuLabel: { color: colors.ink, fontSize: 13, fontWeight: '600' },
+  deleteLabel: { color: colors.danger },
   empty: { gap: 10, padding: 18, backgroundColor: colors.surfaceMuted, borderRadius: 16 },
   comparison: { padding: 14, borderRadius: 16, gap: 14, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   comparisonRow: { flexDirection: 'row', gap: 10 },

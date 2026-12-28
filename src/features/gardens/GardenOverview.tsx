@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 
 import { PlantPhoto } from '../../components/PlantPhoto';
+import { Button } from '../../components/ui/Button';
 import { colors } from '../../theme/tokens';
 import { careStatistics } from './careAgenda';
 import { getLightStatus } from './light';
@@ -15,6 +16,7 @@ import type { GardenDetails } from './types';
 
 export function GardenOverview({ garden }: { garden: GardenDetails }) {
   const router = useRouter();
+  const [choosingPlant, setChoosingPlant] = useState(false);
   const now = new Date();
   const stats = careStatistics([garden], now);
   const plants = garden.plants.map(plant => ({
@@ -22,10 +24,11 @@ export function GardenOverview({ garden }: { garden: GardenDetails }) {
   }));
   const attention = plants.filter(({ water, light }) => water.state === 'due' || water.state === 'overdue' || light.fit === 'poor')
     .sort((a, b) => compareWaterUrgency(a.water, b.water));
-  const covered = plants.filter(({ photos }) => photos.length > 0).length;
-  const openPlant = (plantId: string, section: 'care' | 'evolution') => router.push({
+  const withPhotos = plants.filter(({ photos }) => photos.length > 0);
+  const withoutPhotos = plants.filter(({ photos }) => photos.length === 0);
+  const openPlant = (plantId: string, section: 'care' | 'evolution', addPhoto = false) => router.push({
     pathname: '/gardens/[id]/plants/[plantId]',
-    params: { id: garden.id, plantId, section, gardenSection: 'overview' },
+    params: { id: garden.id, plantId, section, gardenSection: 'overview', ...(addPhoto ? { addPhoto: '1' } : {}) },
   });
 
   return <View style={styles.section}>
@@ -72,20 +75,30 @@ export function GardenOverview({ garden }: { garden: GardenDetails }) {
 
     <View style={styles.group}>
       <Text accessibilityRole="header" style={styles.heading}>Evolução das plantas</Text>
-      <Text style={styles.caption}>{covered} de {plants.length} {plants.length === 1 ? 'planta' : 'plantas'} com fotos no álbum</Text>
-      {plants.map(({ plant, photos }) => {
-        const label = photos.length ? 'Ver evolução' : 'Abrir álbum';
-        return <Pressable key={plant.id} accessibilityRole="button" accessibilityLabel={label + ' de ' + plant.name}
+      <Text style={styles.caption}>{withPhotos.length} de {plants.length} {plants.length === 1 ? 'planta' : 'plantas'} com fotos no álbum</Text>
+      {withPhotos.map(({ plant, photos }) =>
+        <Pressable key={plant.id} accessibilityRole="button" accessibilityLabel={'Ver evolução de ' + plant.name}
           onPress={() => openPlant(plant.id, 'evolution')} style={styles.card}>
-          {photos.length ? <PlantPhoto uri={plantPhotos.resolve(photos[photos.length - 1].uri)} compact style={styles.photo} />
-            : <View style={styles.placeholder}><Ionicons name="camera-outline" size={22} color={colors.accentStrong} /></View>}
+          <PlantPhoto uri={plantPhotos.resolve(photos[photos.length - 1].uri)} compact style={styles.photo} />
           <View style={styles.copy}>
             <Text style={styles.name}>{plant.name}</Text>
-            <Text style={styles.caption}>{photos.length ? photos.length + (photos.length === 1 ? ' foto' : ' fotos') : 'Ainda sem fotos'}</Text>
+            <Text style={styles.caption}>{photos.length} {photos.length === 1 ? 'foto' : 'fotos'}</Text>
           </View>
           <Ionicons name="chevron-forward" size={16} color={colors.textLead} />
-        </Pressable>;
-      })}
+        </Pressable>)}
+      {withoutPhotos.length ? <Button label={choosingPlant ? 'Fechar escolha de planta' : 'Adicionar primeira foto'}
+        icon="camera-outline" variant="secondary" onPress={() => {
+          if (withoutPhotos.length === 1) openPlant(withoutPhotos[0].plant.id, 'evolution', true);
+          else setChoosingPlant(current => !current);
+        }} /> : null}
+      {choosingPlant && withoutPhotos.length > 1 ? <View style={styles.group}>
+        <Text style={styles.caption}>Escolha a planta para fotografar.</Text>
+        {withoutPhotos.map(({ plant }) => <Pressable key={plant.id} accessibilityRole="button" accessibilityLabel={'Adicionar foto de ' + plant.name}
+          style={styles.card} onPress={() => { setChoosingPlant(false); openPlant(plant.id, 'evolution', true); }}>
+          <Text style={[styles.name, styles.copy]}>{plant.name}</Text>
+          <Ionicons name="chevron-forward" size={16} color={colors.textLead} />
+        </Pressable>)}
+      </View> : null}
     </View>
   </View>;
 }
@@ -104,5 +117,4 @@ const styles = StyleSheet.create({
   copy: { flex: 1, gap: 3 },
   name: { color: colors.ink, fontSize: 15, fontWeight: '700' },
   photo: { width: 44, height: 44, borderRadius: 10 },
-  placeholder: { width: 44, height: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceMuted },
 });

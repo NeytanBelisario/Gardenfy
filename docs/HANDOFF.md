@@ -2,6 +2,11 @@
 
 Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não armazene credenciais ou configurações privadas.
 
+## Sessão de 28/12/2026 — refinamento visual da 1.5.4
+
+- [PR #41](https://github.com/NeytanBelisario/Gardenfy/pull/41), branch `feat/home-routine-1.5.4`. Agenda com intervalo abreviado e atalho da semana junto à data selecionada. Menu de ações por foto no álbum. Resumo mostra os álbuns com registros e oferece um ponto de entrada para a primeira foto de uma planta.
+- Chromium verificou o intervalo na virada do ano, o atalho da semana, a escolha de planta, o cancelamento do primeiro registro, as ações de edição e exclusão e a comparação. Capturas anotadas geradas fora do repositório com dados de exemplo. Preview em `http://localhost:8082`.
+
 ## Sessão de 28/12/2026 — agenda, resumo e álbum da 1.5.4
 
 - Escopo complementado no [PR #41](https://github.com/NeytanBelisario/Gardenfy/pull/41), branch `feat/home-routine-1.5.4`. A agenda informa as regas previstas e preserva o período e a seleção ao voltar da planta. O resumo mostra atividade semanal, prioridades de rega e luz e cobertura acumulada do álbum. A evolução usa uma grade e compara a primeira e a última foto ou duas fotos escolhidas.
