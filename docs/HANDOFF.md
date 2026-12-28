@@ -2,6 +2,12 @@
 
 Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não armazene credenciais ou configurações privadas.
 
+## Sessão de 28/12/2026 — home da 1.5.4
+
+- PR #40 integrado em `develop` no commit `631bc49`. A branch `feat/home-routine-1.5.4` parte dessa base. O commit `a19f965` contém o ajuste da home e os manifestos em 1.5.4, com Android `versionCode` 10.
+- O Para hoje abre a agenda geral. Com as regas em dia, mostra o total de cuidados registrados e a próxima rega com atalho para a data correspondente. A rega rápida, os bônus e as capas dos jardins foram preservados.
+- TypeScript, lint e 157 testes passaram. Chromium a 320, 390 e 768 px verificou as pendências, a transição após registrar as regas e a abertura da agenda semanal e da próxima data. Android físico pendente. Preview em `http://localhost:8082`.
+
 ## Sessão de 22/12/2026 — fechamento visual da 1.5.3
 
 - Jardim e planta compartilham um lápis contornado com fundo circular e área de toque de 44 px. Chromium confirmou a abertura e o cancelamento dos dois diálogos de edição. TypeScript, lint e 157 testes passaram.
