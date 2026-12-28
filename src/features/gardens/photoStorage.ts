@@ -24,3 +24,6 @@ export const plantPhotos: PlantPhotoStorage = {
   async remove() {},
   resolve: (reference) => reference,
 };
+
+export const readBackupPhoto = (reference: string) => plantPhotos.save(reference);
+export const saveBackupPhoto = (data: string) => plantPhotos.save(data);

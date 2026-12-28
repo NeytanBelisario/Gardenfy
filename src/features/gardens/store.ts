@@ -9,6 +9,8 @@ import { WATER_POINTS } from './rewards';
 const store = createGardensStore(AsyncStorage, plantPhotos);
 
 export const hydrateGardensStore = store.hydrate;
+export const exportGardenBackup = store.exportBackup;
+export const restoreGardenBackup = store.restoreBackup;
 export const createGarden = store.createGarden;
 export const updateGarden = store.updateGarden;
 export const updatePlant = store.updatePlant;
