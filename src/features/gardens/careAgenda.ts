@@ -21,6 +21,10 @@ export function shiftAgendaDate(date: Date, days: number) {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days, 12);
 }
 
+export function agendaWeekStart(date: Date) {
+  return shiftAgendaDate(date, -((date.getDay() + 6) % 7));
+}
+
 /** Future entries assume each planned watering is completed and are rebuilt from actual records. */
 export function buildCareAgenda(gardens: GardenDetails[], start: Date, days: number, now = new Date()): AgendaEntry[] {
   const entries: AgendaEntry[] = [];

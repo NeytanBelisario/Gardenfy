@@ -3,7 +3,7 @@ import test from 'node:test';
 import { createGardensStore } from '../src/features/gardens/storeCore';
 import { plantCatalog } from '../src/features/gardens/catalog';
 import { deserializeGardenData, GARDENS_SCHEMA_VERSION } from '../src/features/gardens/persistence';
-import { buildCareAgenda, careStatistics } from '../src/features/gardens/careAgenda';
+import { agendaDay, agendaWeekStart, buildCareAgenda, careStatistics } from '../src/features/gardens/careAgenda';
 import { parseGardenAccess } from '../src/features/account/gardenAccess';
 
 async function fixture() {
@@ -98,6 +98,11 @@ test('v4 preserves a personal identification photo using its recorded date and r
   assert.equal(photo.occurredAt, identified.species?.identifiedAt);
   const updated = await restarted.savePlantIdentification(garden.id, { scientificName: 'Monstera deliciosa', commonName: 'Costela-de-adão', confidence: 0.9 }, 'file:///new.jpg', plant.name, plant.id);
   assert.equal(updated.progressPhotos?.length, 2);
+});
+
+test('the agenda keeps Sunday in the previous Monday-based week across years', () => {
+  assert.equal(agendaDay(agendaWeekStart(new Date(2027, 0, 3, 23))), '2026-12-28');
+  assert.equal(agendaDay(agendaWeekStart(new Date(2027, 0, 4, 0))), '2027-01-04');
 });
 
 test('agenda projects repeated calendar dates across months and recalculates after watering', async () => {

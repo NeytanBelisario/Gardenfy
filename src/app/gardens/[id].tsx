@@ -4,6 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppHeader } from '../../components/shell/AppHeader';
 import { AppNavbar } from '../../components/shell/AppNavbar';
+import { EditIconButton } from '../../components/ui/EditIconButton';
 import { useNavbarVisibilityOnScroll } from '../../hooks/useNavbarVisibilityOnScroll';
 import { GardenIdentityIcon } from '../../features/gardens/icons';
 import { GardenManagementDialog, type GardenManagementAction } from '../../features/gardens/GardenManagementDialog';
@@ -51,7 +52,7 @@ export default function GardenDetailsScreen() {
                 <Text style={styles.summaryTitle}>{garden.label}</Text>
                 <Text style={styles.caption}>{careCount} {careCount === 1 ? 'cuidado registrado' : 'cuidados registrados'}{thirsty ? ` · ${thirsty} com rega prevista` : ''}</Text>
               </View>
-              <Pressable accessibilityRole="button" accessibilityLabel="Editar jardim" onPress={() => setAction({ mode: 'edit' })} style={styles.editButton}><Ionicons name="pencil-outline" size={21} color={colors.ink} /></Pressable>
+              <EditIconButton label="Editar jardim" onPress={() => setAction({ mode: 'edit' })} />
             </View>
             <GardenSectionTabs sections={sections} active={section} onChange={setSection} underline />
             {section === 'agenda' ? <View style={styles.section}><CareAgenda key={garden.id} selectedGardens={[garden]} gardenId={garden.id} /></View>
@@ -96,7 +97,6 @@ const styles = StyleSheet.create({
   summary: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 20 },
   summaryCopy: { flex: 1, gap: 6 },
   summaryTitle: { color: colors.ink, fontSize: 17, fontWeight: '600' },
-  editButton: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   section: { marginTop: 18 },
   list: { gap: 10, marginTop: 18 },
   listHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 4 },

@@ -5,6 +5,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCompactLayout } from '../../hooks/useCompactLayout';
 import { PlantPhoto } from '../../components/PlantPhoto';
+import { EditIconButton } from '../../components/ui/EditIconButton';
 import { careLabels } from './plantHistory';
 import { PlantCareDialog, type PlantCareAction } from './PlantCareDialog';
 import { GardenManagementDialog, type GardenManagementAction } from './GardenManagementDialog';
@@ -97,9 +98,7 @@ export default function PlantDetailsScreen() {
             <View style={styles.heroCopy}>
               <View style={styles.nameRow}>
                 <Text accessibilityRole="header" style={[styles.title, compact && styles.titleCompact]}>{plant.name}</Text>
-                <Pressable accessibilityRole="button" accessibilityLabel={'Editar ' + plant.name} disabled={busy} onPress={() => setManagement({ mode: 'edit', plant })} style={({ pressed }) => [styles.editButton, pressed && styles.pressed]}>
-                  <MaterialCommunityIcons name="pencil" size={26} color={colors.ink} />
-                </Pressable>
+                <EditIconButton label={'Editar ' + plant.name} disabled={busy} onPress={() => setManagement({ mode: 'edit', plant })} />
               </View>
               {plant.species ? <Text style={styles.species}>{plant.species.scientificName}</Text> : plant.subtitle ? <Text style={styles.caption}>{plant.subtitle}</Text> : null}
               {summary ? <View style={styles.summary}>
@@ -172,7 +171,6 @@ const styles = StyleSheet.create({
   photoCompact: { width: 88, height: 88 },
   heroCopy: { flex: 1, gap: 5, alignItems: 'flex-start' },
   nameRow: { flexDirection: 'row', alignItems: 'flex-start', alignSelf: 'stretch' },
-  editButton: { width: 44, height: 44, alignItems: 'center', paddingTop: 2 },
   title: { flex: 1, color: colors.ink, fontSize: 26, lineHeight: 29, fontWeight: '800', letterSpacing: -0.5 },
   titleCompact: { fontSize: 22, lineHeight: 25 },
   species: { color: colors.accentStrong, fontSize: 14, fontStyle: 'italic' },
