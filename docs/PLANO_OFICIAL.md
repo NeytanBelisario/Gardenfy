@@ -51,7 +51,7 @@ Regras complementares:
 | **1.5.1** | Meu espaço, foto Google e refinamento visual da rotina | ajuste visual aprovado e integrado em `develop` pelo PR #38 ([notas](releases/1.5.1.md)) | P |
 | **1.5.2** | Evolução da planta, agenda e visão geral | escopo local aprovado e integrado pelo PR #39. IA e créditos seguem em definição ([notas](releases/1.5.2.md)) | M |
 | **1.5.3** | Agenda de cuidados | integrada pelo PR #40 ([notas](releases/1.5.3.md)) | P |
-| **1.5.4** | Rotina no início | em revisão. Atalho para a agenda e próxima rega no Para hoje ([notas](releases/1.5.4.md)) | P |
+| **1.5.4** | Rotina, agenda e evolução | em revisão. Atalho no Para hoje, agenda que mantém o dia, resumo por prioridade e comparação de fotos ([notas](releases/1.5.4.md)) | P |
 | **1.6.0** | Saúde da planta (análise por foto) | `planejada (1.6.0)` | G |
 | **2.0.0** | Lançamento na Play Store + Gardenfy Plus (planos pagos, teste grátis) | `planejada (2.0.0)` | G |
 | **2.1.0** | Ranks e ligas | `planejada (2.1.0)` | M |
@@ -282,6 +282,7 @@ Toda ideia nova entra aqui. Depois da análise, ganha versão na linha do tempo.
 | Data | Ideia | Status | Versão | Notas |
 |---|---|---|---|---|
 | 28/12/2026 | Ligar o Para hoje à agenda | `em andamento` | 1.5.4 | Atalho para a agenda e próxima data após concluir as regas, com capas dos jardins mantidas |
+| 28/12/2026 | Refinar agenda, resumo e comparação de fotos | `em andamento` | 1.5.4 | Data preservada ao voltar da planta, resumo com prioridades e álbum em grade |
 | 21/12/2026 | Redesenhar a agenda de cuidados conforme referência | `entregue` | 1.5.3 | Agenda semanal, atalho Hoje e cartões de cuidados integrados em develop |
 | 20/12/2026 | Análises de plantas com IA e benefícios de assinatura | `ideia` | — | Proposta para a 1.5.2 refinada pelo usuário. Por enquanto, acesso nas telas de jardim/planta; inclusão em Recompensas adiada. Saúde segue planejada para 1.6 e cobrança para 2.0 até definição do escopo |
 | 20/12/2026 | Análise completa do jardim, evolução por fotos e agenda Free/Plus | `em andamento` | 1.5.2 | Álbum com comparação manual, resumo por planta e jardim, agenda diária e semanal gratuitas e visão mensal com filtro por jardim para Plus. Análise de fotos por IA, previsões por IA e regras de créditos em definição |
@@ -322,6 +323,8 @@ Modelo para uma ideia nova:
 | 2.2.0 | Floriculturas parceiras e modelo de comissão |
 
 ## 9. Histórico de decisões
+
+- **28/12/2026** — Usuário confirmou a inclusão da Agenda, do Resumo e da Evolução na 1.5.4. A agenda mantém a seleção ao voltar da planta. O Resumo separa atividade semanal e cobertura do álbum. A comparação manual permanece na aba Evolução.
 
 - **28/12/2026** — PR #40 integrado em `develop`. Usuário aprovou o ajuste da home para a 1.5.4 conforme os dois estados do mockup de Para hoje. A próxima rega fica no próprio cartão quando o dia está em dia.
 

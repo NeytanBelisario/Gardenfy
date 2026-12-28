@@ -1,62 +1,108 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 
-import { Button } from '../../components/ui/Button';
+import { PlantPhoto } from '../../components/PlantPhoto';
 import { colors } from '../../theme/tokens';
-import { useGardenAccess } from '../account/useGardenAccess';
-import type { GardenDetails } from './types';
 import { careStatistics } from './careAgenda';
-import { lastPlantCare } from './careActivity';
-import { describeWaterStatus, getWaterStatus, compareWaterUrgency } from './watering';
-import { getLightStatus, spotPhrase } from './light';
+import { getLightStatus } from './light';
+import { plantPhotos } from './photoStorage';
 import { progressPhotos } from './plantProgress';
+import { compareWaterUrgency, describeWaterStatus, getWaterStatus } from './watering';
+import { WaterNowButton } from './WaterNowButton';
+import type { GardenDetails } from './types';
 
 export function GardenOverview({ garden }: { garden: GardenDetails }) {
   const router = useRouter();
-  const access = useGardenAccess();
-  const { plants } = garden;
-  const stats = careStatistics([garden]);
-  const covered = plants.filter(plant => progressPhotos(plant).length > 0).length;
-  const ordered = [...plants].sort((a, b) => compareWaterUrgency(getWaterStatus(a), getWaterStatus(b)));
+  const now = new Date();
+  const stats = careStatistics([garden], now);
+  const plants = garden.plants.map(plant => ({
+    plant, water: getWaterStatus(plant, now), light: getLightStatus(plant), photos: progressPhotos(plant),
+  }));
+  const attention = plants.filter(({ water, light }) => water.state === 'due' || water.state === 'overdue' || light.fit === 'poor')
+    .sort((a, b) => compareWaterUrgency(a.water, b.water));
+  const covered = plants.filter(({ photos }) => photos.length > 0).length;
+  const openPlant = (plantId: string, section: 'care' | 'evolution') => router.push({
+    pathname: '/gardens/[id]/plants/[plantId]',
+    params: { id: garden.id, plantId, section, gardenSection: 'overview' },
+  });
+
   return <View style={styles.section}>
-    <View style={styles.summary}>
-      <Text style={styles.heading}>Sua rotina</Text>
-      <Text style={styles.text}>{plants.length} {plants.length === 1 ? 'planta' : 'plantas'} · {stats.total} {stats.total === 1 ? 'cuidado registrado' : 'cuidados registrados'} · {stats.photos} {stats.photos === 1 ? 'foto' : 'fotos'} de evolução</Text>
-      <Text style={styles.text}>Últimos 7 dias · {stats.water} regas e {stats.fertilize} adubações</Text>
-    </View>
-    {plants.length ? <>
-      <Text accessibilityRole="header" style={styles.heading}>Acompanhar agora</Text>
-      {ordered.map(plant => {
-        const light = getLightStatus(plant);
-        const water = getWaterStatus(plant);
-        const album = progressPhotos(plant);
-        const lastFertilize = lastPlantCare(plant, 'fertilize');
-        return <View key={plant.id} style={styles.card}>
-          <Text style={styles.heading}>{plant.name}</Text>
-          <Text style={styles.text}>{describeWaterStatus(water)}</Text>
-          <Text style={styles.text}>{light.spot ? spotPhrase(light.spot) : 'Local de luz ainda não informado'}</Text>
-          <Text style={styles.text}>{lastFertilize ? 'Adubação registrada em ' + new Date(lastFertilize.occurredAt).toLocaleDateString('pt-BR') : 'Sem adubação registrada'}</Text>
-          <Text style={styles.text}>{album.length >= 2 ? `${album.length} fotos disponíveis para comparar` : album.length === 1 ? 'Adicione outra foto para acompanhar a evolução' : 'Registre uma foto própria e atual para iniciar o acompanhamento'}</Text>
-          <Button label="Ver evolução" accessibilityLabel={'Ver evolução de ' + plant.name} icon="images-outline" variant="soft" onPress={() => router.push({ pathname: '/gardens/[id]/plants/[plantId]', params: { id: garden.id, plantId: plant.id, section: 'evolution', gardenSection: 'overview' } })} />
-        </View>;
-        })}
-        <View style={styles.analysis}>
-          <Text accessibilityRole="header" style={styles.heading}>Análise completa com IA</Text>
-          <Text style={styles.text}>{covered} de {plants.length} plantas com fotos próprias no álbum. A comparação ao longo do tempo exige pelo menos duas fotos por planta.</Text>
-          <Text style={styles.text}>A análise por IA será disponibilizada após configurar o serviço e os limites de uso. Ela usará as fotos selecionadas e seus registros para sugerir observações e próximos passos.</Text>
-          <Text style={styles.text}>{access.status === 'guest' ? 'Entre na conta para consultar benefícios Plus e créditos.' : access.status === 'ready' ? `${access.plus ? 'Acesso Plus ativo' : 'Conta gratuita'} · ${access.credits} créditos disponíveis` : 'Não foi possível consultar os benefícios neste ambiente.'}</Text>
-          {access.status === 'guest' ? <Button label="Entrar ou criar conta" variant="secondary" onPress={() => router.push('/account')} /> : access.status === 'unavailable' ? <Button label="Consultar benefícios novamente" variant="secondary" onPress={access.refresh} /> : null}
+    <View style={styles.group}>
+      <Text accessibilityRole="header" style={styles.heading}>Últimos 7 dias</Text>
+      <View style={styles.stats}>
+        <View style={styles.metric}>
+          <Ionicons name="water-outline" size={22} color={colors.water} />
+          <Text style={styles.value}>{stats.water}</Text>
+          <Text style={styles.caption}>{stats.water === 1 ? 'Rega' : 'Regas'}</Text>
         </View>
-      </> : <Text style={styles.text}>Adicione plantas ao jardim para acompanhar os cuidados e a evolução.</Text>}
+        <View style={styles.metric}>
+          <Ionicons name="leaf-outline" size={22} color={colors.accentStrong} />
+          <Text style={styles.value}>{stats.fertilize}</Text>
+          <Text style={styles.caption}>{stats.fertilize === 1 ? 'Adubação' : 'Adubações'}</Text>
+        </View>
+      </View>
+    </View>
+
+    <View style={styles.group}>
+      <Text accessibilityRole="header" style={styles.heading}>Precisa de atenção</Text>
+      {attention.length ? attention.map(({ plant, water, light }) => {
+        const needsWater = water.state === 'due' || water.state === 'overdue';
+        const estimatedWater = water.plan?.source === 'species' && water.plan.referenceSource === 'ai';
+        return <View key={plant.id} style={styles.card}>
+          <Pressable accessibilityRole="button" accessibilityLabel={'Abrir cuidados de ' + plant.name}
+            onPress={() => openPlant(plant.id, 'care')} style={styles.cardMain}>
+            <PlantPhoto uri={plantPhotos.resolve(plant.imageUrl)} compact style={styles.photo} />
+            <View style={styles.copy}>
+              <Text style={styles.name}>{plant.name}</Text>
+              {needsWater ? <Text style={[styles.caption, water.state === 'overdue' && styles.overdue]}>
+                {describeWaterStatus(water)}{estimatedWater ? ' · Estimativa da IA' : ''}
+              </Text> : null}
+              {light.fit === 'poor' ? <Text style={styles.caption}>
+                Rever local de luz{light.referenceSource === 'ai' ? ' · Estimativa da IA' : ''}
+              </Text> : null}
+            </View>
+          </Pressable>
+          {needsWater ? <WaterNowButton gardenId={garden.id} plant={plant} showLabel urgent />
+            : <Ionicons name="chevron-forward" size={16} color={colors.textLead} />}
+        </View>;
+      }) : <Text style={styles.caption}>{plants.length ? 'Nenhuma rega pendente ou revisão de luz indicada.' : 'Adicione uma planta para acompanhar os cuidados.'}</Text>}
+    </View>
+
+    <View style={styles.group}>
+      <Text accessibilityRole="header" style={styles.heading}>Evolução das plantas</Text>
+      <Text style={styles.caption}>{covered} de {plants.length} {plants.length === 1 ? 'planta' : 'plantas'} com fotos no álbum</Text>
+      {plants.map(({ plant, photos }) => {
+        const label = photos.length ? 'Ver evolução' : 'Abrir álbum';
+        return <Pressable key={plant.id} accessibilityRole="button" accessibilityLabel={label + ' de ' + plant.name}
+          onPress={() => openPlant(plant.id, 'evolution')} style={styles.card}>
+          {photos.length ? <PlantPhoto uri={plantPhotos.resolve(photos[photos.length - 1].uri)} compact style={styles.photo} />
+            : <View style={styles.placeholder}><Ionicons name="camera-outline" size={22} color={colors.accentStrong} /></View>}
+          <View style={styles.copy}>
+            <Text style={styles.name}>{plant.name}</Text>
+            <Text style={styles.caption}>{photos.length ? photos.length + (photos.length === 1 ? ' foto' : ' fotos') : 'Ainda sem fotos'}</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={16} color={colors.textLead} />
+        </Pressable>;
+      })}
+    </View>
   </View>;
 }
 
 const styles = StyleSheet.create({
-  section: { gap: 14 },
-  heading: { color: colors.ink, fontSize: 19, fontWeight: '600' },
-  text: { color: colors.text, fontSize: 15, lineHeight: 23 },
-  summary: { padding: 20, gap: 10, borderRadius: 22, backgroundColor: colors.surfaceMuted },
-  card: { padding: 18, gap: 12, borderRadius: 22, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
-  analysis: { padding: 20, gap: 14, borderRadius: 22, borderWidth: 1, borderColor: colors.borderStrong },
+  section: { gap: 22 },
+  group: { gap: 10 },
+  stats: { flexDirection: 'row', gap: 10 },
+  metric: { flex: 1, alignItems: 'center', gap: 3, padding: 14, borderRadius: 16, backgroundColor: colors.surfaceMuted },
+  value: { color: colors.ink, fontSize: 24, fontWeight: '800' },
+  heading: { color: colors.ink, fontSize: 19, fontWeight: '700' },
+  caption: { color: colors.textSoft, fontSize: 13, lineHeight: 18 },
+  overdue: { color: colors.danger },
+  card: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: 16, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  cardMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
+  copy: { flex: 1, gap: 3 },
+  name: { color: colors.ink, fontSize: 15, fontWeight: '700' },
+  photo: { width: 44, height: 44, borderRadius: 10 },
+  placeholder: { width: 44, height: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceMuted },
 });

@@ -2,6 +2,11 @@
 
 Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não armazene credenciais ou configurações privadas.
 
+## Sessão de 28/12/2026 — agenda, resumo e álbum da 1.5.4
+
+- Escopo complementado no [PR #41](https://github.com/NeytanBelisario/Gardenfy/pull/41), branch `feat/home-routine-1.5.4`. A agenda informa as regas previstas e preserva o período e a seleção ao voltar da planta. O resumo mostra atividade semanal, prioridades de rega e luz e cobertura acumulada do álbum. A evolução usa uma grade e compara a primeira e a última foto ou duas fotos escolhidas.
+- TypeScript, lint e 157 testes passaram. Chromium validou a volta da planta para a data escolhida, a volta à semana inteira, os indicadores do resumo, a comparação por atalho e seleção manual, e a abertura dos diálogos de edição e exclusão. Resumo e comparação conferidos em três larguras. Android físico pendente. Preview em `http://localhost:8082`.
+
 ## Sessão de 28/12/2026 — home da 1.5.4
 
 - PR #40 integrado em `develop` no commit `631bc49`. A branch `feat/home-routine-1.5.4` parte dessa base. O commit `a19f965` contém o ajuste da home e os manifestos em 1.5.4, com Android `versionCode` 10.
