@@ -2,7 +2,7 @@
   "expo": {
     "name": "Gardenfy",
     "slug": "Gardenfy",
-    "version": "1.5.3",
+    "version": "1.5.4",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "gardenfy",
@@ -33,7 +33,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "br.com.gardenfy.app",
-      "versionCode": 9
+      "versionCode": 10
     },
     "web": {
       "output": "static",

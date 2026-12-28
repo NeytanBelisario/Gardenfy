@@ -2,6 +2,27 @@
 
 Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não armazene credenciais ou configurações privadas.
 
+## Sessão de 28/12/2026 — encerramento da revisão da 1.5.4
+
+- Usuário aprovou o resultado e encerrou a revisão. [PR #41](https://github.com/NeytanBelisario/Gardenfy/pull/41), branch `feat/home-routine-1.5.4`, aguarda integração. O último commit de interface é `a316b30`, com os checks do GitHub aprovados. Esta sessão altera apenas documentação.
+- Prioridades apresentadas para discussão: validar a base no Android, implementar backup/restauração do acervo com teste entre aparelhos, concluir os fluxos de conta e preparar o teste fechado na Play. Saúde por foto continua planejada para 1.6. Lançamento público e cobrança do Plus continuam na 2.0. Nenhuma etapa posterior foi iniciada.
+
+## Sessão de 28/12/2026 — refinamento visual da 1.5.4
+
+- [PR #41](https://github.com/NeytanBelisario/Gardenfy/pull/41), branch `feat/home-routine-1.5.4`. Agenda com intervalo abreviado e atalho da semana junto à data selecionada. Menu de ações por foto no álbum. Resumo mostra os álbuns com registros e oferece um ponto de entrada para a primeira foto de uma planta.
+- Chromium verificou o intervalo na virada do ano, o atalho da semana, a escolha de planta, o cancelamento do primeiro registro, as ações de edição e exclusão e a comparação. Capturas anotadas geradas fora do repositório com dados de exemplo. Preview em `http://localhost:8082`.
+
+## Sessão de 28/12/2026 — agenda, resumo e álbum da 1.5.4
+
+- Escopo complementado no [PR #41](https://github.com/NeytanBelisario/Gardenfy/pull/41), branch `feat/home-routine-1.5.4`. A agenda informa as regas previstas e preserva o período e a seleção ao voltar da planta. O resumo mostra atividade semanal, prioridades de rega e luz e cobertura acumulada do álbum. A evolução usa uma grade e compara a primeira e a última foto ou duas fotos escolhidas.
+- TypeScript, lint e 157 testes passaram. Chromium validou a volta da planta para a data escolhida, a volta à semana inteira, os indicadores do resumo, a comparação por atalho e seleção manual, e a abertura dos diálogos de edição e exclusão. Resumo e comparação conferidos em três larguras. Android físico pendente. Preview em `http://localhost:8082`.
+
+## Sessão de 28/12/2026 — home da 1.5.4
+
+- PR #40 integrado em `develop` no commit `631bc49`. A branch `feat/home-routine-1.5.4` parte dessa base. O commit `a19f965` contém o ajuste da home e os manifestos em 1.5.4, com Android `versionCode` 10.
+- O Para hoje abre a agenda geral. Com as regas em dia, mostra o total de cuidados registrados e a próxima rega com atalho para a data correspondente. A rega rápida, os bônus e as capas dos jardins foram preservados.
+- TypeScript, lint e 157 testes passaram. Chromium a 320, 390 e 768 px verificou as pendências, a transição após registrar as regas e a abertura da agenda semanal e da próxima data. Android físico pendente. Preview em `http://localhost:8082`.
+
 ## Sessão de 22/12/2026 — fechamento visual da 1.5.3
 
 - Jardim e planta compartilham um lápis contornado com fundo circular e área de toque de 44 px. Chromium confirmou a abertura e o cancelamento dos dois diálogos de edição. TypeScript, lint e 157 testes passaram.

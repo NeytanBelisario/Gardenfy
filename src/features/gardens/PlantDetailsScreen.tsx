@@ -45,12 +45,13 @@ export default function PlantDetailsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const compact = useCompactLayout();
-  const params = useLocalSearchParams<{ id?: string | string[]; plantId?: string | string[]; section?: string; gardenSection?: string }>();
+  const params = useLocalSearchParams<{ id?: string | string[]; plantId?: string | string[]; section?: string; gardenSection?: string; fromAgenda?: string; addPhoto?: string }>();
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
   const plantId = Array.isArray(params.plantId) ? params.plantId[0] : params.plantId;
   const garden = useGardenDetails(id);
   const plant = garden?.plants.find((item) => item.id === plantId);
   const [section, setSection] = useState<Section>(() => params.section === 'evolution' ? 'evolution' : 'care');
+  const [startWithPhoto, setStartWithPhoto] = useState(() => params.addPhoto === '1');
   const { rewards } = useGardensState();
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
@@ -70,6 +71,10 @@ export default function PlantDetailsScreen() {
   const locked = busy || !!action || !!management;
   const back = () => {
     if (busyRef.current) return;
+    if (params.fromAgenda === '1' && router.canGoBack()) {
+      router.back();
+      return;
+    }
     if (garden) router.replace({ pathname: '/gardens/[id]', params: { id: garden.id, section: params.gardenSection ?? 'plants' } });
     else router.replace('/');
   };
@@ -107,8 +112,8 @@ export default function PlantDetailsScreen() {
             </View>
           </View>
 
-          <GardenSectionTabs sections={sections} active={section} onChange={setSection} underline />
-          {section === 'evolution' ? <PlantEvolution key={plant.id} garden={garden} plant={plant} /> : <>
+          <GardenSectionTabs sections={sections} active={section} onChange={next => { setStartWithPhoto(false); setSection(next); }} underline />
+          {section === 'evolution' ? <PlantEvolution key={plant.id} garden={garden} plant={plant} startWithPhoto={startWithPhoto} /> : <>
           <Text accessibilityRole="header" style={styles.heading}>Cuidados da planta</Text>
           <PlantWateringCard status={water} busy={locked} loading={estimateStatus === 'loading'} onAdjust={() => setIntervalOpen(true)} onWater={() => record('water')} />
 

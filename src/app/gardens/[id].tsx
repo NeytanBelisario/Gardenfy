@@ -54,7 +54,10 @@ export default function GardenDetailsScreen() {
               </View>
               <EditIconButton label="Editar jardim" onPress={() => setAction({ mode: 'edit' })} />
             </View>
-            <GardenSectionTabs sections={sections} active={section} onChange={setSection} underline />
+            <GardenSectionTabs sections={sections} active={section} onChange={next => {
+              setSection(next);
+              router.setParams({ section: next });
+            }} underline />
             {section === 'agenda' ? <View style={styles.section}><CareAgenda key={garden.id} selectedGardens={[garden]} gardenId={garden.id} /></View>
               : section === 'overview' ? <View style={styles.section}><GardenOverview garden={garden} /></View>
               : <View style={styles.list}>
