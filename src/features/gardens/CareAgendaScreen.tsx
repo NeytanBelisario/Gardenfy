@@ -10,17 +10,21 @@ import { colors } from '../../theme/tokens';
 import { useGardensState } from './store';
 import { agendaDay, agendaWeekStart, buildCareAgenda, careStatistics, shiftAgendaDate, type AgendaEntry } from './careAgenda';
 import { WaterNowButton } from './WaterNowButton';
+import { calendarDaysBetween } from './watering';
 import type { GardenDetails } from './types';
 
 export function CareAgendaScreen() {
   const router = useRouter();
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id, date } = useLocalSearchParams<{ id?: string; date?: string }>();
   const { gardens } = useGardensState();
+  const requestedDay = typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) ? new Date(date + 'T12:00:00') : undefined;
+  const initialDay = requestedDay && agendaDay(requestedDay) === date && Math.abs(calendarDaysBetween(new Date(), requestedDay)) <= 366
+    ? requestedDay : undefined;
   if (id) return <Redirect href={{ pathname: '/gardens/[id]', params: { id, section: 'agenda' } }} />;
   return <View style={styles.screen}>
     <AppHeader title="Agenda de cuidados" mode="back" onPressLeading={() => router.canGoBack() ? router.back() : router.replace('/profile')} />
     <ScrollView contentContainerStyle={styles.content}>
-      <CareAgenda selectedGardens={gardens} />
+      <CareAgenda key={initialDay ? date : 'week'} selectedGardens={gardens} initialDay={initialDay} />
     </ScrollView>
   </View>;
 }
@@ -54,11 +58,11 @@ function careEntryLabel(entry: AgendaEntry) {
   return entry.reference === 'custom' ? 'Prevista pela frequência' : 'Prevista pela referência da espécie';
 }
 
-export function CareAgenda({ selectedGardens, gardenId }: { selectedGardens: GardenDetails[]; gardenId?: string }) {
+export function CareAgenda({ selectedGardens, gardenId, initialDay }: { selectedGardens: GardenDetails[]; gardenId?: string; initialDay?: Date }) {
   const router = useRouter();
   const access = useGardenAccess();
-  const [period, setPeriod] = useState<Period>('week');
-  const [anchor, setAnchor] = useState(() => shiftAgendaDate(new Date(), 0));
+  const [period, setPeriod] = useState<Period>(initialDay ? 'day' : 'week');
+  const [anchor, setAnchor] = useState(() => initialDay ?? shiftAgendaDate(new Date(), 0));
   const [selectedDay, setSelectedDay] = useState<string>();
   const [showInfo, setShowInfo] = useState(false);
   const [showPlus, setShowPlus] = useState(false);

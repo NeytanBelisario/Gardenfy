@@ -179,8 +179,11 @@ test('today overview lists due and late plants across gardens, most late first',
   assert.deepEqual(overview.due.map((item) => item.plant.id), ['late', 'due']);
   assert.equal(overview.tracked, 3);
   assert.equal(overview.next?.plant.id, 'fine');
+  assert.equal(overview.completed, 0);
   assert.equal(wateredToday(fine, now), false);
   assert.equal(wateredToday(plant(watered(daysAgo(0, 7))), now), true);
+  const withCare = getTodayOverview([garden('a', [plant(watered(daysAgo(1), daysAgo(0, 7)))])], now);
+  assert.equal(withCare.completed, 1);
 });
 
 test('streak counts consecutive days with no tracked plant late, and keeps the best run', async () => {
