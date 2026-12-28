@@ -328,7 +328,7 @@ Modelo para uma ideia nova:
 
 ## 9. Histórico de decisões
 
-- **28/12/2026** — PR #41 (1.5.4) integrado em `develop`. Usuário pediu um APK para validar no Android, gerado pela branch `feat/account-backup`. O PR #42 continua em rascunho, sem integração nesta etapa. A sincronização entre aparelhos depende de um Supabase de teste com as migrações aplicadas.
+- **28/12/2026** — PR #41 (1.5.4) integrado em `develop`. Usuário pediu um APK para validar no Android, gerado pela branch `feat/account-backup`. O PR #42 continua em rascunho, sem integração nesta etapa. Usuário autorizou usar o projeto Supabase existente em vez de criar um de teste. As migrações de exclusão de conta, acesso Plus e acervo foram aplicadas nele. Falta validar com conta real em dois aparelhos.
 
 - **28/12/2026** — Usuário aprovou o resultado e encerrou a revisão da 1.5.4. PR #41 preparado para integração em `develop`. Android físico, sincronização do acervo e validação do Plus com conta real continuam pendentes.
 

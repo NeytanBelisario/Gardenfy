@@ -6,8 +6,8 @@ Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não a
 
 - PR #41 integrado em `develop` (`2385209`). A branch `feat/account-backup` recebeu `develop` em `7c6c469`, com CI aprovado. O [PR #42](https://github.com/NeytanBelisario/Gardenfy/pull/42) continua em rascunho, sem integração.
 - A pedido do usuário, [build EAS `273135ff`](https://expo.dev/accounts/ydiony/projects/Gardenfy/builds/273135ff-954d-4800-bd09-5803cb56de5f) disparado a partir de `7c6c469`, perfil `production`, versão 1.5.4 e `versionCode` 10. Estava em andamento neste registro. Resultado, SHA-256 e instalação ainda não conferidos.
-- O APK usa o Supabase do ambiente `production` do EAS. As migrações `20261207180000`, `20261220230000` e `20261228230000` não têm aplicação remota registrada, e a CLI do Supabase está sem login nesta máquina para confirmar. Sem a tabela `garden_backups`, a sincronização não funciona e os dados ficam no aparelho.
-- Próximo passo: instalar por cima da versão existente, sem desinstalar, e validar como visitante a instalação, os jardins, as plantas e os cuidados. Depois, preparar um Supabase de teste e um APK apontado para ele, validar conta e sincronização em dois Androids e só então integrar o PR #42.
+- O APK usa o Supabase do ambiente `production` do EAS. Com autorização do usuário, as migrações `20261207180000`, `20261220230000` e `20261228230000` foram aplicadas nesse projeto (`ukqsiclooawiqmttdobu`), sem criar um projeto de teste. A listagem remota confirmou as três e o lint do banco trouxe só um aviso, em `consume_analysis_quota`, função anterior a esta etapa. Tabelas e funções novas responderam 401 sem sessão. Leitura e gravação com conta real ainda não foram testadas.
+- Próximo passo: instalar por cima da versão existente, sem desinstalar, e validar como visitante a instalação, os jardins, as plantas e os cuidados. Depois, validar conta e sincronização em dois Androids com o mesmo APK, usando conta descartável para testar a exclusão, e só então integrar o PR #42. Conferir o código `{{ .Token }}` no modelo de e-mail de recuperação.
 
 ## Sessão de 28/12/2026 — sincronização automática por conta
 
