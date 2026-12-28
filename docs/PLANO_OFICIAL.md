@@ -144,7 +144,7 @@ Cada feature tem objetivo, escopo da primeira entrega, o que fica fora, arquitet
 
 **Objetivo:** dados que não se perdem e uma identidade para moedas, perfil e compras.
 
-**Etapa de 28/12/2026:** usuário autorizou retomar backup, restauração e fluxos de conta e confirmou que testou login com Google e saída. A primeira entrega tem cópia manual por conta e restauração de jardins ausentes, além da entrada web para exclusão. Recuperação por e-mail e exclusão ainda precisam de validação com Supabase de teste. A sincronização automática e o tratamento de conflitos em jardins já existentes continuam no escopo futuro.
+**Etapa de 28/12/2026:** usuário confirmou login com Google e saída e decidiu que o acervo deve sincronizar automaticamente ao entrar na conta. Jardins, plantas, cuidados e fotos ficam disponíveis no aparelho sem rede e são enviados quando há conexão. Mudanças simultâneas em duas versões do acervo ficam preservadas até a pessoa escolher qual usar. Recuperação por e-mail, exclusão e sincronização ainda precisam de validação com Supabase de teste e aparelhos físicos.
 
 **Escopo:**
 - **Supabase Auth:** cadastro com nome de usuário, e-mail e senha; entrada por e-mail e senha e recuperação por código. Login **opcional**: o app continua funcionando localmente sem conta.

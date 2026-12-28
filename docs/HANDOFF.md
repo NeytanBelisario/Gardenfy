@@ -2,6 +2,12 @@
 
 Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não armazene credenciais ou configurações privadas.
 
+## Sessão de 28/12/2026 — sincronização automática por conta
+
+- Usuário substituiu a cópia manual por sincronização automática para quem entra. Na branch `feat/account-backup`, [PR #42](https://github.com/NeytanBelisario/Gardenfy/pull/42), o commit `039d7cf` recupera o acervo ao entrar, separa cache de visitante por identidade, envia mudanças quando há conexão e mantém o acervo acessível offline. Em conflito entre versões, preserva ambas até uma escolha explícita. O limite do acervo na nuvem continua em 8 MiB.
+- TypeScript, lint, 162 testes e exportações web/Android passaram. Chromium com Supabase simulado validou importação inicial, restauração automática em outro perfil, foto do álbum, rega sem rede, reenvio, retorno da atualização, conflito sem sobrescrita, exclusão e recuperação por e-mail. A migração SQL verificada na etapa anterior continua sem aplicação remota.
+- Pendências: aplicar as migrações em Supabase de teste e reproduzir o fluxo entre Androids físicos, com e-mail real e conta descartável. Pontos e preferências continuam locais.
+
 ## Sessão de 28/12/2026 — cópia do acervo e fluxos de conta
 
 - Usuário confirmou Google e saída. Branch `feat/account-backup` criada a partir de `develop` em `631bc49`, [PR #42](https://github.com/NeytanBelisario/Gardenfy/pull/42) em rascunho. O PR #41 permanece aberto e o trabalho de contas usa a base já integrada.

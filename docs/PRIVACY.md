@@ -16,7 +16,7 @@ O Gardenfy é um app para cuidar de plantas: você organiza jardins, registra re
 - Só saem do aparelho, e só quando você usa o recurso:
   - a **foto** que você manda identificar, sem os dados de localização;
   - o **nome da espécie**, para buscar a referência de cuidados.
-  - a **cópia dos jardins**, se você entrar na conta e confirmar o envio.
+  - os **jardins, cuidados e fotos**, sincronizados quando você usa uma conta e há conexão.
 - Se o app quebrar, um **relatório técnico da falha** vai ao Sentry, sem seus jardins, plantas ou fotos.
 
 ## 1. Dados que ficam no seu aparelho
@@ -28,7 +28,7 @@ O Gardenfy é um app para cuidar de plantas: você organiza jardins, registra re
 | Regas, adubações e identificações | Histórico, barras de água e luz e o "Para hoje" |
 | Preferências de lembrete | Agendar a notificação diária |
 
-Os dados armazenados no aparelho são apagados quando você exclui o jardim ou a planta, limpa os dados do app nas configurações do Android ou desinstala o app. A cópia na nuvem muda quando você salva outra cópia ou exclui a conta.
+Os dados armazenados no aparelho são apagados quando você exclui o jardim ou a planta, limpa os dados do app nas configurações do Android ou desinstala o app. Ao excluir um jardim no uso com conta, a remoção vai para a nuvem na próxima sincronização.
 
 ## 2. Dados enviados quando você usa um recurso
 
@@ -40,9 +40,9 @@ Os dados armazenados no aparelho são apagados quando você exclui o jardim ou a
 - Para excluir a conta, vá a **Perfil → Sua conta → Excluir conta** e confirme conforme o método de entrada. A página `/delete-account` na versão web também encaminha para esse fluxo.
 - A base legal é a execução do serviço solicitado (LGPD, art. 7º, V).
 
-### Cópia dos jardins
+### Sincronização dos jardins
 
-Ao confirmar o envio, o Supabase recebe uma cópia dos jardins, plantas, cuidados e fotos. Só a conta que fez o envio pode consultar e restaurar essa cópia. A cópia atual é substituída ao salvar outra ou removida ao excluir a conta. Os dados no aparelho são gerenciados separadamente.
+Quando você usa uma conta, o Supabase guarda jardins, plantas, cuidados e fotos para disponibilizá-los nas suas instalações do Gardenfy. Só a conta associada pode consultar esse acervo. As mudanças ficam no aparelho enquanto não houver conexão. A exclusão da conta remove seu acervo na nuvem e o cache da conta neste aparelho. Os jardins de visitante são separados.
 
 ### Identificação por foto (Pl@ntNet)
 

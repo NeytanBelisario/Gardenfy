@@ -63,12 +63,12 @@ Não use `npm run reset-project` no fluxo habitual: o script é de reset do proj
 4. Aplique a migração `20261207180000_add_account_deletion.sql` no ambiente de teste. Hospede `/delete-account` para iniciar o fluxo pela web e valide o endereço antes de informar o link na Play Console.
 5. Valide cadastro, confirmação, entrada, sessão após reabrir, recuperação, saída e exclusão usando uma conta descartável. Confirme que um jardim criado antes da entrada continua disponível após sair da conta.
 
-### Cópia e restauração do acervo
+### Sincronização do acervo
 
 1. Aplique a migração `20261228230000_add_garden_backups.sql` após as migrações de conta em um projeto de teste. O backup usa uma linha por conta, com leitura protegida por RLS, atualização condicional pela revisão anterior e exclusão em cascata. O limite da cópia é de 8 MiB.
-2. No aparelho de origem, crie um jardim com foto, histórico e registros de evolução. Em **Sua conta → Cópia dos jardins**, salve a cópia. Em outra instalação, entre com a mesma conta e restaure. Repita a restauração para conferir que os IDs locais não se duplicam.
-3. Valide falha de rede, um jardim com o mesmo ID já salvo no destino, envio concorrente e limite de armazenamento. Confirme que os dados locais continuam acessíveis sem rede. O backup é manual e a restauração preserva jardins locais com o mesmo ID. Pontos e preferências não integram a cópia.
-4. Valide a exclusão com uma conta descartável que tenha uma cópia. Confira que a linha correspondente foi removida e que os jardins locais permanecem acessíveis.
+2. No aparelho de origem, crie um jardim com foto, histórico e registros de evolução. Entre na conta e confira o estado em **Sua conta → Sincronização dos jardins**. Em outra instalação, entre na mesma conta e confira se o acervo aparece automaticamente, sem duplicar IDs.
+3. Registre um cuidado sem rede e volte a conectar. Valide a sincronização dos dois aparelhos, incluindo a remoção de um jardim. Teste alterações concorrentes e confirme que o app preserva as duas versões até a escolha da pessoa. Pontos e preferências não integram o acervo enviado.
+4. Valide a exclusão com uma conta descartável que tenha um acervo. Confira que a linha correspondente foi removida, o cache daquela conta foi apagado e os jardins de visitante continuam separados.
 
 ### Entrada com Google
 
