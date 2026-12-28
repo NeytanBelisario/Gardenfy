@@ -20,6 +20,53 @@ async function fixture() {
   return { store, garden, plant, storage, photos, removed, getRaw: () => raw!, fail: () => { fail = true; } };
 }
 
+test('account backup restores history and photos once without replacing gardens already on the device', async () => {
+  const origin = await fixture();
+  const capture = 'data:image/jpeg;base64,YWJj';
+  await origin.store.addPlantProgressPhoto(origin.garden.id, origin.plant.id, 'file:///new.jpg', { occurredAt: '2026-01-01T12:00:00.000Z', note: 'Nova folha' });
+  const watering = await origin.store.recordPlantCare(origin.garden.id, origin.plant.id, 'water');
+  const payload = await origin.store.exportBackup(async () => capture);
+  assert.deepEqual(payload.photos, [capture]);
+
+  const destination = await fixture();
+  await destination.store.updateGarden(destination.garden.id, { name: 'Meu jardim offline', icon: 'eco', environment: 'indoor' });
+  const restoredRef = 'gardenfy-photo:photo-restored.jpg';
+  const save = async (data: string) => { assert.equal(data, capture); return restoredRef; };
+  assert.equal(await destination.store.restoreBackup(payload, save, async () => {}), 1);
+  assert.equal(await destination.store.restoreBackup(payload, async () => { throw new Error('duplicate'); }, async () => {}), 0);
+  const restarted = createGardensStore(destination.storage, destination.photos);
+  await restarted.hydrate();
+  const restored = restarted.getSnapshot().gardens.find(garden => garden.id === origin.garden.id);
+  assert.deepEqual(restored?.plants[0].history, [watering]);
+  assert.equal(restored?.plants[0].progressPhotos?.[0].uri, restoredRef);
+  assert.equal(restored?.plants[0].progressPhotos?.[0].note, 'Nova folha');
+  assert.ok(restarted.getSnapshot().gardens.some(garden => garden.name === 'Meu jardim offline'));
+});
+
+test('a failed backup restore preserves local data and cleans up restored photos', async () => {
+  const origin = await fixture();
+  await origin.store.addPlantProgressPhoto(origin.garden.id, origin.plant.id, 'file:///new.jpg', { occurredAt: '2026-01-01T12:00:00.000Z', note: '' });
+  const payload = await origin.store.exportBackup(async () => 'data:image/jpeg;base64,YWJj');
+  const destination = await fixture();
+  const before = destination.getRaw();
+  await assert.rejects(destination.store.restoreBackup({ ...payload, photos: [] }, async () => { throw new Error('not reached'); }, async () => {}), /foto está faltando/);
+  destination.fail();
+  await assert.rejects(destination.store.restoreBackup(payload, async () => 'gardenfy-photo:photo-rollback.jpg', async () => {}), /Nenhuma alteração/);
+  assert.equal(destination.getRaw(), before);
+  assert.deepEqual(destination.removed, ['gardenfy-photo:photo-rollback.jpg']);
+});
+
+test('a remote restore refuses to replace gardens edited while the request was in progress', async () => {
+  const origin = await fixture();
+  const payload = await origin.store.exportBackup(async () => { throw new Error('no local photos expected'); });
+  const destination = await fixture();
+  const expected = destination.store.getSnapshot().gardens;
+  await destination.store.updateGarden(destination.garden.id, { name: 'Mudei offline', icon: 'eco', environment: 'indoor' });
+  await assert.rejects(destination.store.restoreBackup(payload, async () => { throw new Error('no local photos expected'); },
+    async () => {}, { expected }), /mudaram/);
+  assert.equal(destination.store.getSnapshot().gardens[0].name, 'Mudei offline');
+});
+
 test('v4 loads without manufacturing photo dates and the next write keeps existing data in v5', async () => {
   const { store, garden, plant, getRaw } = await fixture();
   const legacy = JSON.parse(getRaw());

@@ -15,7 +15,7 @@ type Section = { icon: React.ComponentProps<typeof Ionicons>['name']; title: str
 const sections: Section[] = [
   {
     icon: 'phone-portrait-outline',
-    title: 'Fica só no seu aparelho',
+    title: 'Salvo no seu aparelho',
     items: [
       'Jardins, plantas, apelidos e fotos.',
       'Regas, adubações e o histórico de cada planta.',
@@ -30,6 +30,7 @@ const sections: Section[] = [
       'Estimativa da IA: só o nome da espécie vai ao Gemini (Google), quando ela não tem ficha no app. A resposta fica salva por espécie, sem ligação com você.',
       'Conta opcional: o Supabase Auth recebe seu nome de usuário, e-mail e senha para autenticar. Você pode excluir a conta no Perfil.',
       'Entrar com Google: se você escolher essa opção, o Supabase Auth recebe o nome e o e-mail da conta Google.',
+      'Sincronização dos jardins: enquanto você usa uma conta, jardins, plantas, cuidados e fotos são guardados automaticamente no Supabase quando há conexão.',
       'Contra abuso: o servidor guarda um código derivado do seu IP, nunca o IP em si, por até 2 dias.',
       'Relatório de falhas: se o app quebrar, um relatório técnico (erro, tela, versão do app e do aparelho) vai ao Sentry, sem jardins, plantas, fotos ou IP.',
     ],
@@ -44,8 +45,8 @@ const sections: Section[] = [
     title: 'Como apagar',
     items: [
       'Exclua plantas ou jardins pelo próprio app.',
-      'Para apagar tudo, limpe os dados do Gardenfy nas configurações do Android ou desinstale o app.',
-      'Para excluir sua conta, vá a Perfil → Sua conta → Excluir conta. Seus jardins locais podem ser apagados separadamente.',
+      'Para apagar os dados deste aparelho, limpe os dados do Gardenfy nas configurações do Android ou desinstale o app.',
+      'Para remover a conta e os jardins sincronizados, vá a Perfil → Sua conta → Excluir conta. Os jardins de visitante ficam separados.',
     ],
   },
 ];

@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import { Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,6 +8,8 @@ import { useAccount } from '../features/account/AccountProvider';
 import { accountClient, accountError } from '../features/account/auth';
 import { normalizeEmail, validateNewPassword, validateRegistration } from '../features/account/credentials';
 import { completeGoogleSignIn, googleSignInError, startGoogleSignIn } from '../features/account/googleSignIn';
+import { GardenSyncPanel } from '../features/account/GardenSyncPanel';
+import { deleteGardenWorkspace } from '../features/gardens/store';
 import { colors } from '../theme/tokens';
 
 type Mode = 'login' | 'register' | 'recover' | 'reset' | 'newPassword';
@@ -18,6 +20,7 @@ const labels: Record<Mode, string> = {
 
 export default function AccountScreen() {
   const router = useRouter();
+  const { action } = useLocalSearchParams<{ action?: string }>();
   const insets = useSafeAreaInsets();
   const { session, loading } = useAccount();
   const [mode, setMode] = useState<Mode>('login');
@@ -27,8 +30,9 @@ export default function AccountScreen() {
   const [code, setCode] = useState('');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(() => action === 'delete');
   const running = useRef(false);
+  const recoveryUser = useRef<string | null>(null);
   const signedIn = Boolean(session) && mode !== 'reset' && mode !== 'newPassword';
   const googleOnly = session?.user.identities?.some((identity) => identity.provider === 'google')
     && !session.user.identities.some((identity) => identity.provider === 'email');
@@ -83,10 +87,13 @@ export default function AccountScreen() {
         setMessage('Não foi possível apagar a conta. Tente novamente mais tarde.');
         return;
       }
+      const cleanupFailed = await deleteGardenWorkspace(session.user.id).then(() => false, () => true);
       await auth.signOut({ scope: 'local' });
       setConfirmDelete(false);
       changeMode('login');
-      setMessage('Conta apagada. Seus jardins continuam no aparelho.');
+      setMessage(cleanupFailed
+        ? 'Conta e acervo na nuvem apagados. Não foi possível limpar todos os dados desta conta neste aparelho.'
+        : 'Conta e jardins sincronizados apagados. Seus jardins de visitante continuam disponíveis.');
     } catch {
       setMessage('Não foi possível confirmar a exclusão. Confira sua conexão antes de tentar novamente.');
     } finally {
@@ -150,13 +157,24 @@ export default function AccountScreen() {
           setMessage('Se o e-mail estiver cadastrado, você receberá um código.');
         }
       } else if (mode === 'reset' && address) {
-        const { error } = await auth.verifyOtp({ email: address, token: code.trim(), type: 'recovery' });
+        const { data, error } = await auth.verifyOtp({ email: address, token: code.trim(), type: 'recovery' });
         if (error) setMessage(accountError(error));
-        else changeMode('newPassword');
+        else if (data.session?.user.id) {
+          recoveryUser.current = data.session.user.id;
+          changeMode('newPassword');
+        } else setMessage('Não foi possível confirmar o código. Solicite outro.');
       } else if (mode === 'newPassword') {
+        const { data } = await auth.getSession();
+        if (!recoveryUser.current || data.session?.user.id !== recoveryUser.current) {
+          recoveryUser.current = null;
+          changeMode('recover');
+          setMessage('A sessão de recuperação mudou. Solicite outro código para continuar.');
+          return;
+        }
         const { error } = await auth.updateUser({ password });
         if (error) setMessage(accountError(error));
         else {
+          recoveryUser.current = null;
           changeMode('login');
           setMessage('Senha atualizada.');
         }
@@ -176,7 +194,8 @@ export default function AccountScreen() {
   const displayName: unknown = session?.user.user_metadata.display_name ?? session?.user.user_metadata.full_name;
   return (
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.content, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }]}>
-      <Text accessibilityRole="header" style={styles.title}>Sua conta</Text>
+      <Text accessibilityRole="header" style={styles.title}>{action === 'delete' ? 'Excluir conta Gardenfy' : 'Sua conta'}</Text>
+      {action === 'delete' && !signedIn ? <Text style={styles.text}>Entre na conta que quer excluir.</Text> : null}
       {loading ? <Text style={styles.text}>Carregando sessão…</Text> : !accountClient ? (
         <Text style={styles.text}>O serviço de contas está indisponível neste ambiente. Você pode continuar usando seus jardins.</Text>
       ) : signedIn ? (
@@ -184,17 +203,20 @@ export default function AccountScreen() {
           {typeof displayName === 'string' && <Text style={styles.text}>{displayName}</Text>}
           <Text style={styles.text}>{session?.user.email}</Text>
           {confirmDelete ? <>
-            <Text style={styles.text}>{googleOnly ? 'A exclusão da conta é definitiva. Digite EXCLUIR para confirmar.' : 'A exclusão da conta é definitiva. Digite sua senha para confirmar.'}</Text>
+            <Text style={styles.text}>A exclusão remove a conta e seus jardins na nuvem e neste aparelho. Seus jardins de visitante ficam separados.</Text>
+            <Text style={styles.text}>{googleOnly ? 'Digite EXCLUIR para confirmar.' : 'Digite sua senha para confirmar.'}</Text>
             <TextInput accessibilityLabel={googleOnly ? 'Confirmação de exclusão' : 'Senha atual'} style={styles.input} value={password} onChangeText={setPassword} secureTextEntry={!googleOnly} autoCapitalize={googleOnly ? 'characters' : 'none'} autoComplete={googleOnly ? 'off' : 'current-password'} editable={!busy} />
             <Button label="Apagar minha conta" onPress={deleteAccount} busy={busy} disabled={!deletionConfirmed} />
             <Button label="Cancelar" variant="soft" onPress={() => { setPassword(''); setMessage(''); setConfirmDelete(false); }} disabled={busy} />
           </> : <>
+            {session?.user.id ? <GardenSyncPanel key={session.user.id} disabled={busy} /> : null}
             <Button label="Sair da conta" onPress={submit} busy={busy} />
             <Button label="Excluir conta" variant="soft" onPress={() => { setPassword(''); setMessage(''); setConfirmDelete(true); }} disabled={busy} />
           </>}
         </>
       ) : (
         <>
+          {mode === 'login' && action !== 'delete' ? <Text style={styles.text}>Ao entrar, seus jardins e fotos serão sincronizados com a conta quando houver conexão.</Text> : null}
           {mode === 'register' && <View style={styles.field}>
             <Text style={styles.text}>Nome de usuário</Text>
             <TextInput accessibilityLabel="Nome de usuário" style={styles.input} value={username} onChangeText={setUsername} maxLength={40} editable={!busy} />
