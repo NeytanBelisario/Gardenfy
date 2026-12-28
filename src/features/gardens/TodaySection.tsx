@@ -4,7 +4,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { PlantPhoto } from '../../components/PlantPhoto';
 import { plantPhotos } from './photoStorage';
-import { getTodayOverview, type TodayPlant } from './today';
+import { getTodayOverview } from './today';
+import { agendaDay, shiftAgendaDate } from './careAgenda';
 import { describeWaterStatus } from './watering';
 import { WaterNowButton } from './WaterNowButton';
 import type { GardenDetails } from './types';
@@ -18,14 +19,9 @@ import { showSuccessToast } from '../../components/shell/successToastStore';
 
 const COLLAPSED_COUNT = 4;
 
-function todayLabel(now: Date) {
-  const text = now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+function todayLabel(now: Date, format: 'short' | 'long') {
+  const text = now.toLocaleDateString('pt-BR', { weekday: format, day: 'numeric', month: format });
   return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
-function nextLabel(next: TodayPlant) {
-  const days = next.status.daysUntil ?? 0;
-  return 'Próxima rega: ' + next.plant.name + (days === 1 ? ', amanhã' : ', em ' + days + ' dias');
 }
 
 export function TodaySection({ gardens }: { gardens: GardenDetails[] }) {
@@ -36,7 +32,9 @@ export function TodaySection({ gardens }: { gardens: GardenDetails[] }) {
   const reminders = useReminderSettings();
   const remindersLoaded = useReminderSettingsLoaded();
   const now = new Date();
-  const { due, tracked, next } = getTodayOverview(gardens, now);
+  const { due, tracked, next, completed } = getTodayOverview(gardens, now);
+  const nextDate = next?.status.daysUntil !== undefined ? shiftAgendaDate(now, next.status.daysUntil) : undefined;
+  const nextLabel = nextDate?.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' });
   const day = rewardDay(now);
   const bonus = dailyBonusStatus(rewards, gardens, now);
   // Pequena comemoração quando a última planta do dia é regada.
@@ -64,9 +62,13 @@ export function TodaySection({ gardens }: { gardens: GardenDetails[] }) {
         </Animated.View>
         <View style={styles.headerCopy}>
           <Text accessibilityRole="header" style={styles.title}>Para hoje</Text>
-          <Text style={styles.date}>{todayLabel(now)}</Text>
+          <Text accessibilityLabel={todayLabel(now, 'long')} style={styles.date}>{todayLabel(now, 'short')}</Text>
         </View>
-        {due.length ? <View style={styles.count} accessibilityLabel={due.length + ' para regar'}><Text style={styles.countText}>{due.length}</Text></View> : null}
+        <Pressable accessibilityRole="button" accessibilityLabel="Ver agenda"
+          onPress={() => router.push('/agenda')} style={({ pressed }) => [styles.agendaLink, pressed && styles.pressed]}>
+          <Ionicons name="calendar-outline" size={16} color={colors.ink} />
+          <Text style={styles.agendaLabel}>Ver agenda</Text>
+        </Pressable>
       </View>
 
       {due.length ? <>
@@ -106,10 +108,25 @@ export function TodaySection({ gardens }: { gardens: GardenDetails[] }) {
         ) : null}
       </> : (
         <View style={styles.calm}>
-          <Text style={styles.calmTitle}>{tracked ? 'Tudo em dia por hoje 🌿' : 'Comece a acompanhar as regas'}</Text>
-          <Text style={styles.calmText}>{!tracked
-            ? 'Defina a frequência de rega nas suas plantas para ver aqui o que regar a cada dia.'
-            : next ? nextLabel(next) : 'Registre a primeira rega das plantas para ver as próximas aqui.'}</Text>
+          <View style={styles.calmStatus}>
+            <Ionicons name={nextDate || completed ? 'checkmark-circle' : 'leaf-outline'} size={26} color={colors.accentStrong} />
+            <View style={styles.calmCopy}>
+              <Text style={styles.calmTitle}>{nextDate ? 'Tudo em dia!' : completed ? 'Cuidados registrados' : 'Comece a acompanhar as regas'}</Text>
+              <Text style={styles.calmText}>{completed
+                ? completed + (completed === 1 ? ' cuidado registrado hoje' : ' cuidados registrados hoje')
+                : nextDate ? 'Nenhuma rega prevista para hoje.'
+                  : tracked ? 'Registre a primeira rega para ver as próximas datas.'
+                    : 'Defina a frequência nas suas plantas para acompanhar as regas.'}</Text>
+            </View>
+          </View>
+          {nextDate ? <Pressable accessibilityRole="button" accessibilityLabel={'Próxima rega, ' + nextLabel + '. Ver na agenda'}
+            onPress={() => router.push({ pathname: '/agenda', params: { date: agendaDay(nextDate) } })}
+            style={({ pressed }) => [styles.nextRow, styles.divider, pressed && styles.pressed]}>
+            <Ionicons name="water" size={17} color={colors.water} />
+            <Text style={styles.nextTitle}>Próxima rega</Text>
+            <Text style={styles.nextDate}>{nextLabel}</Text>
+            <Ionicons name="chevron-forward" size={16} color={colors.ink} />
+          </Pressable> : null}
         </View>
       )}
       {bonus === 'available' ? (
@@ -140,8 +157,8 @@ const styles = StyleSheet.create({
   headerCopy: { flex: 1, gap: 1 },
   title: { fontSize: 20, fontWeight: '800', color: colors.ink },
   date: { fontSize: 13, color: '#4d6470' },
-  count: { minWidth: 32, height: 32, paddingHorizontal: 8, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accent },
-  countText: { color: colors.onInk, fontSize: 15, fontWeight: '800' },
+  agendaLink: { minHeight: 44, maxWidth: '42%', flexDirection: 'row', alignItems: 'center', gap: 5 },
+  agendaLabel: { flexShrink: 1, color: colors.ink, fontSize: 13, fontWeight: '700', textDecorationLine: 'underline' },
   lead: { fontSize: 15, fontWeight: '500', color: colors.text },
   list: { borderRadius: 20, backgroundColor: colors.surface, paddingHorizontal: 12 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10 },
@@ -164,9 +181,14 @@ const styles = StyleSheet.create({
   bonusText: { flex: 1, color: colors.onInk, fontSize: 15, fontWeight: '800' },
   more: { flexDirection: 'row', alignSelf: 'center', alignItems: 'center', gap: 4, minHeight: 40, paddingHorizontal: 12 },
   moreText: { fontSize: 14, fontWeight: '700', color: colors.water },
-  calm: { gap: 4, padding: 14, borderRadius: 18, backgroundColor: colors.surface },
+  calm: { paddingHorizontal: 12, borderRadius: 18, backgroundColor: colors.surface },
+  calmStatus: { paddingVertical: 13, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  calmCopy: { flex: 1, gap: 3 },
   calmTitle: { fontSize: 16, fontWeight: '800', color: colors.ink },
   calmText: { fontSize: 14, lineHeight: 21, color: colors.text },
+  nextRow: { minHeight: 48, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 7 },
+  nextTitle: { flex: 1, color: colors.ink, fontSize: 14, fontWeight: '700' },
+  nextDate: { flexShrink: 1, color: colors.accentStrong, fontSize: 13, fontWeight: '700' },
   invite: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 12, borderRadius: 14, backgroundColor: '#fff8e8' },
   inviteText: { flex: 1, fontSize: 13, lineHeight: 19, color: '#5c4a1f' },
   inviteAction: { fontSize: 13, fontWeight: '800', color: colors.ink },

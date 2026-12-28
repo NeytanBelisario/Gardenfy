@@ -10,17 +10,25 @@ import { colors } from '../../theme/tokens';
 import { useGardensState } from './store';
 import { agendaDay, agendaWeekStart, buildCareAgenda, careStatistics, shiftAgendaDate, type AgendaEntry } from './careAgenda';
 import { WaterNowButton } from './WaterNowButton';
+import { calendarDaysBetween } from './watering';
 import type { GardenDetails } from './types';
+
+function parseAgendaDate(value: string | undefined) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
+  const date = new Date(value + 'T12:00:00');
+  return agendaDay(date) === value && Math.abs(calendarDaysBetween(new Date(), date)) <= 366 ? date : undefined;
+}
 
 export function CareAgendaScreen() {
   const router = useRouter();
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id, date } = useLocalSearchParams<{ id?: string; date?: string }>();
   const { gardens } = useGardensState();
+  const initialDay = parseAgendaDate(date);
   if (id) return <Redirect href={{ pathname: '/gardens/[id]', params: { id, section: 'agenda' } }} />;
   return <View style={styles.screen}>
     <AppHeader title="Agenda de cuidados" mode="back" onPressLeading={() => router.canGoBack() ? router.back() : router.replace('/profile')} />
     <ScrollView contentContainerStyle={styles.content}>
-      <CareAgenda selectedGardens={gardens} />
+      <CareAgenda key={initialDay ? date : 'week'} selectedGardens={gardens} initialDay={initialDay} />
     </ScrollView>
   </View>;
 }
@@ -29,6 +37,7 @@ const periodTabs = [{ id: 'day', label: 'Dia' }, { id: 'week', label: 'Semana' }
 type Period = typeof periodTabs[number]['id'];
 
 const shortDate = (date: Date) => date.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' });
+const compactDate = (date: Date) => date.getDate() + ' ' + date.toLocaleDateString('pt-BR', { month: 'short' });
 const weekday = (date: Date) => date.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
 const dayHeading = (date: Date, today: boolean) => {
   const label = today ? 'Hoje' : weekday(date);
@@ -39,12 +48,9 @@ function periodLabel(start: Date, period: Period) {
   if (period === 'month') return start.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
   if (period === 'day') return shortDate(start);
   const end = shiftAgendaDate(start, 6);
-  if (start.getFullYear() !== end.getFullYear()) {
-    return [start, end].map(date => date.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: '2-digit' })).join(' – ');
-  }
-  return start.getMonth() === end.getMonth()
+  return start.getMonth() === end.getMonth() && start.getFullYear() === end.getFullYear()
     ? start.getDate() + '–' + shortDate(end)
-    : shortDate(start) + ' – ' + shortDate(end);
+    : compactDate(start) + ' – ' + compactDate(end);
 }
 
 function careEntryLabel(entry: AgendaEntry) {
@@ -54,12 +60,13 @@ function careEntryLabel(entry: AgendaEntry) {
   return entry.reference === 'custom' ? 'Prevista pela frequência' : 'Prevista pela referência da espécie';
 }
 
-export function CareAgenda({ selectedGardens, gardenId }: { selectedGardens: GardenDetails[]; gardenId?: string }) {
+export function CareAgenda({ selectedGardens, gardenId, initialDay }: { selectedGardens: GardenDetails[]; gardenId?: string; initialDay?: Date }) {
   const router = useRouter();
   const access = useGardenAccess();
-  const [period, setPeriod] = useState<Period>('week');
-  const [anchor, setAnchor] = useState(() => shiftAgendaDate(new Date(), 0));
-  const [selectedDay, setSelectedDay] = useState<string>();
+  const { agendaPeriod, agendaAnchor, agendaSelection } = useLocalSearchParams<{ agendaPeriod?: string; agendaAnchor?: string; agendaSelection?: string }>();
+  const [period, setPeriod] = useState<Period>(() => agendaPeriod === 'day' || agendaPeriod === 'week' || agendaPeriod === 'month' ? agendaPeriod : initialDay ? 'day' : 'week');
+  const [anchor, setAnchor] = useState(() => parseAgendaDate(agendaAnchor) ?? initialDay ?? shiftAgendaDate(new Date(), 0));
+  const [selectedDay, setSelectedDay] = useState(() => parseAgendaDate(agendaSelection) ? agendaSelection : undefined);
   const [showInfo, setShowInfo] = useState(false);
   const [showPlus, setShowPlus] = useState(false);
   const [filter, setFilter] = useState('all');
@@ -83,18 +90,25 @@ export function CareAgenda({ selectedGardens, gardenId }: { selectedGardens: Gar
     : entriesByDay;
   const stats = careStatistics(viewed, now);
 
+  const selectDay = (day: string | undefined) => {
+    setSelectedDay(day);
+    router.setParams({ agendaSelection: day ?? '' });
+  };
+  const updatePeriod = (next: Period, date: Date) => {
+    setPeriod(next);
+    setAnchor(date);
+    setSelectedDay(undefined);
+    router.setParams({ agendaPeriod: next, agendaAnchor: agendaDay(date), agendaSelection: '' });
+  };
   const changePeriod = (next: Period) => {
     if (next === 'month' && !access.plus) { setShowPlus(true); return; }
-    if (next === 'day' && selectedDay) setAnchor(new Date(selectedDay + 'T12:00:00'));
-    setPeriod(next);
-    setSelectedDay(undefined);
+    updatePeriod(next, next === 'day' && selectedDay ? new Date(selectedDay + 'T12:00:00') : anchor);
     setShowPlus(false);
   };
   const move = (direction: number) => {
-    setSelectedDay(undefined);
-    setAnchor(current => monthly
-      ? new Date(current.getFullYear(), current.getMonth() + direction, 1, 12)
-      : shiftAgendaDate(current, weekly ? direction * 7 : direction));
+    updatePeriod(activePeriod, monthly
+      ? new Date(anchor.getFullYear(), anchor.getMonth() + direction, 1, 12)
+      : shiftAgendaDate(anchor, weekly ? direction * 7 : direction));
   };
 
   return <View style={styles.section}>
@@ -120,8 +134,10 @@ export function CareAgenda({ selectedGardens, gardenId }: { selectedGardens: Gar
     </View> : null}
     <View style={styles.navigation}>
       <Pressable accessibilityRole="button" accessibilityLabel="Período anterior" onPress={() => move(-1)} style={styles.arrow}><Ionicons name="chevron-back" size={22} color={colors.ink} /></Pressable>
-      <Text accessibilityLiveRegion="polite" style={styles.periodTitle}>{periodLabel(rangeStart, activePeriod)}</Text>
-      <Pressable accessibilityRole="button" accessibilityLabel="Voltar para hoje" onPress={() => { setAnchor(shiftAgendaDate(new Date(), 0)); setSelectedDay(undefined); }} style={styles.todayButton}>
+      <Text accessibilityLiveRegion="polite"
+        accessibilityLabel={weekly ? rangeStart.toLocaleDateString('pt-BR', { dateStyle: 'long' }) + ' até ' + shiftAgendaDate(rangeStart, 6).toLocaleDateString('pt-BR', { dateStyle: 'long' }) : undefined}
+        style={styles.periodTitle}>{periodLabel(rangeStart, activePeriod)}</Text>
+      <Pressable accessibilityRole="button" accessibilityLabel="Voltar para hoje" onPress={() => updatePeriod(activePeriod, shiftAgendaDate(new Date(), 0))} style={styles.todayButton}>
         <Text style={styles.todayText}>Hoje</Text>
       </Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel="Próximo período" onPress={() => move(1)} style={styles.arrow}><Ionicons name="chevron-forward" size={22} color={colors.ink} /></Pressable>
@@ -141,7 +157,7 @@ export function CareAgenda({ selectedGardens, gardenId }: { selectedGardens: Gar
         const tone = highlighted ? colors.onInk : overdue ? colors.danger : planned ? colors.water : colors.accentStrong;
         return <Pressable key={key} accessibilityRole="button" accessibilityState={{ selected: active }}
           accessibilityLabel={date.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }) + (isToday ? ', hoje' : '') + (marker ? ', ' + dayEntries.length + (dayEntries.length === 1 ? ' cuidado' : ' cuidados') : ', sem cuidados')}
-          onPress={() => setSelectedDay(active ? undefined : key)} style={[styles.dayTile, highlighted && styles.dayTileActive]}>
+          onPress={() => selectDay(active ? undefined : key)} style={[styles.dayTile, highlighted && styles.dayTileActive]}>
           <Text style={[styles.weekday, highlighted && styles.inverted]}>{weekday(date).toUpperCase()}</Text>
           <Text style={[styles.dayNumber, highlighted && styles.inverted]}>{date.getDate()}</Text>
           <View style={styles.marker}>{marker ? <Ionicons name={marker} size={14} color={tone} /> : null}</View>
@@ -154,36 +170,42 @@ export function CareAgenda({ selectedGardens, gardenId }: { selectedGardens: Gar
         onPress={() => setFilter(garden.id)} style={[styles.tab, filter === garden.id && styles.selected]}><Text style={styles.tabText}>{garden.name}</Text></Pressable>)}
     </View> : null}
 
-    {weekly && selectedDay ? <Pressable accessibilityRole="button" onPress={() => setSelectedDay(undefined)} style={styles.clearDay}>
-      <Text style={styles.todayText}>Ver semana inteira</Text>
-    </Pressable> : null}
     {!groups.size ? <View style={styles.empty}>
       <Text style={styles.heading}>Sem cuidados neste período</Text>
       <Text style={styles.text}>Defina uma frequência e registre a primeira rega para ver as próximas datas.</Text>
-    </View> : Array.from(groups, ([day, dayEntries]) => <View key={day} style={styles.group}>
-      <Text accessibilityRole="header" style={styles.heading}>{dayHeading(new Date(day + 'T12:00:00'), day === todayKey)}</Text>
-      {dayEntries.length ? dayEntries.map(entry => {
-        const plant = viewed.find(garden => garden.id === entry.gardenId)?.plants.find(item => item.id === entry.plantId);
-        const recorded = entry.state === 'recorded';
-        const tone = recorded ? colors.accentStrong : entry.state === 'overdue' ? colors.danger : colors.water;
-        const care = entry.careType === 'water' ? 'Rega' : 'Adubação';
-        const status = careEntryLabel(entry);
-        return <View key={entry.id} style={styles.entry}>
-          <Pressable accessibilityRole="button" accessibilityLabel={'Abrir ' + entry.plantName + '. ' + care + '. ' + status}
-            onPress={() => router.push({ pathname: '/gardens/[id]/plants/[plantId]', params: { id: entry.gardenId, plantId: entry.plantId, gardenSection: 'agenda' } })}
-            style={styles.entryMain}>
-            <View style={styles.entryIcon}><Ionicons name={entry.careType === 'water' ? 'water' : 'leaf-outline'} size={22} color={tone} /></View>
-            <View style={styles.entryCopy}>
-              <Text style={styles.plantName}>{entry.plantName}</Text>
-              <Text style={styles.caption}>{gardenId ? '' : entry.gardenName + ' · '}{care} · {status}</Text>
-            </View>
-          </Pressable>
-          {plant && !recorded && day === todayKey
-            ? <WaterNowButton gardenId={entry.gardenId} plant={plant} urgent />
-            : <Ionicons name={recorded ? 'checkmark-circle-outline' : 'calendar-outline'} size={23} color={recorded ? colors.accentStrong : colors.textLead} />}
-        </View>;
-      }) : <Text style={styles.text}>Sem cuidados neste dia.</Text>}
-    </View>)}
+    </View> : Array.from(groups, ([day, dayEntries]) => {
+      const plannedCount = dayEntries.filter(entry => entry.state === 'planned' && entry.careType === 'water').length;
+      return <View key={day} style={styles.group}>
+        <View style={styles.groupHeader}>
+          <Text accessibilityRole="header" style={[styles.heading, styles.groupTitle]}>{dayHeading(new Date(day + 'T12:00:00'), day === todayKey)}</Text>
+          {weekly && selectedDay ? <Pressable accessibilityRole="button" onPress={() => selectDay(undefined)} style={styles.clearDay}>
+            <Text style={styles.todayText}>Ver semana inteira</Text>
+          </Pressable> : null}
+        </View>
+        {plannedCount ? <Text style={styles.caption}>{plannedCount} {plannedCount === 1 ? 'rega prevista' : 'regas previstas'}</Text> : null}
+        {dayEntries.length ? dayEntries.map(entry => {
+          const plant = viewed.find(garden => garden.id === entry.gardenId)?.plants.find(item => item.id === entry.plantId);
+          const recorded = entry.state === 'recorded';
+          const tone = recorded ? colors.accentStrong : entry.state === 'overdue' ? colors.danger : colors.water;
+          const care = entry.careType === 'water' ? 'Rega' : 'Adubação';
+          const status = careEntryLabel(entry);
+          return <View key={entry.id} style={styles.entry}>
+            <Pressable accessibilityRole="button" accessibilityLabel={'Abrir ' + entry.plantName + '. ' + care + '. ' + status}
+              onPress={() => router.push({ pathname: '/gardens/[id]/plants/[plantId]', params: { id: entry.gardenId, plantId: entry.plantId, gardenSection: 'agenda', fromAgenda: '1' } })}
+              style={styles.entryMain}>
+              <View style={styles.entryIcon}><Ionicons name={entry.careType === 'water' ? 'water' : 'leaf-outline'} size={22} color={tone} /></View>
+              <View style={styles.entryCopy}>
+                <Text style={styles.plantName}>{entry.plantName}</Text>
+                <Text style={styles.caption}>{gardenId ? '' : entry.gardenName + ' · '}{care} · {status}</Text>
+              </View>
+            </Pressable>
+            {plant && !recorded && day === todayKey
+              ? <WaterNowButton gardenId={entry.gardenId} plant={plant} urgent />
+              : <Ionicons name={recorded ? 'checkmark-circle-outline' : 'calendar-outline'} size={23} color={recorded ? colors.accentStrong : colors.textLead} />}
+          </View>;
+        }) : <Text style={styles.text}>Sem cuidados neste dia.</Text>}
+      </View>;
+    })}
     <Text style={styles.stats}>Últimos 7 dias · {stats.water} {stats.water === 1 ? 'rega' : 'regas'} e {stats.fertilize} {stats.fertilize === 1 ? 'adubação' : 'adubações'}</Text>
   </View>;
 }
@@ -213,10 +235,12 @@ const styles = StyleSheet.create({
   dayNumber: { color: colors.ink, fontSize: 17, fontWeight: '700' },
   inverted: { color: colors.onInk },
   marker: { height: 14, justifyContent: 'center' },
-  clearDay: { minHeight: 44, alignSelf: 'flex-end', justifyContent: 'center' },
+  clearDay: { minHeight: 44, justifyContent: 'center' },
   empty: { padding: 16, borderRadius: 16, backgroundColor: colors.surfaceMuted, gap: 6, marginTop: 8 },
   plus: { padding: 16, borderRadius: 16, borderWidth: 1, borderColor: colors.borderStrong, gap: 8 },
   group: { gap: 8, marginTop: 8 },
+  groupHeader: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: 8 },
+  groupTitle: { flexShrink: 1 },
   entry: { padding: 10, borderRadius: 16, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: 8 },
   entryMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
   entryIcon: { width: 36, height: 34, alignItems: 'center', justifyContent: 'center', borderRightWidth: 1, borderRightColor: colors.border },
