@@ -2,6 +2,11 @@
 
 Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não armazene credenciais ou configurações privadas.
 
+## Sessão de 29/12/2026 — Preparação da 1.6.0
+
+- 1.5.6 integrada em `develop` pelo PR #44. Branch `feat/plant-health-1.6.0`, criada de `develop` em `ca01a80`. Manifestos em 1.6.0, `versionCode` 13.
+- Só preparação: comparativo de provedores e decisões em aberto nas [notas](releases/1.6.0.md). Próximo passo: fotos de teste e escolha do provedor com o usuário.
+
 ## Sessão de 29/12/2026 — Adicionar plantas da 1.5.6
 
 - 1.5.5 integrada em `develop` pelo PR #43. Branch `feat/add-plants-1.5.6`, criada de `develop` em `c2c3bfa`. Manifestos em 1.5.6, `versionCode` 12.

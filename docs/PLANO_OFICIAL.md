@@ -54,7 +54,7 @@ Regras complementares:
 | **1.5.4** | Rotina, agenda e evolução | integrada pelo PR #41 ([notas](releases/1.5.4.md)) | P |
 | **1.5.5** | Correções e ajustes de interface | integrada pelo PR #43 ([notas](releases/1.5.5.md)) | P |
 | **1.5.6** | Adicionar plantas com a foto em primeiro lugar e Recompensas em breve | integrada pelo PR #44 ([notas](releases/1.5.6.md)) | P |
-| **1.6.0** | Saúde da planta (análise por foto) | `planejada (1.6.0)` | G |
+| **1.6.0** | Saúde da planta (análise por foto) | em preparação ([notas](releases/1.6.0.md)) | G |
 | **2.0.0** | Lançamento na Play Store + Gardenfy Plus (planos pagos, teste grátis) | `planejada (2.0.0)` | G |
 | **2.1.0** | Ranks e ligas | `planejada (2.1.0)` | M |
 | **2.2.0** | Floriculturas parceiras (piloto de kits e pedidos) | `analisada` | G |
@@ -338,6 +338,7 @@ Modelo para uma ideia nova:
 
 - **29/12/2026** — Usuário abriu a 1.5.5 para correções e ajustes de interface, começando por Conquistas. A barra segue a sequência atual, e não a melhor, para não prometer um marco antes da hora.
 
+- **29/12/2026** — Preparação da 1.6 aberta com o comparativo de provedores. Kindwise e Gemini seguem para teste com fotos reais. Pl@ntNet tem rota de doenças, mas com lista limitada e sem orientação de cuidado.
 - **29/12/2026** — Usuário considerou a 1.5 satisfatória e pediu para encerrar a série e preparar a 1.6. Os itens de Recompensas saíram até haver um novo catálogo; pontos e conquistas continuam.
 - **29/12/2026** — Usuário apontou que adicionar por foto não aparecia de cara e aprovou o cartão Escaneie sua planta no topo, com a câmera e a galeria abrindo direto.
 - **29/12/2026** — Usuário encerrou a 1.5.5 e pediu a integração em `develop` pelo PR #43. A tela Adicionar plantas fica para a 1.5.6.
