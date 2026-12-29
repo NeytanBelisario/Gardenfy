@@ -104,7 +104,7 @@ export function buildHealthPrompt(input: Pick<HealthRequest, 'kind' | 'context' 
   return [
     'Avalie o estado aparente da planta nas fotos para uma pessoa leiga. Responda em português do Brasil, com frases curtas.',
     'Isto é uma estimativa visual, não um diagnóstico. Descreva só o que dá para ver; não invente sintomas, medidas nem percentuais.',
-    'usable=false se nenhuma parte de uma planta real aparecer (por exemplo, só um inseto, um objeto ou um desenho) ou se a foto estiver ruim demais para avaliar. Nesse caso, ignore os outros campos.',
+    'usable=false se nenhuma parte de uma planta real aparecer (por exemplo, só um inseto, um objeto ou um desenho) ou se a foto estiver ruim demais para avaliar. Nesse caso, os outros campos não serão lidos.',
     'condition: "healthy" (sem sinal relevante; issues vazio), "attention" (há sinais a tratar) ou "critical" (risco de perder a planta).',
     'Folha velha amarelando isolada, variegação, fenestração, pontas secas ou cortadas em poucas folhas e marcas antigas cicatrizadas são normais: não trate como problema.',
     'Use "attention" só se a pessoa precisar agir agora. Se a planta está bem no geral, use "healthy" e, no máximo, cite o detalhe no summary.',
@@ -124,7 +124,7 @@ export function buildHealthPrompt(input: Pick<HealthRequest, 'kind' | 'context' 
 
 export function healthResponseSchema(kind: HealthKind) {
   const text = { type: 'STRING' };
-  return {
+  const schema = {
     type: 'OBJECT',
     properties: {
       usable: { type: 'BOOLEAN' },
@@ -141,6 +141,15 @@ export function healthResponseSchema(kind: HealthKind) {
     },
     required: ['usable'],
   };
+  if (kind === 'basic') return schema;
+  // The complete answer has more fields. Left optional and unbounded, both models ran until the time limit.
+  const { issues, plan } = schema.properties;
+  const properties = {
+    ...schema.properties,
+    issues: { ...issues, maxItems: 3, items: { ...issues.items, properties: { ...issues.items.properties, actions: { ...issues.items.properties.actions, maxItems: 4 } } } },
+    plan: { ...plan, minItems: 1, maxItems: 6 },
+  };
+  return { ...schema, properties, required: Object.keys(properties), propertyOrdering: Object.keys(properties) };
 }
 
 /** Validates the model output; anything outside the contract is rejected, never repaired. */
@@ -199,13 +208,15 @@ export async function requestHealth(input: HealthRequest, apiKey: string, model:
           { text: buildHealthPrompt(input, previous) },
         ] }],
         // The default level of the complete model took longer than the request limit.
-        generationConfig: { temperature: 0, thinkingConfig: { thinkingLevel: 'low' }, responseMimeType: 'application/json', responseSchema: healthResponseSchema(input.kind) },
+        generationConfig: { temperature: 0, thinkingConfig: { thinkingLevel: 'low' }, ...(input.kind === 'complete' ? { maxOutputTokens: 4096 } : {}), responseMimeType: 'application/json', responseSchema: healthResponseSchema(input.kind) },
       }),
       signal,
     });
     if (!response.ok) throw mapStatus(response.status);
-    const payload = await response.json() as { candidates?: { content?: { parts?: { text?: unknown; thought?: boolean }[] } }[] } | null;
+    const payload = await response.json() as { candidates?: { finishReason?: unknown; content?: { parts?: { text?: unknown; thought?: boolean }[] } }[] } | null;
     const parts = payload?.candidates?.[0]?.content?.parts;
+    const finish = payload?.candidates?.[0]?.finishReason;
+    if (finish === 'MAX_TOKENS') throw new HealthError('invalid-response', 502, undefined, 'max tokens');
     output = JSON.parse(Array.isArray(parts) ? parts.map((part) => typeof part?.text === 'string' && !part.thought ? part.text : '').join('') : '');
   } catch (error) {
     if (error instanceof HealthError) throw error;

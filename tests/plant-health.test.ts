@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-import { buildHealthPrompt, HealthError, parseHealthOutput, parseHealthRequest, requestHealth, withFallback } from '../supabase/functions/analyze-health/core';
+import { buildHealthPrompt, healthResponseSchema, HealthError, parseHealthOutput, parseHealthRequest, requestHealth, withFallback } from '../supabase/functions/analyze-health/core';
 import { parseIdentificationRequest } from '../supabase/functions/identify-plant/core';
 import { buildPointsSync, parseHealthAccess, parseRedeemOutcome } from '../src/features/plant-health/healthAccess';
 import { buildHealthContext, createHealthClient, isHealthAnalysis, PlantHealthError } from '../src/features/plant-health/healthService';
@@ -43,6 +43,15 @@ test('model output outside the contract is rejected', () => {
     assert.throws(() => parseHealthOutput(output, 'basic'), fails('invalid-response'));
   }
   assert.throws(() => parseHealthOutput(basic, 'complete'), fails('invalid-response'));
+});
+
+test('complete schema is closed and bounded, basic stays as it was validated', async () => {
+  const schema = healthResponseSchema('complete') as { required: string[]; properties: Record<string, { maxItems?: number }> };
+  assert.deepEqual(schema.required, Object.keys(schema.properties));
+  assert.deepEqual([schema.properties.issues.maxItems, schema.properties.plan.maxItems], [3, 6]);
+  assert.deepEqual(healthResponseSchema('basic').required, ['usable']);
+  const cut = reply({ candidates: [{ finishReason: 'MAX_TOKENS', content: { parts: [{ text: '{"usable":' }] } }] });
+  await assert.rejects(requestHealth(parse({ requestId, kind: 'complete', photos: [photo] }), 'key', 'm', new AbortController().signal, undefined, cut), fails('invalid-response'));
 });
 
 test('remarks on a healthy plant are not shown as problems', () => {
