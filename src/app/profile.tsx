@@ -1,7 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 
 import { AppHeader } from '../components/shell/AppHeader';
 import { AppNavbar } from '../components/shell/AppNavbar';
@@ -11,19 +11,11 @@ import { describeStreak, getStreak } from '../features/gardens/streak';
 import { useGardensState } from '../features/gardens/store';
 import { pointBalance } from '../features/gardens/rewards';
 import { useNavbarVisibilityOnScroll } from '../hooks/useNavbarVisibilityOnScroll';
-import { RemindersCard } from '../features/reminders/RemindersCard';
-import { showSuccessToast } from '../components/shell/successToastStore';
 import { colors } from '../theme/tokens';
 
 export default function ProfileScreen() {
   const router = useRouter();
-  const { section } = useLocalSearchParams<{ section?: string }>();
-  const scroll = useRef<ScrollView>(null);
-  const [remindersY, setRemindersY] = useState<number | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
-  useEffect(() => {
-    if (section === 'reminders' && remindersY !== null) scroll.current?.scrollTo({ y: remindersY, animated: true });
-  }, [section, remindersY]);
   const { gardens, rewards } = useGardensState();
   const points = Math.max(0, pointBalance(rewards));
   const plantsCount = gardens.reduce((total, garden) => total + garden.plantCount, 0);
@@ -38,7 +30,7 @@ export default function ProfileScreen() {
   return (
     <View style={styles.screen}>
       <AppHeader mode="menu" title="Meu espaço" />
-      <ScrollView ref={scroll} showsVerticalScrollIndicator={false} scrollEventThrottle={16}
+      <ScrollView showsVerticalScrollIndicator={false} scrollEventThrottle={16}
         onScroll={event => handleNavbarScroll(event.nativeEvent.contentOffset.y)} contentContainerStyle={styles.content}>
         <View style={styles.progress}>
           <Text accessibilityRole="header" style={styles.progressTitle}>Seu progresso</Text>
@@ -69,7 +61,7 @@ export default function ProfileScreen() {
           </Pressable>
           <AchievementsCard gardens={gardens} rewards={rewards} />
           <Pressable accessibilityRole="button" accessibilityLabel="Histórico de cuidados" accessibilityState={{ expanded: historyOpen }} onPress={() => setHistoryOpen(!historyOpen)} style={styles.row}>
-            <Ionicons name="calendar-outline" size={24} color={colors.ink} />
+            <Ionicons name="time-outline" size={24} color={colors.ink} />
             <Text style={styles.rowText}>Histórico de cuidados</Text>
             <Ionicons name={historyOpen ? 'chevron-up' : 'chevron-forward'} size={20} color={colors.text} />
           </Pressable>
@@ -81,22 +73,6 @@ export default function ProfileScreen() {
             </Pressable>)}
           </View> : null}
         </View>
-
-        <View style={styles.section} onLayout={event => setRemindersY(event.nativeEvent.layout.y)}>
-          <Text accessibilityRole="header" style={styles.sectionTitle}>Preferências</Text>
-          <RemindersCard inline />
-          <Pressable accessibilityRole="button" onPress={() => router.push('/privacy')} style={styles.row}>
-            <Ionicons name="shield-checkmark-outline" size={24} color={colors.ink} />
-            <Text style={styles.rowText}>Dados e privacidade</Text>
-            <Ionicons name="chevron-forward" size={20} color={colors.text} />
-          </Pressable>
-          <Pressable accessibilityRole="link" onPress={() => { void Linking.openURL('https://github.com/NeytanBelisario/Gardenfy/issues').catch(() => showSuccessToast('Não foi possível abrir a ajuda', 'Tente novamente.', { tone: 'error' })); }} style={styles.row}>
-            <Ionicons name="help-circle-outline" size={24} color={colors.ink} />
-            <Text style={styles.rowText}>Ajuda e suporte</Text>
-            <Ionicons name="open-outline" size={18} color={colors.text} />
-          </Pressable>
-        </View>
-        <View style={styles.storageNote}><Ionicons name="phone-portrait-outline" size={20} color={colors.text} /><Text style={styles.storageText}>Seus jardins, fotos e pontos estão salvos neste aparelho.</Text></View>
       </ScrollView>
       <AppNavbar hidden={navbarHidden} />
     </View>
@@ -126,6 +102,4 @@ const styles = StyleSheet.create({
   history: { paddingVertical: 12, gap: 14 },
   historyItem: { minHeight: 48, gap: 5 },
   historyName: { color: colors.ink, fontSize: 15, fontWeight: '600' },
-  storageNote: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
-  storageText: { flex: 1, color: colors.text, fontSize: 13, lineHeight: 21 },
 });

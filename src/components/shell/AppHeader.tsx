@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Animated,
   Easing,
-  Linking,
   Modal,
   PanResponder,
   Pressable,
@@ -16,14 +15,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { setShellMenuOpen, useShellUi } from './shellUiStore';
+import { setProfileSheetOpen, setShellMenuOpen, useShellUi } from './shellUiStore';
 import { colors } from '../../theme/tokens';
 import { AccountAvatar } from '../../features/account/AccountAvatar';
-import { useAccount } from '../../features/account/AccountProvider';
-import { accountClient } from '../../features/account/auth';
+import { ProfileSheet } from '../../features/account/ProfileSheet';
 import { useGardensState } from '../../features/gardens/store';
 import { pointBalance } from '../../features/gardens/rewards';
-import { showSuccessToast } from './successToastStore';
 
 const COLORS = {
   primary: colors.ink,
@@ -37,10 +34,9 @@ type AppHeaderProps = {
 };
 
 const menuItems = [
-  { label: 'Meu perfil', icon: 'person-outline', route: '/account' },
   { label: 'Meu espaço', icon: 'leaf-outline', route: '/profile' },
-  { label: 'Notificações', icon: 'notifications-outline', route: '/profile', section: 'reminders' },
-  { label: 'Dados e privacidade', icon: 'shield-checkmark-outline', route: '/privacy' },
+  { label: 'Agenda de cuidados', icon: 'calendar-outline', route: '/agenda' },
+  { label: 'Perfil e configurações', icon: 'settings-outline' },
   { label: 'AR · Em breve', icon: 'cube-outline', route: '/preview' },
 ] as const;
 
@@ -50,13 +46,11 @@ export function AppHeader({
   onPressLeading,
 }: AppHeaderProps) {
   const router = useRouter();
-  const { session } = useAccount();
   const { rewards } = useGardensState();
   const points = Math.max(0, pointBalance(rewards));
-  const [signingOut, setSigningOut] = useState(false);
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const { menuOpen } = useShellUi();
+  const { menuOpen, profileOpen } = useShellUi();
   const [drawerVisible, setDrawerVisible] = useState(false);
   const drawerWidth = Math.min(width * 0.9, 400);
   const drawerTranslateX = useRef(new Animated.Value(-drawerWidth)).current;
@@ -209,27 +203,7 @@ export function AppHeader({
     animateClose();
   };
 
-  const handleNavigate = (route: (typeof menuItems)[number]['route']) => {
-    animateClose(() => router.push(route as never));
-  };
-
-  const handleProfilePress = () => {
-    router.push('/profile');
-  };
-
-  const handleSignOut = async () => {
-    if (!accountClient || signingOut) return;
-    setSigningOut(true);
-    try {
-      const { error } = await accountClient.auth.signOut({ scope: 'local' });
-      if (error) throw error;
-      animateClose();
-    } catch {
-      showSuccessToast('Não foi possível sair', 'Confira sua conexão e tente novamente.', { tone: 'error' });
-    } finally {
-      setSigningOut(false);
-    }
-  };
+  const openProfile = () => setProfileSheetOpen(true);
 
   return (
     <>
@@ -279,9 +253,7 @@ export function AppHeader({
                   accessibilityRole="button"
                   accessibilityLabel={item.label}
                   style={styles.drawerItem}
-                  onPress={() => 'section' in item
-                    ? animateClose(() => router.push({ pathname: '/profile', params: { section: item.section } }))
-                    : handleNavigate(item.route)}
+                  onPress={() => animateClose(() => { if ('route' in item) router.push(item.route); else openProfile(); })}
                 >
                   <View style={styles.drawerItemIcon}>
                     <Ionicons name={item.icon} size={20} color={COLORS.primary} />
@@ -290,19 +262,8 @@ export function AppHeader({
                   <Ionicons name="chevron-forward" size={18} color={colors.text} />
                 </Pressable>
               ))}
-              <Pressable accessibilityRole="link" accessibilityLabel="Ajuda e suporte" style={styles.drawerItem} onPress={() => animateClose(() => { void Linking.openURL('https://github.com/NeytanBelisario/Gardenfy/issues').catch(() => showSuccessToast('Não foi possível abrir a ajuda', 'Tente novamente.', { tone: 'error' })); })}>
-                <View style={styles.drawerItemIcon}><Ionicons name="help-circle-outline" size={22} color={COLORS.primary} /></View>
-                <Text style={styles.drawerItemText}>Ajuda e suporte</Text>
-                <Ionicons name="open-outline" size={18} color={colors.text} />
-              </Pressable>
             </View>
 
-            {session ? <View style={styles.drawerFooter}>
-              <Pressable accessibilityRole="button" disabled={signingOut} onPress={() => { void handleSignOut(); }} style={styles.drawerItem}>
-                <View style={[styles.drawerItemIcon, styles.logoutIcon]}><Ionicons name="log-out-outline" size={24} color={colors.danger} /></View>
-                <Text style={[styles.drawerItemText, styles.logoutText]}>{signingOut ? 'Saindo…' : 'Sair da conta'}</Text>
-              </Pressable>
-            </View> : null}
             </ScrollView>
           </Animated.View>
         </View>
@@ -329,10 +290,11 @@ export function AppHeader({
           <Text numberOfLines={2} style={styles.headerBrand}>{title}</Text>
         </View>
 
-        <Pressable accessibilityRole="button" accessibilityLabel="Abrir meu espaço" style={styles.avatarWrap} onPress={handleProfilePress}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Abrir perfil e configurações" style={styles.avatarWrap} onPress={openProfile}>
           <AccountAvatar size={40} />
         </Pressable>
       </View>
+      {profileOpen ? <ProfileSheet /> : null}
     </>
   );
 }
@@ -390,19 +352,11 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '500',
   },
-  drawerFooter: {
-    marginTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: colors.borderStrong,
-    paddingTop: 24,
-  },
   drawerHeading: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingBottom: 24 },
   drawerHeadingText: { flex: 1, color: colors.ink, fontSize: 24, fontWeight: '700' },
   drawerContent: { gap: 18 },
   walletItem: { backgroundColor: colors.surfaceMuted, borderRadius: 16, paddingHorizontal: 12 },
   pointsBadge: { backgroundColor: colors.ink, color: colors.onInk, borderRadius: 20, paddingVertical: 7, paddingHorizontal: 16, fontWeight: '800', fontSize: 18 },
-  logoutText: { color: colors.danger },
-  logoutIcon: { backgroundColor: colors.dangerTint },
   foliageFrame: { borderWidth: 3, borderColor: colors.accentStrong, borderRadius: 32, padding: 2 },
   header: {
     backgroundColor: 'rgba(251, 249, 245, 0.76)',

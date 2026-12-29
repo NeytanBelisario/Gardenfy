@@ -15,6 +15,7 @@ import { colors } from '../../theme/tokens';
 import { usePopOnTrue } from '../../hooks/usePopOnTrue';
 import { claimDailyBonus, useGardensState } from './store';
 import { DAILY_BONUS_POINTS, dailyBonusStatus, pointsForWater, rewardDay } from './rewards';
+import { setProfileSheetOpen } from '../../components/shell/shellUiStore';
 import { showSuccessToast } from '../../components/shell/successToastStore';
 
 const COLLAPSED_COUNT = 4;
@@ -139,7 +140,7 @@ export function TodaySection({ gardens }: { gardens: GardenDetails[] }) {
       {bonus === 'pending' ? <Text style={styles.calmText}>Conclua as regas de hoje para liberar {DAILY_BONUS_POINTS} pontos de bônus.</Text> : null}
       {bonus === 'claimed' ? <Text style={styles.points}>Bônus do dia resgatado · +{DAILY_BONUS_POINTS} pontos</Text> : null}
       {remindersSupported && remindersLoaded && !reminders.enabled && tracked ? (
-        <Pressable accessibilityRole="button" accessibilityLabel="Ativar lembretes de rega" onPress={() => router.push('/profile')} style={({ pressed }) => [styles.invite, pressed && styles.pressed]}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Ativar lembretes de rega" onPress={() => setProfileSheetOpen(true)} style={({ pressed }) => [styles.invite, pressed && styles.pressed]}>
           <Ionicons name="notifications-outline" size={18} color={colors.sun} />
           <Text style={styles.inviteText}>Quer um aviso por dia quando for hora de regar?</Text>
           <Text style={styles.inviteAction}>Ativar</Text>

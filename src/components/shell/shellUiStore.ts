@@ -2,10 +2,12 @@ import { useSyncExternalStore } from 'react';
 
 type ShellUiState = {
   menuOpen: boolean;
+  profileOpen: boolean;
 };
 
 let state: ShellUiState = {
   menuOpen: false,
+  profileOpen: false,
 };
 
 const listeners = new Set<() => void>();
@@ -32,6 +34,13 @@ export function setShellMenuOpen(menuOpen: boolean) {
     ...state,
     menuOpen,
   };
+  emitChange();
+}
+
+/** Opens or closes Perfil e configurações, rendered by the screen header. */
+export function setProfileSheetOpen(profileOpen: boolean) {
+  if (state.profileOpen === profileOpen) return;
+  state = { ...state, profileOpen };
   emitChange();
 }
 
