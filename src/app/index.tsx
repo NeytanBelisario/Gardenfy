@@ -5,11 +5,10 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { AppHeader } from '../components/shell/AppHeader';
 import { AppNavbar } from '../components/shell/AppNavbar';
-import { PlantPhoto } from '../components/PlantPhoto';
-import { GardenIdentityIcon } from '../features/gardens/icons';
+import { openGardenSheet } from '../components/shell/shellUiStore';
+import { GardenCover } from '../features/gardens/GardenCover';
 import type { GardenDetails } from '../features/gardens/types';
 import { useGardensState } from '../features/gardens/store';
-import { plantPhotos } from '../features/gardens/photoStorage';
 import { TodaySection } from '../features/gardens/TodaySection';
 import { FirstStepsCard } from '../features/onboarding/FirstStepsCard';
 import { StreakDialog } from '../features/gardens/StreakDialog';
@@ -21,14 +20,12 @@ import { colors } from '../theme/tokens';
 
 function GardenCard({ garden, twoColumns }: { garden: GardenDetails; twoColumns: boolean }) {
   const router = useRouter();
-  const cover = garden.imageUrl || garden.plants.find(plant => plant.imageUrl)?.imageUrl;
   return (
     <Pressable accessibilityRole="button"
       accessibilityLabel={'Abrir ' + garden.name + ', ' + garden.plantCount + (garden.plantCount === 1 ? ' planta' : ' plantas')}
       style={({ pressed }) => [styles.card, { width: twoColumns ? '48%' : '100%' }, pressed && styles.pressed]}
       onPress={() => router.push({ pathname: '/gardens/[id]', params: { id: garden.id } })}>
-      {cover ? <PlantPhoto uri={plantPhotos.resolve(cover)} compact style={styles.cover} label={'Plantas de ' + garden.name} />
-        : <View style={styles.cover}><GardenIdentityIcon icon={garden.icon} size={48} color={colors.accent} /></View>}
+      <GardenCover garden={garden} label={'Capa de ' + garden.name} style={styles.cover} />
       <View style={styles.cardCopy}>
         <Text style={styles.gardenName} numberOfLines={2}>{garden.name}</Text>
         <Text style={styles.secondary}>{garden.plantCount} {garden.plantCount === 1 ? 'planta' : 'plantas'} · {garden.label}</Text>
@@ -66,7 +63,7 @@ export default function HomeScreen() {
           <FirstStepsCard gardens={gardens} />
           <View style={styles.sectionHeader}>
             <Text accessibilityRole="header" style={styles.sectionTitle}>Meus jardins</Text>
-            <Pressable accessibilityRole="button" accessibilityLabel="Criar jardim" onPress={() => router.push('/gardens/new')} style={styles.newButton}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Criar jardim" onPress={() => openGardenSheet()} style={styles.newButton}>
               <Ionicons name="add" size={24} color={colors.ink} />
             </Pressable>
           </View>
@@ -76,7 +73,7 @@ export default function HomeScreen() {
           <View style={styles.welcomeCopy}>
             <Text accessibilityRole="header" style={styles.welcomeTitle}>Seu primeiro jardim começa aqui</Text>
             <Text style={styles.welcomeText}>Organize suas plantas e acompanhe os cuidados.</Text>
-            <Pressable accessibilityRole="button" accessibilityLabel="Criar meu primeiro jardim" onPress={() => router.push('/gardens/new')} style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Criar meu primeiro jardim" onPress={() => openGardenSheet()} style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}>
               <Ionicons name="add" size={22} color={colors.onInk} /><Text style={styles.primaryButtonText}>Criar primeiro jardim</Text>
             </Pressable>
             <Pressable accessibilityRole="button" onPress={() => router.push('/scan')} style={styles.secondaryButton}><Text style={styles.secondaryButtonText}>Identificar por foto</Text><Ionicons name="arrow-forward" size={18} color={colors.ink} /></Pressable>
@@ -111,7 +108,7 @@ const styles = StyleSheet.create({
   newButton: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 24, backgroundColor: colors.surfaceMuted },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   card: { borderRadius: 20, overflow: 'hidden', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  cover: { width: '100%', aspectRatio: 1.4, borderRadius: 0, backgroundColor: colors.surfaceMuted, alignItems: 'center', justifyContent: 'center' },
+  cover: { width: '100%', aspectRatio: 1.4, borderRadius: 0 },
   cardCopy: { padding: 14, gap: 4 },
   gardenName: { color: colors.ink, fontSize: 18, fontWeight: '600' },
   secondary: { color: colors.text, fontSize: 13, lineHeight: 19 },

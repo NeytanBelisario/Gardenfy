@@ -7,7 +7,7 @@ import { colors } from '../../theme/tokens';
 const useNativeDriver = Platform.OS !== 'web';
 
 /** Panel that slides from the bottom, with a fixed header, close button and scrollable body. */
-export function BottomSheet({ header, closeLabel, onClose, onBack, overlay, children }: {
+export function BottomSheet({ header, closeLabel, onClose, onBack, overlay, footer, bodyKey, children }: {
   header: React.ReactNode;
   closeLabel: string;
   onClose: () => void;
@@ -15,6 +15,10 @@ export function BottomSheet({ header, closeLabel, onClose, onBack, overlay, chil
   onBack?: () => void;
   /** Shown above the panel, for messages that the modal would otherwise cover. */
   overlay?: React.ReactNode;
+  /** Stays visible below the scrolling body, for the main action. */
+  footer?: (dismiss: (then?: () => void) => void) => React.ReactNode;
+  /** Changing it scrolls the body back to the top. */
+  bodyKey?: string;
   /** Receives a dismiss function that runs an action after the closing animation. */
   children: (dismiss: (then?: () => void) => void) => React.ReactNode;
 }) {
@@ -49,7 +53,8 @@ export function BottomSheet({ header, closeLabel, onClose, onBack, overlay, chil
               <Ionicons name="close" size={22} color={colors.ink} />
             </Pressable>
           </View>
-          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>{children(dismiss)}</ScrollView>
+          <ScrollView key={bodyKey} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>{children(dismiss)}</ScrollView>
+          {footer ? <View style={styles.footer}>{footer(dismiss)}</View> : null}
         </Animated.View>
         {overlay}
       </KeyboardAvoidingView>
@@ -64,5 +69,6 @@ const styles = StyleSheet.create({
   handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: '#d5d9cf', marginTop: 10 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 20, paddingTop: 14, paddingBottom: 16 },
   close: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 20, backgroundColor: colors.surfaceMuted, alignSelf: 'flex-start' },
+  footer: { gap: 10, paddingHorizontal: 20, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border },
   body: { paddingHorizontal: 20, paddingBottom: 12, gap: 16 },
 });

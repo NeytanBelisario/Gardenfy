@@ -4,11 +4,10 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppHeader } from '../../components/shell/AppHeader';
 import { AppNavbar } from '../../components/shell/AppNavbar';
-import { openAgendaSheet } from '../../components/shell/shellUiStore';
+import { openAgendaSheet, openGardenSheet } from '../../components/shell/shellUiStore';
 import { EditIconButton } from '../../components/ui/EditIconButton';
 import { useNavbarVisibilityOnScroll } from '../../hooks/useNavbarVisibilityOnScroll';
-import { GardenIdentityIcon } from '../../features/gardens/icons';
-import { GardenManagementDialog, type GardenManagementAction } from '../../features/gardens/GardenManagementDialog';
+import { GardenIdentityIcon, gardenToneColors } from '../../features/gardens/icons';
 import { GardenPlantCard } from '../../features/gardens/GardenPlantCard';
 import { normalizePlantName } from '../../features/gardens/careProfiles';
 import { gardenCareCount } from '../../features/gardens/careActivity';
@@ -31,7 +30,6 @@ export default function GardenDetailsScreen() {
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
   const garden = useGardenDetails(id);
   const [section, setSection] = useState<Section>(() => params.section === 'overview' ? 'overview' : 'plants');
-  const [action, setAction] = useState<GardenManagementAction | null>(null);
   const [query, setQuery] = useState('');
   const plants = useMemo(() => {
     const matching = garden?.plants.filter((plant) => normalizePlantName([plant.name, plant.subtitle, plant.species?.scientificName ?? ''].join(' ')).includes(normalizePlantName(query))) ?? [];
@@ -48,12 +46,12 @@ export default function GardenDetailsScreen() {
         <View style={styles.inner}>
           {garden ? <>
             <View style={styles.summary}>
-              <GardenIdentityIcon icon={garden.icon} size={28} color={colors.accent} />
+              <View style={[styles.summaryIcon, { backgroundColor: gardenToneColors(garden.tone).background }]}><GardenIdentityIcon icon={garden.icon} size={26} color={gardenToneColors(garden.tone).icon} /></View>
               <View style={styles.summaryCopy}>
                 <Text style={styles.summaryTitle}>{garden.label}</Text>
                 <Text style={styles.caption}>{careCount} {careCount === 1 ? 'cuidado registrado' : 'cuidados registrados'}</Text>
               </View>
-              <EditIconButton label="Editar jardim" onPress={() => setAction({ mode: 'edit' })} />
+              <EditIconButton label="Editar jardim" onPress={() => openGardenSheet(garden.id)} />
             </View>
             {garden.plantCount ? <Pressable accessibilityRole="button" accessibilityLabel={'Ver agenda' + (pending ? ', ' + pending : '')} onPress={() => openAgendaSheet({ gardenId: garden.id })} style={({ pressed }) => [styles.agenda, pressed && styles.pressed]}>
               <Ionicons name="calendar-outline" size={20} color={colors.ink} />
@@ -95,7 +93,6 @@ export default function GardenDetailsScreen() {
         </View>
       </ScrollView>
       <AppNavbar hidden={navbarHidden} />
-      {garden && action ? <GardenManagementDialog key={action.mode} garden={garden} action={action} onClose={() => setAction(null)} onGardenDeleted={() => router.replace('/')} /> : null}
     </View>
   );
 }
@@ -104,6 +101,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   inner: { width: '100%', maxWidth: 720, alignSelf: 'center', paddingHorizontal: 20 },
   summary: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 20 },
+  summaryIcon: { width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   summaryCopy: { flex: 1, gap: 6 },
   summaryTitle: { color: colors.ink, fontSize: 17, fontWeight: '600' },
   agenda: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 8, paddingHorizontal: 16, borderRadius: 16, backgroundColor: colors.surfaceMuted },

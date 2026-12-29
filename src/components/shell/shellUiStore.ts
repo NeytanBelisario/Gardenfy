@@ -6,16 +6,21 @@ export type ProfileSheetView = 'profile' | 'account';
 /** What the agenda shows when it opens: garden filter, week and selected day, as YYYY-MM-DD. */
 export type AgendaView = { gardenId?: string; week?: string; day?: string };
 
+/** The garden panel creates a garden, or edits the one given. */
+export type GardenSheetTarget = { gardenId?: string };
+
 type ShellUiState = {
   menuOpen: boolean;
   profileSheet: ProfileSheetView | null;
   agenda: AgendaView | null;
+  gardenSheet: GardenSheetTarget | null;
 };
 
 let state: ShellUiState = {
   menuOpen: false,
   profileSheet: null,
   agenda: null,
+  gardenSheet: null,
 };
 
 let agendaToResume: AgendaView | null = null;
@@ -85,6 +90,21 @@ export function rememberAgenda(view: AgendaView) {
 export function resumeAgenda() {
   if (agendaToResume) setAgenda(agendaToResume);
   agendaToResume = null;
+}
+
+function setGardenSheet(gardenSheet: GardenSheetTarget | null) {
+  if (state.gardenSheet === gardenSheet) return;
+  state = { ...state, gardenSheet };
+  emitChange();
+}
+
+/** Opens the form to create a garden, or to edit `gardenId`. The panel lives in the root layout. */
+export function openGardenSheet(gardenId?: string) {
+  setGardenSheet({ gardenId });
+}
+
+export function closeGardenSheet() {
+  setGardenSheet(null);
 }
 
 export function useShellUi() {

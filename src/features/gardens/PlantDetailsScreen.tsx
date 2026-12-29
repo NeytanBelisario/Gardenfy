@@ -8,7 +8,7 @@ import { PlantPhoto } from '../../components/PlantPhoto';
 import { EditIconButton } from '../../components/ui/EditIconButton';
 import { careLabels } from './plantHistory';
 import { PlantCareDialog, type PlantCareAction } from './PlantCareDialog';
-import { GardenManagementDialog, type GardenManagementAction } from './GardenManagementDialog';
+import { PlantManagementDialog, type PlantManagementAction } from './PlantManagementDialog';
 import { PlantInfoDialog } from './PlantInfoDialog';
 import { WateringIntervalDialog } from './WateringIntervalDialog';
 import { LightSpotDialog } from './LightSpotDialog';
@@ -59,7 +59,7 @@ export default function PlantDetailsScreen() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [action, setAction] = useState<PlantCareAction | null>(null);
-  const [management, setManagement] = useState<GardenManagementAction | null>(null);
+  const [management, setManagement] = useState<PlantManagementAction | null>(null);
   const [infoOpen, setInfoOpen] = useState(false);
   const [intervalOpen, setIntervalOpen] = useState(false);
   const [lightOpen, setLightOpen] = useState(false);
@@ -159,7 +159,7 @@ export default function PlantDetailsScreen() {
       {garden && plant && lightOpen ? <LightSpotDialog gardenId={garden.id} plant={plant} onClose={() => setLightOpen(false)} /> : null}
       {garden && plant && intervalOpen ? <WateringIntervalDialog gardenId={garden.id} plant={plant} onClose={() => setIntervalOpen(false)} /> : null}
       {garden && plant && infoOpen ? <PlantInfoDialog plant={plant} onClose={() => setInfoOpen(false)} onReviewSpecies={() => router.push({ pathname: '/gardens/[id]/plants/[plantId]/scan', params: { id: garden.id, plantId: plant.id } })} /> : null}
-      {garden && plant && management ? <GardenManagementDialog key={management.mode} garden={garden} action={management} onClose={() => setManagement(null)} onGardenDeleted={() => router.replace('/')} onPlantDeleted={back} /> : null}
+      {garden && plant && management ? <PlantManagementDialog key={management.mode} garden={garden} action={management} onClose={() => setManagement(null)} onPlantDeleted={back} /> : null}
     </View>
   );
 }

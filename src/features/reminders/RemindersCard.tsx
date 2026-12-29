@@ -3,7 +3,8 @@ import { Linking, Pressable, StyleSheet, Switch, Text, View } from 'react-native
 import { Ionicons } from '@expo/vector-icons';
 import { useGardensState } from '../gardens/store';
 import { buildReminderSchedule, REMINDER_HOURS } from './reminderPlan';
-import { getNotificationPermission, remindersSupported, requestNotificationPermission, type NotificationPermission } from './scheduler';
+import { enableReminders } from './enableReminders';
+import { getNotificationPermission, remindersSupported, type NotificationPermission } from './scheduler';
 import { saveReminderSettings, useReminderSettings } from './settings';
 import { colors } from '../../theme/tokens';
 
@@ -36,9 +37,8 @@ export function RemindersCard({ inline = false }: { inline?: boolean }) {
 
   const toggle = (enabled: boolean) => run(async () => {
     if (enabled) {
-      const result = permission === 'granted' ? 'granted' : await requestNotificationPermission();
-      setPermission(result);
-      if (result !== 'granted') return;
+      setPermission(await enableReminders(settings));
+      return;
     }
     await saveReminderSettings({ ...settings, enabled });
   });

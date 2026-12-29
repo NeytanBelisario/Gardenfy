@@ -8,6 +8,7 @@ import { showSuccessToast } from '../../../../components/shell/successToastStore
 import { plantCatalog } from '../../../../features/gardens/catalog';
 import type { PlantCatalogCategory, PlantCatalogItem } from '../../../../features/gardens/types';
 import { addPlantToGarden, useGardenDetails } from '../../../../features/gardens/store';
+import { spotLabel } from '../../../../features/gardens/light';
 import { normalizePlantName } from '../../../../features/gardens/careProfiles';
 import { colors } from '../../../../theme/tokens';
 
@@ -79,6 +80,7 @@ export default function AddPlantsScreen() {
       <AppHeader title="Adicionar plantas" mode="back" onPressLeading={() => { if (!savingRef.current) { if (garden) router.replace({ pathname: '/gardens/[id]', params: { id: garden.id } }); else router.replace('/'); } }} />
       <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
         <Text style={styles.gardenLabel}>{garden?.name ?? 'Jardim não encontrado'}</Text>
+        {garden?.defaultLightSpot ? <Text style={styles.text}>As plantas entram com a luz padrão do jardim: {spotLabel(garden.defaultLightSpot).toLowerCase()}.</Text> : null}
         <View style={styles.intro}>
           <Text accessibilityRole="header" style={styles.title}>Encontre sua próxima planta</Text>
           <Text style={styles.text}>Escolha no catálogo para adicionar ao jardim. Depois, acompanhe regas e adubações nos detalhes da planta.</Text>

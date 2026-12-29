@@ -3,6 +3,7 @@ import { ActivityIndicator, Image, KeyboardAvoidingView, Linking, Platform, Pres
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { openGardenSheet } from '../../components/shell/shellUiStore';
 import { AppHeader } from '../../components/shell/AppHeader';
 import { AppNavbar } from '../../components/shell/AppNavbar';
 import { showSuccessToast } from '../../components/shell/successToastStore';
@@ -115,7 +116,7 @@ function IdentificationView({ mode, id, plantId }: { mode: Mode; id?: string; pl
             {mode !== 'update' ? <Pressable accessibilityRole="button" disabled={busy} onPress={catalog} style={styles.secondary}><Ionicons name="leaf-outline" size={20} color={colors.accent} /><Text style={styles.label}>Escolher pelo catálogo</Text></Pressable> : null}
           </>
         ) : !gardens.length && mode === 'general' ? (
-          <View style={styles.card}><Text style={styles.heading}>Primeiro, um lugar para sua planta</Text><Text style={styles.text}>Crie seu jardim para guardar as plantas identificadas e acompanhar seus cuidados.</Text><Pressable accessibilityRole="button" onPress={() => router.push('/gardens/new')} style={styles.primary}><Text style={styles.primaryText}>Criar meu primeiro jardim</Text></Pressable></View>
+          <View style={styles.card}><Text style={styles.heading}>Primeiro, um lugar para sua planta</Text><Text style={styles.text}>Crie seu jardim para guardar as plantas identificadas e acompanhar seus cuidados.</Text><Pressable accessibilityRole="button" onPress={() => openGardenSheet()} style={styles.primary}><Text style={styles.primaryText}>Criar meu primeiro jardim</Text></Pressable></View>
         ) : mode === 'general' ? <Text style={styles.text}>Escolha um jardim acima para começar.</Text> : (
           <View style={styles.card}><Text style={styles.heading}>{mode === 'update' ? 'Planta não encontrada' : 'Jardim não encontrado'}</Text><Pressable accessibilityRole="button" onPress={back} style={styles.secondary}><Text style={styles.label}>Voltar aos jardins</Text></Pressable></View>
         )}

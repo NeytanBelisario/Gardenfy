@@ -10,7 +10,7 @@ import { BottomSheet } from '../../components/ui/BottomSheet';
 import { Button } from '../../components/ui/Button';
 import { colors, minTouch, radius } from '../../theme/tokens';
 import { agendaDay, agendaWeekStart, buildCareAgenda, careStatistics, lastCareBefore, shiftAgendaDate, type AgendaEntry } from './careAgenda';
-import { GardenIdentityIcon } from './icons';
+import { GardenIdentityIcon, gardenToneColors } from './icons';
 import { plantPhotos } from './photoStorage';
 import { useGardensState } from './store';
 import type { GardenPlant } from './types';
@@ -81,7 +81,7 @@ function CareAgendaSheet({ initial }: { initial: AgendaView }) {
       {gardens.length > 1 ? <View style={styles.filter}>
         <Pressable accessibilityRole="button" accessibilityLabel={'Jardim: ' + (garden?.name ?? ALL_GARDENS) + '. Trocar'} accessibilityState={{ expanded: choosing }}
           onPress={() => setChoosing(!choosing)} style={styles.filterRow}>
-          {garden ? <GardenIdentityIcon icon={garden.icon} size={22} color={colors.accent} /> : <Ionicons name="leaf-outline" size={22} color={colors.accent} />}
+          {garden ? <GardenIdentityIcon icon={garden.icon} size={22} color={gardenToneColors(garden.tone).icon} /> : <Ionicons name="leaf-outline" size={22} color={colors.accent} />}
           <Text numberOfLines={1} style={styles.filterText}>{garden?.name ?? ALL_GARDENS}</Text>
           <Ionicons name={choosing ? 'chevron-up' : 'chevron-down'} size={20} color={colors.ink} />
         </Pressable>

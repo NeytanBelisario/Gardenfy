@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Card } from '../../components/ui/Card';
-import { openProfileSheet } from '../../components/shell/shellUiStore';
+import { openGardenSheet, openProfileSheet } from '../../components/shell/shellUiStore';
 import { Button } from '../../components/ui/Button';
 import { colors, font, minTouch, space } from '../../theme/tokens';
 import { remindersSupported } from '../reminders/scheduler';
@@ -32,7 +32,7 @@ export function FirstStepsCard({ gardens }: { gardens: GardenDetails[] }) {
 
   const done = steps.filter((step) => step.done).length;
   const open = (key: FirstStepKey) => {
-    if (key === 'garden') router.push('/gardens/new');
+    if (key === 'garden') openGardenSheet();
     else if (key === 'plant') router.push({ pathname: '/gardens/[id]/plants/add', params: { id: gardens[0].id } });
     else openProfileSheet();
   };
