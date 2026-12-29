@@ -2,6 +2,12 @@
 
 Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não armazene credenciais ou configurações privadas.
 
+## Sessão de 29/12/2026 — Conquistas da 1.5.5
+
+- Branch `fix/interface-1.5.5`, criada de `develop` em `2385209`. Manifestos em 1.5.5, `versionCode` 11. Conquistas ganharam cartão e painel em Meu espaço, com resgate de pontos salvo na carteira local ([notas](releases/1.5.5.md)).
+- TypeScript, lint e 160 testes passaram. Fluxo conferido no Chromium. Android físico pendente. O PR #42 altera `store.ts`: ao integrar as duas branches, exportar também `claimAchievement` por `callStore`.
+- Próximo passo: novos ajustes de interface pedidos pelo usuário e, ao encerrar, PR para `develop`.
+
 ## Sessão de 28/12/2026 — encerramento da revisão da 1.5.4
 
 - Usuário aprovou o resultado e encerrou a revisão. [PR #41](https://github.com/NeytanBelisario/Gardenfy/pull/41), branch `feat/home-routine-1.5.4`, aguarda integração. O último commit de interface é `a316b30`, com os checks do GitHub aprovados. Esta sessão altera apenas documentação.
