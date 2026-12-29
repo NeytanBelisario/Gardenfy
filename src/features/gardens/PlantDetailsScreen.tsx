@@ -23,6 +23,7 @@ import { lastPlantCare } from './careActivity';
 import { getWaterPointsEarned, recordPlantCare, useGardenDetails, useGardensState } from './store';
 import type { PlantCareType } from './types';
 
+import { resumeAgenda } from '../../components/shell/shellUiStore';
 import { colors } from '../../theme/tokens';
 import { GardenSectionTabs } from './GardenSectionTabs';
 import { PlantEvolution } from './PlantEvolution';
@@ -73,6 +74,7 @@ export default function PlantDetailsScreen() {
     if (busyRef.current) return;
     if (params.fromAgenda === '1' && router.canGoBack()) {
       router.back();
+      resumeAgenda();
       return;
     }
     if (garden) router.replace({ pathname: '/gardens/[id]', params: { id: garden.id, section: params.gardenSection ?? 'plants' } });

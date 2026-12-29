@@ -7,12 +7,14 @@ import { colors } from '../../theme/tokens';
 const useNativeDriver = Platform.OS !== 'web';
 
 /** Panel that slides from the bottom, with a fixed header, close button and scrollable body. */
-export function BottomSheet({ header, closeLabel, onClose, onBack, children }: {
+export function BottomSheet({ header, closeLabel, onClose, onBack, overlay, children }: {
   header: React.ReactNode;
   closeLabel: string;
   onClose: () => void;
   /** Shows a back button and takes over the Android back gesture. */
   onBack?: () => void;
+  /** Shown above the panel, for messages that the modal would otherwise cover. */
+  overlay?: React.ReactNode;
   /** Receives a dismiss function that runs an action after the closing animation. */
   children: (dismiss: (then?: () => void) => void) => React.ReactNode;
 }) {
@@ -49,6 +51,7 @@ export function BottomSheet({ header, closeLabel, onClose, onBack, children }: {
           </View>
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>{children(dismiss)}</ScrollView>
         </Animated.View>
+        {overlay}
       </KeyboardAvoidingView>
     </Modal>
   );

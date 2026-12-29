@@ -15,7 +15,7 @@ import { colors } from '../../theme/tokens';
 import { usePopOnTrue } from '../../hooks/usePopOnTrue';
 import { claimDailyBonus, useGardensState } from './store';
 import { DAILY_BONUS_POINTS, dailyBonusStatus, pointsForWater, rewardDay } from './rewards';
-import { openProfileSheet } from '../../components/shell/shellUiStore';
+import { openAgendaSheet, openProfileSheet } from '../../components/shell/shellUiStore';
 import { showSuccessToast } from '../../components/shell/successToastStore';
 
 const COLLAPSED_COUNT = 4;
@@ -66,7 +66,7 @@ export function TodaySection({ gardens }: { gardens: GardenDetails[] }) {
           <Text accessibilityLabel={todayLabel(now, 'long')} style={styles.date}>{todayLabel(now, 'short')}</Text>
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel="Ver agenda"
-          onPress={() => router.push('/agenda')} style={({ pressed }) => [styles.agendaLink, pressed && styles.pressed]}>
+          onPress={() => openAgendaSheet()} style={({ pressed }) => [styles.agendaLink, pressed && styles.pressed]}>
           <Ionicons name="calendar-outline" size={16} color={colors.ink} />
           <Text style={styles.agendaLabel}>Ver agenda</Text>
         </Pressable>
@@ -121,7 +121,7 @@ export function TodaySection({ gardens }: { gardens: GardenDetails[] }) {
             </View>
           </View>
           {nextDate ? <Pressable accessibilityRole="button" accessibilityLabel={'Próxima rega, ' + nextLabel + '. Ver na agenda'}
-            onPress={() => router.push({ pathname: '/agenda', params: { date: agendaDay(nextDate) } })}
+            onPress={() => openAgendaSheet({ day: agendaDay(nextDate) })}
             style={({ pressed }) => [styles.nextRow, styles.divider, pressed && styles.pressed]}>
             <Ionicons name="water" size={17} color={colors.water} />
             <Text style={styles.nextTitle}>Próxima rega</Text>

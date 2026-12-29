@@ -34,7 +34,6 @@ type AppHeaderProps = {
 
 const menuItems = [
   { label: 'Meu espaço', icon: 'leaf-outline', route: '/profile' },
-  { label: 'Agenda de cuidados', icon: 'calendar-outline', route: '/agenda' },
   { label: 'Perfil e configurações', icon: 'settings-outline' },
   { label: 'AR · Em breve', icon: 'cube-outline', route: '/preview' },
 ] as const;

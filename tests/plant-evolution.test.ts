@@ -3,7 +3,7 @@ import test from 'node:test';
 import { createGardensStore } from '../src/features/gardens/storeCore';
 import { plantCatalog } from '../src/features/gardens/catalog';
 import { deserializeGardenData, GARDENS_SCHEMA_VERSION } from '../src/features/gardens/persistence';
-import { agendaDay, agendaWeekStart, buildCareAgenda, careStatistics } from '../src/features/gardens/careAgenda';
+import { agendaDay, agendaWeekStart, buildCareAgenda, careStatistics, lastCareBefore } from '../src/features/gardens/careAgenda';
 import { parseGardenAccess } from '../src/features/account/gardenAccess';
 
 async function fixture() {
@@ -118,6 +118,8 @@ test('agenda projects repeated calendar dates across months and recalculates aft
   assert.equal(recalculated[0].state, 'recorded');
   assert.deepEqual(recalculated.filter(entry => entry.state === 'planned').map(entry => entry.day), ['2026-02-03', '2026-02-05', '2026-02-07']);
   assert.equal(careStatistics(store.getSnapshot().gardens, now).water, 1);
+  assert.equal(agendaDay(lastCareBefore(store.getSnapshot().gardens, new Date(2026, 1, 9, 12))!), '2026-02-01');
+  assert.equal(lastCareBefore(store.getSnapshot().gardens, new Date(2026, 1, 1, 12)), undefined);
 });
 
 test('access requires explicit server flags and rejects malformed or negative credit balances', () => {

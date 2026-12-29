@@ -3,15 +3,22 @@ import { useSyncExternalStore } from 'react';
 /** View shown first in the profile panel; null keeps it closed. */
 export type ProfileSheetView = 'profile' | 'account';
 
+/** What the agenda shows when it opens: garden filter, week and selected day, as YYYY-MM-DD. */
+export type AgendaView = { gardenId?: string; week?: string; day?: string };
+
 type ShellUiState = {
   menuOpen: boolean;
   profileSheet: ProfileSheetView | null;
+  agenda: AgendaView | null;
 };
 
 let state: ShellUiState = {
   menuOpen: false,
   profileSheet: null,
+  agenda: null,
 };
+
+let agendaToResume: AgendaView | null = null;
 
 const listeners = new Set<() => void>();
 
@@ -53,6 +60,31 @@ export function openProfileSheet(view: ProfileSheetView = 'profile') {
 
 export function closeProfileSheet() {
   setProfileSheet(null);
+}
+
+function setAgenda(agenda: AgendaView | null) {
+  if (state.agenda === agenda) return;
+  state = { ...state, agenda };
+  emitChange();
+}
+
+/** Opens the care agenda over the current screen. The panel lives in the root layout. */
+export function openAgendaSheet(view: AgendaView = {}) {
+  setAgenda(view);
+}
+
+export function closeAgendaSheet() {
+  setAgenda(null);
+}
+
+/** Kept while a plant opened from the agenda is on screen, so going back returns to the same place. */
+export function rememberAgenda(view: AgendaView) {
+  agendaToResume = view;
+}
+
+export function resumeAgenda() {
+  if (agendaToResume) setAgenda(agendaToResume);
+  agendaToResume = null;
 }
 
 export function useShellUi() {

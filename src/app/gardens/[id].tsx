@@ -4,6 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppHeader } from '../../components/shell/AppHeader';
 import { AppNavbar } from '../../components/shell/AppNavbar';
+import { openAgendaSheet } from '../../components/shell/shellUiStore';
 import { EditIconButton } from '../../components/ui/EditIconButton';
 import { useNavbarVisibilityOnScroll } from '../../hooks/useNavbarVisibilityOnScroll';
 import { GardenIdentityIcon } from '../../features/gardens/icons';
@@ -14,13 +15,12 @@ import { gardenCareCount } from '../../features/gardens/careActivity';
 import { compareWaterUrgency, getWaterStatus } from '../../features/gardens/watering';
 import { useGardenDetails } from '../../features/gardens/store';
 import { colors } from '../../theme/tokens';
-import { CareAgenda } from '../../features/gardens/CareAgendaScreen';
 import { GardenOverview } from '../../features/gardens/GardenOverview';
 import { GardenSectionTabs } from '../../features/gardens/GardenSectionTabs';
 
 /** The search box only earns its space once the list gets long. */
 const SEARCH_FROM = 6;
-const sections = [{ id: 'plants', label: 'Plantas' }, { id: 'agenda', label: 'Agenda' }, { id: 'overview', label: 'Resumo' }] as const;
+const sections = [{ id: 'plants', label: 'Plantas' }, { id: 'overview', label: 'Resumo' }] as const;
 type Section = typeof sections[number]['id'];
 
 
@@ -30,7 +30,7 @@ export default function GardenDetailsScreen() {
   const params = useLocalSearchParams<{ id?: string | string[]; section?: string }>();
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
   const garden = useGardenDetails(id);
-  const [section, setSection] = useState<Section>(() => params.section === 'agenda' || params.section === 'overview' ? params.section : 'plants');
+  const [section, setSection] = useState<Section>(() => params.section === 'overview' ? 'overview' : 'plants');
   const [action, setAction] = useState<GardenManagementAction | null>(null);
   const [query, setQuery] = useState('');
   const plants = useMemo(() => {
@@ -38,6 +38,7 @@ export default function GardenDetailsScreen() {
     return matching.map((plant) => ({ plant, water: getWaterStatus(plant) })).sort((a, b) => compareWaterUrgency(a.water, b.water)).map((item) => item.plant);
   }, [garden, query]);
   const thirsty = garden?.plants.filter((plant) => { const state = getWaterStatus(plant).state; return state === 'due' || state === 'overdue'; }).length ?? 0;
+  const pending = thirsty ? thirsty + (thirsty === 1 ? ' pendência' : ' pendências') : '';
   const careCount = garden ? gardenCareCount(garden) : 0;
   const add = () => { if (garden) router.push({ pathname: '/gardens/[id]/plants/add', params: { id: garden.id } }); };
   return (
@@ -50,16 +51,21 @@ export default function GardenDetailsScreen() {
               <GardenIdentityIcon icon={garden.icon} size={28} color={colors.accent} />
               <View style={styles.summaryCopy}>
                 <Text style={styles.summaryTitle}>{garden.label}</Text>
-                <Text style={styles.caption}>{careCount} {careCount === 1 ? 'cuidado registrado' : 'cuidados registrados'}{thirsty ? ` · ${thirsty} com rega prevista` : ''}</Text>
+                <Text style={styles.caption}>{careCount} {careCount === 1 ? 'cuidado registrado' : 'cuidados registrados'}</Text>
               </View>
               <EditIconButton label="Editar jardim" onPress={() => setAction({ mode: 'edit' })} />
             </View>
+            {garden.plantCount ? <Pressable accessibilityRole="button" accessibilityLabel={'Ver agenda' + (pending ? ', ' + pending : '')} onPress={() => openAgendaSheet({ gardenId: garden.id })} style={({ pressed }) => [styles.agenda, pressed && styles.pressed]}>
+              <Ionicons name="calendar-outline" size={20} color={colors.ink} />
+              <Text style={styles.agendaLabel}>Ver agenda</Text>
+              {pending ? <Text style={styles.agendaCount}>{pending}</Text> : null}
+              <Ionicons name="chevron-forward" size={18} color={colors.ink} />
+            </Pressable> : null}
             <GardenSectionTabs sections={sections} active={section} onChange={next => {
               setSection(next);
               router.setParams({ section: next });
             }} underline />
-            {section === 'agenda' ? <View style={styles.section}><CareAgenda key={garden.id} selectedGardens={[garden]} gardenId={garden.id} /></View>
-              : section === 'overview' ? <View style={styles.section}><GardenOverview garden={garden} /></View>
+            {section === 'overview' ? <View style={styles.section}><GardenOverview garden={garden} /></View>
               : <View style={styles.list}>
               <View style={styles.listHeader}>
                 <View style={styles.listTitle}>
@@ -100,6 +106,9 @@ const styles = StyleSheet.create({
   summary: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 20 },
   summaryCopy: { flex: 1, gap: 6 },
   summaryTitle: { color: colors.ink, fontSize: 17, fontWeight: '600' },
+  agenda: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 8, paddingHorizontal: 16, borderRadius: 16, backgroundColor: colors.surfaceMuted },
+  agendaLabel: { flex: 1, color: colors.ink, fontSize: 15, fontWeight: '700' },
+  agendaCount: { color: colors.textLead, fontSize: 14 },
   section: { marginTop: 18 },
   list: { gap: 10, marginTop: 18 },
   listHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 4 },

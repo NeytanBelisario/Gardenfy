@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 
 import { AppHeader } from '../components/shell/AppHeader';
+import { openAgendaSheet } from '../components/shell/shellUiStore';
 import { AppNavbar } from '../components/shell/AppNavbar';
 import { AchievementsCard } from '../features/gardens/AchievementsCard';
 import { gardenCareCount } from '../features/gardens/careActivity';
@@ -15,16 +16,11 @@ import { colors } from '../theme/tokens';
 
 export default function ProfileScreen() {
   const router = useRouter();
-  const [historyOpen, setHistoryOpen] = useState(false);
   const { gardens, rewards } = useGardensState();
   const points = Math.max(0, pointBalance(rewards));
   const plantsCount = gardens.reduce((total, garden) => total + garden.plantCount, 0);
   const careCount = gardens.reduce((total, garden) => total + gardenCareCount(garden), 0);
   const { current, best } = getStreak(gardens);
-  const history = gardens.flatMap(garden => garden.plants.flatMap(plant => plant.history
-    .filter(entry => entry.kind === 'care')
-    .map(entry => ({ ...entry, plantName: plant.name, gardenId: garden.id, plantId: plant.id }))))
-    .sort((a, b) => b.occurredAt.localeCompare(a.occurredAt)).slice(0, 20);
   const { navbarHidden, handleNavbarScroll } = useNavbarVisibilityOnScroll();
 
   return (
@@ -54,24 +50,15 @@ export default function ProfileScreen() {
 
         <View style={styles.section}>
           <Text accessibilityRole="header" style={styles.sectionTitle}>Sua atividade</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel="Agenda de cuidados" onPress={() => router.push('/agenda')} style={styles.row}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Agenda de cuidados. Previsões e histórico" onPress={() => openAgendaSheet()} style={styles.row}>
             <Ionicons name="calendar-outline" size={24} color={colors.ink} />
-            <Text style={styles.rowText}>Agenda de cuidados</Text>
+            <View style={styles.rowCopy}>
+              <Text style={styles.rowTitle}>Agenda de cuidados</Text>
+              <Text style={styles.text}>Previsões e histórico</Text>
+            </View>
             <Ionicons name="chevron-forward" size={20} color={colors.text} />
           </Pressable>
           <AchievementsCard gardens={gardens} rewards={rewards} />
-          <Pressable accessibilityRole="button" accessibilityLabel="Histórico de cuidados" accessibilityState={{ expanded: historyOpen }} onPress={() => setHistoryOpen(!historyOpen)} style={styles.row}>
-            <Ionicons name="time-outline" size={24} color={colors.ink} />
-            <Text style={styles.rowText}>Histórico de cuidados</Text>
-            <Ionicons name={historyOpen ? 'chevron-up' : 'chevron-forward'} size={20} color={colors.text} />
-          </Pressable>
-          {historyOpen ? <View style={styles.history}>
-            <Text style={styles.text}>{history.length ? 'Últimos cuidados registrados' : 'Seus cuidados aparecem aqui depois da primeira rega ou adubação.'}</Text>
-            {history.map(entry => <Pressable key={`${entry.plantId}-${entry.id}`} accessibilityRole="button" onPress={() => router.push({ pathname: '/gardens/[id]/plants/[plantId]', params: { id: entry.gardenId, plantId: entry.plantId } })} style={styles.historyItem}>
-              <Text style={styles.historyName}>{entry.plantName} · {entry.careType === 'water' ? 'Rega' : 'Adubação'}</Text>
-              <Text style={styles.text}>{new Date(entry.occurredAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</Text>
-            </Pressable>)}
-          </View> : null}
         </View>
       </ScrollView>
       <AppNavbar hidden={navbarHidden} />
@@ -98,8 +85,6 @@ const styles = StyleSheet.create({
   section: { gap: 4 },
   sectionTitle: { color: colors.ink, fontSize: 22, fontWeight: '700', marginBottom: 10 },
   row: { minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: 16, borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: 16 },
-  rowText: { flex: 1, color: colors.ink, fontSize: 17 },
-  history: { paddingVertical: 12, gap: 14 },
-  historyItem: { minHeight: 48, gap: 5 },
-  historyName: { color: colors.ink, fontSize: 15, fontWeight: '600' },
+  rowCopy: { flex: 1, gap: 2 },
+  rowTitle: { color: colors.ink, fontSize: 17 },
 });
