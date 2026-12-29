@@ -4,6 +4,7 @@ Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não a
 
 ## Sessão de 29/12/2026 — Conquistas da 1.5.5
 
+- **Jardins:** `GardenSheet` (aberto por `openGardenSheet`) cria, edita e exclui; `GardenManagementDialog` virou `PlantManagementDialog`, só para plantas. Campos opcionais novos no jardim: `iconCover`, `tone`, `remindersMuted` e `defaultLightSpot`. `expo-image-manipulator` exige nova compilação Android. O npm 11 local retira entradas `peer` do `package-lock.json`; confira o diff antes de commitar.
 - Branch `fix/interface-1.5.5`, criada de `develop` em `2385209`. Manifestos em 1.5.5, `versionCode` 11. Conquistas ganharam cartão e painel em Meu espaço, com resgate de pontos salvo na carteira local ([notas](releases/1.5.5.md)).
 - TypeScript, lint e 160 testes passaram. Fluxo conferido no Chromium. Android físico pendente. O PR #42 altera `store.ts`: ao integrar as duas branches, exportar também `claimAchievement` por `callStore`.
 - Avatar abre `ProfileSheet` (Perfil e configurações), controlado por `openProfileSheet` em `shellUiStore` e montado uma vez no layout raiz, para sobreviver à navegação do retorno do Google. Preferências saíram de Meu espaço.

@@ -282,6 +282,9 @@ Toda ideia nova entra aqui. Depois da análise, ganha versão na linha do tempo.
 
 | Data | Ideia | Status | Versão | Notas |
 |---|---|---|---|---|
+| 29/12/2026 | Criar e editar jardim em painel, com foto de capa, 12 ícones e 6 cores | `em andamento` | 1.5.5 | Substitui a página de criação e a janela de edição |
+| 29/12/2026 | Lembretes de rega ligados ou desligados por jardim | `em andamento` | 1.5.5 | Um único aviso diário. Horário por jardim ficou de fora |
+| 29/12/2026 | Luz padrão do jardim para as próximas plantas | `em andamento` | 1.5.5 | Não altera plantas que já estão no jardim |
 | 29/12/2026 | Conquistas com progresso e resgate de pontos | `em andamento` | 1.5.5 | Cartão e painel em Meu espaço, com pontos únicos por conquista |
 | 29/12/2026 | Painel Perfil e configurações no avatar | `em andamento` | 1.5.5 | Conta, lembretes, privacidade e ajuda. Meu espaço fica com progresso e atividade |
 | 29/12/2026 | Agenda de cuidados em painel único, com histórico e filtro por jardim | `em andamento` | 1.5.5 | Substitui a página, a aba do jardim e o histórico de Meu espaço. Visão mensal fica para o Plus |
@@ -332,6 +335,7 @@ Modelo para uma ideia nova:
 
 - **29/12/2026** — Usuário abriu a 1.5.5 para correções e ajustes de interface, começando por Conquistas. A barra segue a sequência atual, e não a melhor, para não prometer um marco antes da hora.
 
+- **29/12/2026** — Usuário aprovou criar e editar jardim em modal e incluiu, na mesma entrega, lembretes por jardim e luz padrão. Horário de aviso por jardim, ordem dos jardins e clima ficaram para depois.
 - **29/12/2026** — Usuário não gostou da página e da aba exclusivas da agenda. Ela passa a ser um painel único com filtro por jardim e histórico. Mês · Plus sai da interface até existir, e o filtro por jardim deixa de ser benefício pago.
 - **29/12/2026** — Usuário escolheu avisar "conta não encontrada" na recuperação de senha, ciente de que isso revela quais e-mails têm conta. A consulta tem limite por IP e por dia.
 - **29/12/2026** — Usuário achou a tela de conta ruim e pediu um modal com o app ao fundo. O login novo foi antecipado para a 1.5.5, sem esperar o PR #42.
