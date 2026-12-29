@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-import { buildHealthPrompt, HealthError, parseHealthOutput, parseHealthRequest, requestHealth } from '../supabase/functions/analyze-health/core';
+import { buildHealthPrompt, HealthError, parseHealthOutput, parseHealthRequest, requestHealth, withFallback } from '../supabase/functions/analyze-health/core';
 import { parseIdentificationRequest } from '../supabase/functions/identify-plant/core';
 import { buildPointsSync, parseHealthAccess, parseRedeemOutcome } from '../src/features/plant-health/healthAccess';
 import { buildHealthContext, createHealthClient, isHealthAnalysis, PlantHealthError } from '../src/features/plant-health/healthService';
@@ -39,10 +39,28 @@ test('model output outside the contract is rejected', () => {
   assert.equal(parseHealthOutput(basic, 'basic').seekHelp, undefined);
   assert.equal(parseHealthOutput(complete, 'complete').plan?.length, 1);
   assert.throws(() => parseHealthOutput({ usable: false }, 'basic'), fails('unusable-photo'));
-  for (const output of [null, {}, { ...basic, condition: 'healthy' }, { ...basic, issues: [] }, { ...basic, issues: [{ ...issue, likelihood: '90%' }] }, { ...basic, summary: 'a'.repeat(601) }]) {
+  for (const output of [null, {}, { ...basic, condition: 'healthy', issues: [{ ...issue, likelihood: 'likely' }] }, { ...basic, issues: [] }, { ...basic, issues: [{ ...issue, likelihood: '90%' }] }, { ...basic, summary: 'a'.repeat(601) }]) {
     assert.throws(() => parseHealthOutput(output, 'basic'), fails('invalid-response'));
   }
   assert.throws(() => parseHealthOutput(basic, 'complete'), fails('invalid-response'));
+});
+
+test('remarks on a healthy plant are not shown as problems', () => {
+  assert.deepEqual(parseHealthOutput({ ...basic, condition: 'healthy' }, 'basic').issues, []);
+});
+
+test('an overloaded model falls back once, other failures do not', async () => {
+  const attempt = (code: 'unavailable' | 'configuration') => {
+    const used: string[] = [];
+    return { used, result: withFallback(['a', 'b', 'b'], async (model) => { used.push(model); if (model === 'a') throw new HealthError(code, 503); return model; }) };
+  };
+  const busy = attempt('unavailable');
+  assert.equal(await busy.result, 'b');
+  assert.deepEqual(busy.used, ['a', 'b']);
+  const broken = attempt('configuration');
+  await assert.rejects(broken.result, fails('configuration'));
+  assert.deepEqual(broken.used, ['a']);
+  await assert.rejects(withFallback(['a', 'a'], async () => { throw new HealthError('unavailable', 503); }), fails('unavailable'));
 });
 
 test('server payload is accepted by the app and provider failures stay generic', async () => {

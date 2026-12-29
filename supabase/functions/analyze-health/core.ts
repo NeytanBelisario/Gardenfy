@@ -5,7 +5,7 @@ export type HealthKind = 'basic' | 'complete';
 export type HealthErrorCode = 'configuration' | 'invalid-request' | 'image' | 'unusable-photo' | 'invalid-response' | 'rate-limit' | 'unavailable';
 
 export class HealthError extends Error {
-  constructor(public readonly code: HealthErrorCode, public readonly status: number, public readonly retryAfter?: number) {
+  constructor(public readonly code: HealthErrorCode, public readonly status: number, public readonly retryAfter?: number, /** Technical cause for the logs; never holds photo, text or key. */ public readonly reason?: string) {
     super(code);
     this.name = 'HealthError';
   }
@@ -104,10 +104,11 @@ export function buildHealthPrompt(input: Pick<HealthRequest, 'kind' | 'context' 
   return [
     'Avalie o estado aparente da planta nas fotos para uma pessoa leiga. Responda em português do Brasil, com frases curtas.',
     'Isto é uma estimativa visual, não um diagnóstico. Descreva só o que dá para ver; não invente sintomas, medidas nem percentuais.',
-    'usable=false se não houver planta real ou se a foto estiver ruim demais para avaliar. Nesse caso, ignore os outros campos.',
+    'usable=false se nenhuma parte de uma planta real aparecer (por exemplo, só um inseto, um objeto ou um desenho) ou se a foto estiver ruim demais para avaliar. Nesse caso, ignore os outros campos.',
     'condition: "healthy" (sem sinal relevante; issues vazio), "attention" (há sinais a tratar) ou "critical" (risco de perder a planta).',
-    'Folha velha amarelando isolada, variegação, fenestração e marcas antigas cicatrizadas são normais: não trate como problema.',
-    'issues: até 3 causas, da mais para a menos provável. likelihood "likely" só com sinal visível claro; na dúvida, "possible".',
+    'Folha velha amarelando isolada, variegação, fenestração, pontas secas ou cortadas em poucas folhas e marcas antigas cicatrizadas são normais: não trate como problema.',
+    'Use "attention" só se a pessoa precisar agir agora. Se a planta está bem no geral, use "healthy" e, no máximo, cite o detalhe no summary.',
+    'issues: até 3 causas, da mais para a menos provável. Cada uma precisa de um sinal visível na foto; nunca crie uma causa só a partir do ambiente, do local ou das datas informadas. likelihood "likely" só com sinal visível claro; na dúvida, "possible".',
     'Excesso e falta de água podem parecer iguais: use o histórico de rega informado e, sem certeza, peça para conferir o solo com o dedo antes de agir.',
     'evidence: o que você viu na foto. actions: de 1 a 4 passos seguros e simples. Não recomende agrotóxicos nem doses; indique um profissional se for preciso.',
     'seekHelp: quando procurar um profissional. Use texto vazio se não for necessário.',
@@ -144,9 +145,9 @@ export function healthResponseSchema(kind: HealthKind) {
 
 /** Validates the model output; anything outside the contract is rejected, never repaired. */
 export function parseHealthOutput(value: unknown, kind: HealthKind): HealthResult {
-  const invalid = () => new HealthError('invalid-response', 502);
+  const invalid = (reason = 'shape') => new HealthError('invalid-response', 502, undefined, reason);
   const text = (input: unknown, max = 600) => {
-    if (typeof input !== 'string' || !input.trim() || input.length > max) throw invalid();
+    if (typeof input !== 'string' || !input.trim() || input.length > max) throw invalid('text');
     return input.trim();
   };
   const data = value as Record<string, unknown> | null;
@@ -157,8 +158,11 @@ export function parseHealthOutput(value: unknown, kind: HealthKind): HealthResul
     if (!oneOf(issueCategories, item?.category) || !oneOf(likelihoods, item.likelihood) || !Array.isArray(item.actions) || item.actions.length < 1 || item.actions.length > 4) throw invalid();
     return { category: item.category, title: text(item.title, 120), likelihood: item.likelihood, evidence: text(item.evidence), actions: item.actions.map((action: unknown) => text(action, 400)) };
   });
-  if ((data.condition === 'healthy') !== (issues.length === 0)) throw invalid();
-  const result: HealthResult = { condition: data.condition, summary: text(data.summary), issues };
+  const healthy = data.condition === 'healthy';
+  // A healthy plant with a clear problem, or a sick one without any, contradicts itself.
+  if (healthy ? issues.some((issue) => issue.likelihood === 'likely') : !issues.length) throw invalid('contradiction');
+  // Remarks on a healthy plant are not problems, so they are not shown as such.
+  const result: HealthResult = { condition: data.condition, summary: text(data.summary), issues: healthy ? [] : issues };
   if (typeof data.seekHelp === 'string' && data.seekHelp.trim()) result.seekHelp = text(data.seekHelp);
   if (kind === 'complete') {
     if (!oneOf(evolutions, data.evolutionTrend) || !Array.isArray(data.plan) || data.plan.length < 1 || data.plan.length > 6) throw invalid();
@@ -178,9 +182,9 @@ function toBase64(bytes: Uint8Array) {
 }
 
 function mapStatus(status: number) {
-  if ([400, 401, 402, 403, 404].includes(status)) return new HealthError('configuration', 500);
-  if (status === 429) return new HealthError('rate-limit', 429);
-  return new HealthError('unavailable', 503);
+  if ([400, 401, 402, 403, 404].includes(status)) return new HealthError('configuration', 500, undefined, `provider ${status}`);
+  if (status === 429) return new HealthError('rate-limit', 429, undefined, 'provider 429');
+  return new HealthError('unavailable', 503, undefined, `provider ${status}`);
 }
 
 export async function requestHealth(input: HealthRequest, apiKey: string, model: string, signal: AbortSignal, previous?: PreviousHealth, request: typeof fetch = fetch, now = () => new Date()): Promise<HealthPayload> {
@@ -194,7 +198,8 @@ export async function requestHealth(input: HealthRequest, apiKey: string, model:
           ...input.photos.map((photo) => ({ inlineData: { mimeType: photo.mimeType, data: toBase64(photo.bytes) } })),
           { text: buildHealthPrompt(input, previous) },
         ] }],
-        generationConfig: { temperature: 0, responseMimeType: 'application/json', responseSchema: healthResponseSchema(input.kind) },
+        // The default level of the complete model took longer than the request limit.
+        generationConfig: { temperature: 0, thinkingConfig: { thinkingLevel: 'low' }, responseMimeType: 'application/json', responseSchema: healthResponseSchema(input.kind) },
       }),
       signal,
     });
@@ -204,9 +209,21 @@ export async function requestHealth(input: HealthRequest, apiKey: string, model:
     output = JSON.parse(Array.isArray(parts) ? parts.map((part) => typeof part?.text === 'string' && !part.thought ? part.text : '').join('') : '');
   } catch (error) {
     if (error instanceof HealthError) throw error;
-    if (error instanceof SyntaxError) throw new HealthError('invalid-response', 502);
+    if (error instanceof SyntaxError) throw new HealthError('invalid-response', 502, undefined, 'json');
     // Never propagate the key, provider body or photo to the caller/logs.
-    throw new HealthError('unavailable', 503);
+    throw new HealthError('unavailable', 503, undefined, signal.aborted ? 'timeout' : 'network');
   }
   return { ...parseHealthOutput(output, input.kind), requestId: input.requestId, kind: input.kind, source: 'ai', model, generatedAt: now().toISOString() };
+}
+
+/** Tries the next model when one is overloaded or slow, so a paid analysis does not depend on a single one. */
+export async function withFallback<T>(models: string[], run: (model: string) => Promise<T>, onFailure: (model: string, error: HealthError) => void = () => {}): Promise<T> {
+  const queue = [...new Set(models)];
+  for (let index = 0; ; index++) {
+    try { return await run(queue[index]); } catch (error) {
+      if (!(error instanceof HealthError)) throw error;
+      onFailure(queue[index], error);
+      if (index === queue.length - 1 || !['unavailable', 'rate-limit'].includes(error.code)) throw error;
+    }
+  }
 }

@@ -3,7 +3,7 @@ import { withSupabase } from '@supabase/server';
 import { consumeQuota, createAdminClient } from '../_shared/quota.ts';
 import { FunctionError } from '../_shared/core.ts';
 import { parseIdentificationRequest } from '../identify-plant/core.ts';
-import { DEFAULT_BASIC_MODEL, DEFAULT_COMPLETE_MODEL, HealthError, MAX_HEALTH_BASE64, parseHealthRequest, requestHealth, type PreviousHealth } from './core.ts';
+import { DEFAULT_BASIC_MODEL, DEFAULT_COMPLETE_MODEL, HealthError, MAX_HEALTH_BASE64, parseHealthRequest, requestHealth, withFallback, type PreviousHealth } from './core.ts';
 
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'apikey, authorization, content-type, x-client-info', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const json = (body: unknown, status = 200, headers: Record<string, string> = {}) => Response.json(body, { status, headers: { ...cors, ...headers } });
@@ -46,10 +46,12 @@ const analyze = withSupabase({ auth: 'publishable' }, async (request) => {
       previous = data?.result as PreviousHealth | undefined;
     }
 
-    const model = input.kind === 'basic'
-      ? Deno.env.get('GEMINI_HEALTH_MODEL')?.trim() || DEFAULT_BASIC_MODEL
-      : Deno.env.get('GEMINI_HEALTH_COMPLETE_MODEL')?.trim() || DEFAULT_COMPLETE_MODEL;
-    const payload = await requestHealth(input, apiKey, model, AbortSignal.any([request.signal, AbortSignal.timeout(50_000)]), previous);
+    const basicModel = Deno.env.get('GEMINI_HEALTH_MODEL')?.trim() || DEFAULT_BASIC_MODEL;
+    const models = input.kind === 'basic' ? [basicModel] : [Deno.env.get('GEMINI_HEALTH_COMPLETE_MODEL')?.trim() || DEFAULT_COMPLETE_MODEL, basicModel];
+    const payload = await withFallback(models, (model) => {
+      if (request.signal.aborted) throw new HealthError('invalid-request', 400, undefined, 'cancelled');
+      return requestHealth(input, apiKey, model, AbortSignal.any([request.signal, AbortSignal.timeout(38_000)]), previous);
+    }, (model, error) => console.error('health model failed', model, error.code, error.reason));
     const saved = await admin.rpc('finish_health_analysis', { p_user_id: userId, p_id: input.requestId, p_result: payload });
     // The answer is still delivered; the reservation expires by itself and is refunded.
     if (saved.error) console.error('health result not saved');

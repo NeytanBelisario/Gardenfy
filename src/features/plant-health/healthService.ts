@@ -82,7 +82,7 @@ type Options = {
   timeoutMs?: number;
 };
 
-export function createHealthClient({ url, publishableKey, getAccessToken, request = fetch, timeoutMs = 60_000 }: Options) {
+export function createHealthClient({ url, publishableKey, getAccessToken, request = fetch, timeoutMs = 90_000 }: Options) {
   return async (input: HealthRequest, signal?: AbortSignal): Promise<HealthAnalysis> => {
     if (!url || !publishableKey) throw new PlantHealthError('configuration');
     if (signal?.aborted) throw new PlantHealthError('cancelled');
