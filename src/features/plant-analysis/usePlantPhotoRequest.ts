@@ -27,7 +27,7 @@ export function usePlantPhotoRequest<T>(request: (photo: AnalysisPhoto, signal?:
     return () => { mounted.current = false; controller.current?.abort(); };
   }, []);
 
-  const run = async (source?: PhotoSource) => {
+  const run = async (source?: PhotoSource): Promise<'cancelled' | undefined> => {
     if (busy.current) return;
     busy.current = true;
     setError(null); setNotice(null);
@@ -39,7 +39,7 @@ export function usePlantPhotoRequest<T>(request: (photo: AnalysisPhoto, signal?:
       const photo = source ? await selectAnalysisPhoto(plantPhotoPicker, source) : retryPhoto;
       if (!mounted.current) return;
       if (abort.signal.aborted) throw new PlantAnalysisError('cancelled');
-      if (!photo) { setNotice('Seleção cancelada. Nenhuma alteração foi salva.'); return; }
+      if (!photo) { setNotice('Seleção cancelada. Nenhuma alteração foi salva.'); return 'cancelled'; }
       setDraft(null);
       setRetryPhoto(photo);
       setPhase('analyzing');

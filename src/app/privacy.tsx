@@ -26,7 +26,7 @@ const sections: Section[] = [
     icon: 'cloud-upload-outline',
     title: 'Sai do aparelho só quando você usa',
     items: [
-      'Identificar por foto: a foto vai ao Pl@ntNet, sem localização e outros dados gravados na imagem. O servidor do Gardenfy não guarda a foto.',
+      'Escanear planta: a foto vai ao Pl@ntNet, sem localização e outros dados gravados na imagem. O servidor do Gardenfy não guarda a foto.',
       'Estimativa da IA: só o nome da espécie vai ao Gemini (Google), quando ela não tem ficha no app. A resposta fica salva por espécie, sem ligação com você.',
       'Conta opcional: o Supabase Auth recebe seu nome de usuário, e-mail e senha para autenticar. Você pode excluir a conta em Dados da conta.',
       'Entrar com Google: se você escolher essa opção, o Supabase Auth recebe o nome e o e-mail da conta Google.',

@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Image, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -14,6 +14,7 @@ import type { PhotoSource } from '../plant-analysis/photoSelection';
 import { acceptPhotoNotice, usePhotoNotice } from '../privacy/photoNotice';
 import { PhotoNoticeDialog } from '../privacy/PhotoNoticeDialog';
 import { identificationErrorMessage, identifyPlantPhoto } from './identificationService';
+import { takePhotoLaunch } from './photoLaunch';
 import type { PlantCandidate } from './types';
 import { colors } from '../../theme/tokens';
 
@@ -39,6 +40,11 @@ function IdentificationView({ mode, id, plantId }: { mode: Mode; id?: string; pl
   const [noticeFor, setNoticeFor] = useState<PhotoSource>();
   // A primeira foto passa pelo aviso de privacidade; depois do aceite, segue direto.
   const choosePhoto = (source: PhotoSource) => { if (photoNotice.accepted) flow.select(source); else setNoticeFor(source); };
+  // Opened from Adicionar plantas: goes straight to the photo, and giving up returns there.
+  const [launchSource] = useState(takePhotoLaunch);
+  const launchStarted = useRef(false);
+  const noticeSource = noticeFor ?? (photoNotice.loaded && !photoNotice.accepted ? launchSource : undefined);
+  const launch = async (source: PhotoSource) => { if (await flow.select(source) === 'cancelled') back(); };
   const scroll = useRef<ScrollView>(null);
   const lastScrolledDraft = useRef<typeof flow.draft>(null);
   const [review, setReview] = useState<{ candidates: PlantCandidate[]; index: number; name: string }>();
@@ -50,6 +56,11 @@ function IdentificationView({ mode, id, plantId }: { mode: Mode; id?: string; pl
   const profile = candidate ? findPlantCareProfile(candidate.scientificName) : undefined;
   const available = !!garden && (mode !== 'update' || !!plant);
   const back = () => { if (!busy) { if (router.canGoBack()) router.back(); else router.replace('/'); } };
+  useEffect(() => {
+    if (!launchSource || !photoNotice.accepted || launchStarted.current) return;
+    launchStarted.current = true;
+    void launch(launchSource);
+  });
   const catalog = () => { if (garden) router.push({ pathname: '/gardens/[id]/plants/add', params: { id: garden.id } }); };
   const save = () => {
     if (!garden || !flow.draft || !candidate) return;
@@ -67,7 +78,7 @@ function IdentificationView({ mode, id, plantId }: { mode: Mode; id?: string; pl
       <AppHeader title="Identificar planta" mode={mode === 'general' ? 'menu' : 'back'} onPressLeading={back} />
       <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.content, { paddingBottom: mode === 'general' ? 140 + insets.bottom : 32 + insets.bottom }]}>
         <View style={styles.hero}>
-          <Text accessibilityRole="header" style={styles.title}>Qual é a sua planta?</Text>
+          <Text accessibilityRole="header" style={styles.title}>Escaneie sua planta</Text>
           <Text style={styles.heroText}>Escolha uma foto nítida de uma folha ou flor. Enviamos a imagem ao Pl@ntNet e você confirma a espécie antes de salvar.</Text>
         </View>
         {mode === 'general' && gardens.length > 1 ? (
@@ -82,7 +93,7 @@ function IdentificationView({ mode, id, plantId }: { mode: Mode; id?: string; pl
           <>
             <Text style={styles.caption}>{plant ? `Atualizar identificação de ${plant.name}` : `Adicionar em ${garden.name}`}</Text>
             <View style={styles.actions}>
-              <Pressable accessibilityRole="button" accessibilityLabel="Tirar foto" disabled={busy} accessibilityState={{ disabled: busy }} onPress={() => choosePhoto('camera')} style={[styles.primary, busy && styles.disabled]}><Ionicons name="camera-outline" size={22} color={colors.onInk} /><Text style={styles.primaryText}>Tirar foto</Text></Pressable>
+              <Pressable accessibilityRole="button" accessibilityLabel="Escanear planta com a câmera" disabled={busy} accessibilityState={{ disabled: busy }} onPress={() => choosePhoto('camera')} style={[styles.primary, busy && styles.disabled]}><Ionicons name="camera-outline" size={22} color={colors.onInk} /><Text style={styles.primaryText}>Escanear planta</Text></Pressable>
               <Pressable accessibilityRole="button" accessibilityLabel="Escolher foto da galeria" disabled={busy} accessibilityState={{ disabled: busy }} onPress={() => choosePhoto('gallery')} style={[styles.secondary, busy && styles.disabled]}><Ionicons name="images-outline" size={22} color={colors.ink} /><Text style={styles.label}>Galeria</Text></Pressable>
             </View>
             {busy ? <View style={styles.loading}><ActivityIndicator color={colors.accent} /><Text accessibilityLiveRegion="polite" style={styles.text}>{flow.phase === 'saving' ? 'Guardando sua planta...' : flow.phase === 'selecting' ? 'Escolhendo foto...' : 'Buscando espécies parecidas...'}</Text></View> : null}
@@ -126,7 +137,7 @@ function IdentificationView({ mode, id, plantId }: { mode: Mode; id?: string; pl
         </Pressable>
       </ScrollView>
       </KeyboardAvoidingView>
-      {noticeFor ? <PhotoNoticeDialog onCancel={() => setNoticeFor(undefined)} onAccept={() => { const source = noticeFor; setNoticeFor(undefined); acceptPhotoNotice(); flow.select(source); }} /> : null}
+      {noticeSource ? <PhotoNoticeDialog onCancel={() => { if (noticeFor) setNoticeFor(undefined); else back(); }} onAccept={() => { acceptPhotoNotice(); if (noticeFor) { setNoticeFor(undefined); void flow.select(noticeFor); } }} /> : null}
       {mode === 'general' ? <AppNavbar /> : null}
     </View>
   );

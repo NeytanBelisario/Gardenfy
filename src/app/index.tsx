@@ -76,7 +76,7 @@ export default function HomeScreen() {
             <Pressable accessibilityRole="button" accessibilityLabel="Criar meu primeiro jardim" onPress={() => openGardenSheet()} style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}>
               <Ionicons name="add" size={22} color={colors.onInk} /><Text style={styles.primaryButtonText}>Criar primeiro jardim</Text>
             </Pressable>
-            <Pressable accessibilityRole="button" onPress={() => router.push('/scan')} style={styles.secondaryButton}><Text style={styles.secondaryButtonText}>Identificar por foto</Text><Ionicons name="arrow-forward" size={18} color={colors.ink} /></Pressable>
+            <Pressable accessibilityRole="button" onPress={() => router.push('/scan')} style={styles.secondaryButton}><Text style={styles.secondaryButtonText}>Escanear planta</Text><Ionicons name="arrow-forward" size={18} color={colors.ink} /></Pressable>
           </View>
         </View>}
       </ScrollView>

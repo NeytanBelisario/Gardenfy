@@ -107,8 +107,8 @@ export type PlantCatalogItem = {
   categoryLabel: string;
   category: PlantCatalogCategory;
   imageUrl: string;
-  featured?: boolean;
-  compact?: boolean;
+  /** Other names people search for. */
+  aliases?: string[];
 };
 
 export type GardenAlert = {
