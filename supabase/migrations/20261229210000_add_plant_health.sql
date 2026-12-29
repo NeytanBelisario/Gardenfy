@@ -52,6 +52,7 @@ begin
 end;
 $$;
 
+-- Without an account it only tells if the feature is on and what the monthly limits are.
 create function public.get_health_access()
 returns table (enabled boolean, free_remaining integer, credits integer, points integer,
   points_per_credit integer, redeems_remaining integer, renews_at timestamptz)
@@ -68,7 +69,7 @@ as $$
       where p.user_id = auth.uid() and p.kind = 'redeem' and p.created_at >= public.garden_month_start())),
     (public.garden_month_start() at time zone 'America/Sao_Paulo' + interval '1 month') at time zone 'America/Sao_Paulo'
   from public.garden_analysis_settings s
-  where s.singleton and auth.uid() is not null;
+  where s.singleton;
 $$;
 
 -- Adds what the device wallet has and the server does not. Repeating a call never adds twice.
@@ -253,3 +254,4 @@ grant execute on function public.get_health_access(), public.sync_points(jsonb, 
 grant execute on function public.garden_month_start(), public.lock_garden_access(uuid),
   public.begin_health_analysis(uuid, uuid, text, text), public.finish_health_analysis(uuid, uuid, jsonb),
   public.cancel_health_analysis(uuid, uuid) to service_role;
+grant execute on function public.get_health_access() to anon;

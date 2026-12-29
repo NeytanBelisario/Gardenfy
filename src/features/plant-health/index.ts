@@ -19,7 +19,8 @@ export const analyzePlantHealth = createHealthClient({
 async function call(name: string, args?: Record<string, unknown>) {
   if (!accountClient) throw new PlantHealthError('configuration');
   const { data, error } = await accountClient.rpc(name, args);
-  if (error) throw new PlantHealthError(error.code === '28000' || error.code === '42501' ? 'sign-in-required' : 'unavailable');
+  // PGRST202: the server does not have this function yet.
+  if (error) throw new PlantHealthError(error.code === 'PGRST202' ? 'disabled' : error.code === '28000' || error.code === '42501' ? 'sign-in-required' : 'unavailable');
   return data as unknown;
 }
 
@@ -45,6 +46,17 @@ export async function listHealthAnalyses(plantRef?: string): Promise<HealthAnaly
   const { data, error } = await query.order('created_at', { ascending: false }).limit(50);
   if (error) throw new PlantHealthError('unavailable');
   return data.map((row) => row.result as unknown).filter(isHealthAnalysis);
+}
+
+/** Last analysis of each plant, by plant id. */
+export async function listLatestHealth(): Promise<Record<string, HealthAnalysis>> {
+  if (!accountClient) throw new PlantHealthError('configuration');
+  const { data, error } = await accountClient.from('health_analyses').select('plant_ref, result').eq('status', 'done').not('result', 'is', null)
+    .not('plant_ref', 'is', null).order('created_at', { ascending: false }).limit(500);
+  if (error) throw new PlantHealthError(error.code === 'PGRST205' ? 'disabled' : 'unavailable');
+  const latest: Record<string, HealthAnalysis> = {};
+  for (const row of data) if (!(row.plant_ref in latest) && isHealthAnalysis(row.result)) latest[row.plant_ref] = row.result;
+  return latest;
 }
 
 /** Erases the saved answer. It does not give the scan or the credit back. */
