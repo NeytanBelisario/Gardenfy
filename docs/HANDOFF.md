@@ -6,7 +6,7 @@ Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não a
 
 - 1.5.5 integrada em `develop` pelo PR #43. Branch `feat/add-plants-1.5.6`, criada de `develop` em `c2c3bfa`. Manifestos em 1.5.6, `versionCode` 12.
 - `ScanPlantCard` abre Adicionar plantas. `launchPhotoOnOpen` pede à tela de identificação que inicie a câmera ou a galeria ao abrir, sem usar a URL.
-- Sem PR aberto. Câmera e galeria pendentes de teste no Android ([notas](releases/1.5.6.md)).
+- PR #44 para `develop`. Recompensas sem itens: `redeemed` continua no formato salvo, sempre vazio. Câmera e galeria pendentes de teste no Android ([notas](releases/1.5.6.md)).
 
 ## Sessão de 29/12/2026 — Conquistas da 1.5.5
 
