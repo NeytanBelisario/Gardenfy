@@ -2,6 +2,12 @@
 
 Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não armazene credenciais ou configurações privadas.
 
+## Sessão de 29/12/2026 — APK da 1.6.0
+
+- A pedido do usuário, [build EAS `73c921d1`](https://expo.dev/accounts/ydiony/projects/Gardenfy/builds/73c921d1-3663-4c61-81ba-01a73bb1f662) gerado de `4bb6134`, perfil `production`, versão 1.6.0 e `versionCode` 13. APK com 102.114.366 bytes, SHA-256 `a2e4684ff3bf2da7a6270393eaae4de17513be4d0511b87dcbea72a1bbb92b57`, cópia local em `%LOCALAPPDATA%/Gardenfy/builds/Gardenfy-1.6.0-4bb6134.apk`. Pacote, versão, Supabase e certificado conferidos, com a mesma assinatura do APK 1.5.4. **Instalação e uso no aparelho ainda não testados.**
+- [PR #45](https://github.com/NeytanBelisario/Gardenfy/pull/45) pronto para revisão, sem integração. O usuário valida no aparelho e os ajustes vêm depois.
+- **Cuidado ao atualizar do APK 1.5.4:** ele inclui o PR #42, que move os jardins de quem entra na conta para `@gardenfy/gardens:account:<id>`. A 1.6.0 lê só `@gardenfy/gardens`, então esses jardins aparecem vazios, sem serem apagados. Não desinstalar o app. A solução é integrar o PR #42 e gerar outro APK.
+
 ## Sessão de 29/12/2026 — Teste real da Saúde (1.6.0)
 
 - **Análise ligada em produção** (`enabled = true`), com autorização do usuário. Só aparece em versões do app com as telas novas, ainda não lançadas.
