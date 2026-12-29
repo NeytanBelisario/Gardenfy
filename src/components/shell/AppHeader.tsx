@@ -235,7 +235,7 @@ export function AppHeader({
             ]}
           >
             <View style={styles.drawerHeading}>
-              <View style={rewards.redeemed.includes('foliage') ? styles.foliageFrame : undefined}><AccountAvatar size={52} /></View>
+              <AccountAvatar size={52} />
               <Text accessibilityRole="header" style={styles.drawerHeadingText}>Gardenfy</Text>
               <Pressable accessibilityRole="button" accessibilityLabel="Fechar menu" onPress={handleCloseMenu} style={styles.headerIconButton}>
                 <Ionicons name="close" size={30} color={COLORS.primary} />
@@ -357,7 +357,6 @@ const styles = StyleSheet.create({
   drawerContent: { gap: 18 },
   walletItem: { backgroundColor: colors.surfaceMuted, borderRadius: 16, paddingHorizontal: 12 },
   pointsBadge: { backgroundColor: colors.ink, color: colors.onInk, borderRadius: 20, paddingVertical: 7, paddingHorizontal: 16, fontWeight: '800', fontSize: 18 },
-  foliageFrame: { borderWidth: 3, borderColor: colors.accentStrong, borderRadius: 32, padding: 2 },
   header: {
     backgroundColor: 'rgba(251, 249, 245, 0.76)',
     paddingHorizontal: 18,

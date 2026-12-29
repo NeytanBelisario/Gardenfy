@@ -29,7 +29,6 @@ export const colors = {
   leafTint: '#e6f0e1',
   terracotta: '#a45036',
   clayTint: '#f8e6df',
-  greenhouse: '#31583d',
   ai: '#5b3f86',
   aiTint: '#efe8f7',
   onInk: '#ffffff',

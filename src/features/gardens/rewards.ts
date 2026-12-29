@@ -5,12 +5,6 @@ export const WATER_POINTS = 2;
 export const DAILY_BONUS_POINTS = 5;
 export const DAILY_WATER_LIMIT = 5;
 
-export const rewardCatalog = [
-  { id: 'terracotta', name: 'Vaso terracota', cost: 30, icon: 'color-palette-outline', description: 'Borda terracota nas fotos das suas plantas.' },
-  { id: 'foliage', name: 'Moldura Folhagem', cost: 55, icon: 'leaf-outline', description: 'Moldura verde no avatar do seu perfil.' },
-  { id: 'greenhouse', name: 'Tema Estufa', cost: 90, icon: 'home-outline', description: 'Novo tom de verde no painel dos seus jardins.' },
-] as const;
-
 export const achievementCatalog = [
   { id: 'first-garden', title: 'Primeiro jardim', hint: 'Crie um jardim', points: 5 },
   { id: 'first-plant', title: 'Primeira planta', hint: 'Adicione uma planta', points: 5 },
@@ -21,9 +15,9 @@ export const achievementCatalog = [
 ] as const;
 
 export type AchievementId = typeof achievementCatalog[number]['id'];
-export type RewardId = typeof rewardCatalog[number]['id'];
 export type WaterReward = { day: string; gardenId: string; plantId: string; recordId: string };
-export type Rewards = { water: WaterReward[]; bonuses: string[]; redeemed: RewardId[]; achievements: AchievementId[] };
+/** `redeemed` is empty while there is nothing to redeem; it stays in the format so older versions can read the wallet. */
+export type Rewards = { water: WaterReward[]; bonuses: string[]; redeemed: string[]; achievements: AchievementId[] };
 
 export function emptyRewards(): Rewards {
   return { water: [], bonuses: [], redeemed: [], achievements: [] };
@@ -47,9 +41,8 @@ export function dailyBonusStatus(rewards: Rewards, gardens: GardenDetails[], now
 }
 
 export function pointBalance(rewards: Rewards) {
-  const spent = rewardCatalog.reduce((total, reward) => total + (rewards.redeemed.includes(reward.id) ? reward.cost : 0), 0);
   const achieved = achievementCatalog.reduce((total, item) => total + (rewards.achievements.includes(item.id) ? item.points : 0), 0);
-  return rewards.water.length * WATER_POINTS + rewards.bonuses.length * DAILY_BONUS_POINTS + achieved - spent;
+  return rewards.water.length * WATER_POINTS + rewards.bonuses.length * DAILY_BONUS_POINTS + achieved;
 }
 
 export function correctWaterReward(rewards: Rewards, recordId: string, occurredAt: string, gardens: GardenDetails[], now = new Date()) {

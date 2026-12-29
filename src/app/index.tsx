@@ -36,7 +36,7 @@ function GardenCard({ garden, twoColumns }: { garden: GardenDetails; twoColumns:
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { gardens, rewards } = useGardensState();
+  const { gardens } = useGardensState();
   const { session } = useAccount();
   const { name } = accountPresentation(session?.user);
   const { width, fontScale } = useWindowDimensions();
@@ -51,7 +51,7 @@ export default function HomeScreen() {
       <ScrollView showsVerticalScrollIndicator={false} scrollEventThrottle={16}
         onScroll={event => handleNavbarScroll(event.nativeEvent.contentOffset.y)} contentContainerStyle={styles.content}>
         {gardens.length ? <>
-          <View style={[styles.greeting, rewards.redeemed.includes('greenhouse') && styles.greenhouse]}>
+          <View style={styles.greeting}>
             <Text accessibilityRole="header" style={styles.greetingTitle}>{greeting}{session && name !== 'Meu perfil' ? ', ' + name.split(' ')[0] : ''}</Text>
             {streak.trackedPlants ? <Pressable accessibilityRole="button" accessibilityLabel={'Sequência: ' + describeStreak(streak.current) + '. Ver detalhes'} onPress={() => setStreakOpen(true)} style={styles.streak}>
               <Ionicons name="leaf-outline" size={18} color={colors.accent} />
@@ -99,7 +99,6 @@ const styles = StyleSheet.create({
   secondaryButton: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   secondaryButtonText: { color: colors.ink, fontSize: 15, fontWeight: '600' },
   greeting: { gap: 8 },
-  greenhouse: { padding: 18, borderRadius: 20, backgroundColor: colors.leafTint, borderLeftWidth: 4, borderLeftColor: colors.greenhouse },
   greetingTitle: { color: colors.ink, fontSize: 27, fontWeight: '700', letterSpacing: -0.6 },
   streak: { alignSelf: 'flex-start', minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8 },
   streakText: { flexShrink: 1, color: colors.text, fontSize: 14 },

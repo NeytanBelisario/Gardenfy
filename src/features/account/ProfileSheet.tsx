@@ -8,7 +8,6 @@ import { showSuccessToast } from '../../components/shell/successToastStore';
 import { BottomSheet } from '../../components/ui/BottomSheet';
 import { Button } from '../../components/ui/Button';
 import { colors } from '../../theme/tokens';
-import { useGardensState } from '../gardens/store';
 import { RemindersCard } from '../reminders/RemindersCard';
 import { AccountAvatar } from './AccountAvatar';
 import { AccountDeletion, AccountDetails, AccountForm, AccountNoticeText, accountTitles } from './AccountForms';
@@ -43,7 +42,6 @@ function ProfileSheet({ initial }: { initial: SheetView }) {
   const router = useRouter();
   const pathname = usePathname();
   const { session, loading } = useAccount();
-  const { rewards } = useGardensState();
   const flow = useAccountFlow();
   const [requested, setRequested] = useState<SheetView>(initial);
   const { name } = accountPresentation(session?.user);
@@ -69,7 +67,7 @@ function ProfileSheet({ initial }: { initial: SheetView }) {
       : view === 'details' ? <AccountDetails flow={flow} onDelete={() => show('delete')} />
       : view === 'delete' ? <AccountDeletion flow={flow} onCancel={() => show('details')} /> : <>
       <View style={styles.identity}>
-        <View style={rewards.redeemed.includes('foliage') && styles.foliageFrame}><AccountAvatar size={60} /></View>
+        <AccountAvatar size={60} />
         <View style={styles.copy}>
           <Text style={styles.name} numberOfLines={2}>{loading ? 'Carregando conta…' : session ? name : 'Você está sem conta'}</Text>
           {!loading ? <Text style={styles.caption} numberOfLines={2}>{session ? session.user.email ?? 'Conta conectada' : 'A conta é opcional.'}</Text> : null}
@@ -101,7 +99,6 @@ function ProfileSheet({ initial }: { initial: SheetView }) {
 const styles = StyleSheet.create({
   title: { flex: 1, color: colors.ink, fontSize: 22, fontWeight: '800', letterSpacing: -0.3 },
   identity: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  foliageFrame: { borderWidth: 3, borderColor: colors.accentStrong, borderRadius: 36, padding: 2 },
   copy: { flex: 1, gap: 3 },
   name: { color: colors.ink, fontSize: 18, fontWeight: '700' },
   caption: { color: colors.text, fontSize: 13, lineHeight: 19 },
