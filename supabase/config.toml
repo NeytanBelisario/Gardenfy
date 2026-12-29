@@ -431,3 +431,9 @@ enabled = true
 verify_jwt = false
 import_map = "./functions/estimate-care/deno.json"
 entrypoint = "./functions/estimate-care/index.ts"
+
+[functions.analyze-health]
+enabled = true
+verify_jwt = false
+import_map = "./functions/analyze-health/deno.json"
+entrypoint = "./functions/analyze-health/index.ts"
