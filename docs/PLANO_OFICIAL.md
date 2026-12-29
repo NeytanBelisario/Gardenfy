@@ -51,8 +51,8 @@ Regras complementares:
 | **1.5.1** | Meu espaço, foto Google e refinamento visual da rotina | ajuste visual aprovado e integrado em `develop` pelo PR #38 ([notas](releases/1.5.1.md)) | P |
 | **1.5.2** | Evolução da planta, agenda e visão geral | escopo local aprovado e integrado pelo PR #39. IA e créditos seguem em definição ([notas](releases/1.5.2.md)) | M |
 | **1.5.3** | Agenda de cuidados | integrada pelo PR #40 ([notas](releases/1.5.3.md)) | P |
-| **1.5.4** | Rotina, agenda e evolução | revisão visual aprovada. Integração pelo PR #41 pendente ([notas](releases/1.5.4.md)) | P |
-| **1.5.5** | Correções e ajustes de interface | `em andamento` ([notas](releases/1.5.5.md)) | P |
+| **1.5.4** | Rotina, agenda e evolução | integrada pelo PR #41 ([notas](releases/1.5.4.md)) | P |
+| **1.5.5** | Correções e ajustes de interface | integrada pelo PR #43 ([notas](releases/1.5.5.md)) | P |
 | **1.6.0** | Saúde da planta (análise por foto) | `planejada (1.6.0)` | G |
 | **2.0.0** | Lançamento na Play Store + Gardenfy Plus (planos pagos, teste grátis) | `planejada (2.0.0)` | G |
 | **2.1.0** | Ranks e ligas | `planejada (2.1.0)` | M |
@@ -335,6 +335,7 @@ Modelo para uma ideia nova:
 
 - **29/12/2026** — Usuário abriu a 1.5.5 para correções e ajustes de interface, começando por Conquistas. A barra segue a sequência atual, e não a melhor, para não prometer um marco antes da hora.
 
+- **29/12/2026** — Usuário encerrou a 1.5.5 e pediu a integração em `develop` pelo PR #43. A tela Adicionar plantas fica para a 1.5.6.
 - **29/12/2026** — Usuário aprovou criar e editar jardim em modal e incluiu, na mesma entrega, lembretes por jardim e luz padrão. Horário de aviso por jardim, ordem dos jardins e clima ficaram para depois.
 - **29/12/2026** — Usuário não gostou da página e da aba exclusivas da agenda. Ela passa a ser um painel único com filtro por jardim e histórico. Mês · Plus sai da interface até existir, e o filtro por jardim deixa de ser benefício pago.
 - **29/12/2026** — Usuário escolheu avisar "conta não encontrada" na recuperação de senha, ciente de que isso revela quais e-mails têm conta. A consulta tem limite por IP e por dia.
