@@ -82,7 +82,7 @@ function ProfileSheet({ initial }: { initial: SheetView }) {
       <View>
         <Text accessibilityRole="header" style={styles.heading}>Preferências</Text>
         <RemindersCard inline />
-        <Row icon="shield-checkmark-outline" label="Dados e privacidade" onPress={() => dismiss(() => router.push('/privacy'))} />
+        <Row icon="shield-checkmark-outline" label="Dados e privacidade" onPress={() => dismiss(() => { if (pathname !== '/privacy') router.push('/privacy'); })} />
         <Row icon="help-circle-outline" label="Ajuda e suporte" external onPress={() => dismiss(openHelp)} />
         {session ? <Pressable accessibilityRole="button" accessibilityState={{ disabled: signingOut, busy: signingOut }} disabled={signingOut}
           onPress={() => { setRequested('profile'); void flow.signOut(); }} style={({ pressed }) => [styles.row, styles.lastRow, (pressed || signingOut) && styles.pressed]}>

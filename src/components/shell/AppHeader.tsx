@@ -195,7 +195,10 @@ export function AppHeader({
       return;
     }
 
-    onPressLeading?.();
+    // Without a handler the arrow still leaves the screen, even when it was opened by a direct link.
+    if (onPressLeading) onPressLeading();
+    else if (router.canGoBack()) router.back();
+    else router.replace('/');
   };
 
   const handleCloseMenu = () => {
