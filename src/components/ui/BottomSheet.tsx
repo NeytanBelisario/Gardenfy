@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef } from 'react';
-import { Animated, Easing, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Animated, Easing, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../../theme/tokens';
@@ -7,10 +7,12 @@ import { colors } from '../../theme/tokens';
 const useNativeDriver = Platform.OS !== 'web';
 
 /** Panel that slides from the bottom, with a fixed header, close button and scrollable body. */
-export function BottomSheet({ header, closeLabel, onClose, children }: {
+export function BottomSheet({ header, closeLabel, onClose, onBack, children }: {
   header: React.ReactNode;
   closeLabel: string;
   onClose: () => void;
+  /** Shows a back button and takes over the Android back gesture. */
+  onBack?: () => void;
   /** Receives a dismiss function that runs an action after the closing animation. */
   children: (dismiss: (then?: () => void) => void) => React.ReactNode;
 }) {
@@ -29,22 +31,25 @@ export function BottomSheet({ header, closeLabel, onClose, children }: {
   }, [onClose, progress]);
 
   return (
-    <Modal transparent animationType="none" onRequestClose={() => dismiss()}>
-      <View style={styles.root}>
+    <Modal transparent animationType="none" onRequestClose={() => { if (onBack) onBack(); else dismiss(); }}>
+      <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <Animated.View style={[StyleSheet.absoluteFill, styles.backdrop, { opacity: progress }]}>
           <Pressable accessible={false} style={StyleSheet.absoluteFill} onPress={() => dismiss()} />
         </Animated.View>
         <Animated.View accessibilityViewIsModal style={[styles.sheet, { paddingBottom: 12 + insets.bottom, transform: [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [480, 0] }) }] }]}>
           <View style={styles.handle} />
           <View style={styles.header}>
+            {onBack ? <Pressable accessibilityRole="button" accessibilityLabel="Voltar" onPress={onBack} hitSlop={8} style={styles.close}>
+              <Ionicons name="arrow-back" size={22} color={colors.ink} />
+            </Pressable> : null}
             {header}
             <Pressable accessibilityRole="button" accessibilityLabel={closeLabel} onPress={() => dismiss()} hitSlop={8} style={styles.close}>
               <Ionicons name="close" size={22} color={colors.ink} />
             </Pressable>
           </View>
-          <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>{children(dismiss)}</ScrollView>
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>{children(dismiss)}</ScrollView>
         </Animated.View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

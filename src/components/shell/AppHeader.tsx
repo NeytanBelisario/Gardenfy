@@ -15,10 +15,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { setProfileSheetOpen, setShellMenuOpen, useShellUi } from './shellUiStore';
+import { openProfileSheet, setShellMenuOpen, useShellUi } from './shellUiStore';
 import { colors } from '../../theme/tokens';
 import { AccountAvatar } from '../../features/account/AccountAvatar';
-import { ProfileSheet } from '../../features/account/ProfileSheet';
 import { useGardensState } from '../../features/gardens/store';
 import { pointBalance } from '../../features/gardens/rewards';
 
@@ -50,7 +49,7 @@ export function AppHeader({
   const points = Math.max(0, pointBalance(rewards));
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const { menuOpen, profileOpen } = useShellUi();
+  const { menuOpen } = useShellUi();
   const [drawerVisible, setDrawerVisible] = useState(false);
   const drawerWidth = Math.min(width * 0.9, 400);
   const drawerTranslateX = useRef(new Animated.Value(-drawerWidth)).current;
@@ -203,7 +202,7 @@ export function AppHeader({
     animateClose();
   };
 
-  const openProfile = () => setProfileSheetOpen(true);
+  const openProfile = () => openProfileSheet();
 
   return (
     <>
@@ -294,7 +293,6 @@ export function AppHeader({
           <AccountAvatar size={40} />
         </Pressable>
       </View>
-      {profileOpen ? <ProfileSheet /> : null}
     </>
   );
 }

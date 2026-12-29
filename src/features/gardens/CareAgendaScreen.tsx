@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 
 import { AppHeader } from '../../components/shell/AppHeader';
+import { openProfileSheet } from '../../components/shell/shellUiStore';
 import { Button } from '../../components/ui/Button';
 import { useGardenAccess } from '../account/useGardenAccess';
 import { colors } from '../../theme/tokens';
@@ -130,7 +131,7 @@ export function CareAgenda({ selectedGardens, gardenId, initialDay }: { selected
       <Text style={styles.heading}>Planejamento ampliado com Plus</Text>
       <Text style={styles.text}>Visão mensal e filtro por jardim na agenda geral.</Text>
       <Text style={styles.text}>{access.status === 'guest' ? 'Entre na sua conta para consultar seus benefícios.' : access.status === 'unavailable' ? 'Os benefícios estão indisponíveis neste ambiente. Você pode tentar novamente.' : access.status === 'loading' ? 'Consultando benefícios…' : access.plus ? 'Selecione Mês · Plus para abrir a agenda mensal.' : 'A assinatura será disponibilizada na etapa de lançamento.'}</Text>
-      {access.status === 'guest' ? <Button label="Entrar ou criar conta" onPress={() => router.push('/account')} /> : access.status === 'unavailable' ? <Button label="Tentar novamente" onPress={access.refresh} variant="soft" /> : null}
+      {access.status === 'guest' ? <Button label="Entrar ou criar conta" onPress={() => openProfileSheet('account')} /> : access.status === 'unavailable' ? <Button label="Tentar novamente" onPress={access.refresh} variant="soft" /> : null}
     </View> : null}
     <View style={styles.navigation}>
       <Pressable accessibilityRole="button" accessibilityLabel="Período anterior" onPress={() => move(-1)} style={styles.arrow}><Ionicons name="chevron-back" size={22} color={colors.ink} /></Pressable>

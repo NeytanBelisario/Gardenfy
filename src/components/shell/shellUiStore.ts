@@ -1,13 +1,16 @@
 import { useSyncExternalStore } from 'react';
 
+/** View shown first in the profile panel; null keeps it closed. */
+export type ProfileSheetView = 'profile' | 'account';
+
 type ShellUiState = {
   menuOpen: boolean;
-  profileOpen: boolean;
+  profileSheet: ProfileSheetView | null;
 };
 
 let state: ShellUiState = {
   menuOpen: false,
-  profileOpen: false,
+  profileSheet: null,
 };
 
 const listeners = new Set<() => void>();
@@ -37,11 +40,19 @@ export function setShellMenuOpen(menuOpen: boolean) {
   emitChange();
 }
 
-/** Opens or closes Perfil e configurações, rendered by the screen header. */
-export function setProfileSheetOpen(profileOpen: boolean) {
-  if (state.profileOpen === profileOpen) return;
-  state = { ...state, profileOpen };
+function setProfileSheet(profileSheet: ProfileSheetView | null) {
+  if (state.profileSheet === profileSheet) return;
+  state = { ...state, profileSheet };
   emitChange();
+}
+
+/** Opens Perfil e configurações over the current screen. The panel lives in the root layout. */
+export function openProfileSheet(view: ProfileSheetView = 'profile') {
+  setProfileSheet(view);
+}
+
+export function closeProfileSheet() {
+  setProfileSheet(null);
 }
 
 export function useShellUi() {

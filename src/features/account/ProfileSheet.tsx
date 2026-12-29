@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { usePathname, useRouter } from 'expo-router';
 
-import { setProfileSheetOpen } from '../../components/shell/shellUiStore';
+import { closeProfileSheet, useShellUi } from '../../components/shell/shellUiStore';
 import { showSuccessToast } from '../../components/shell/successToastStore';
 import { BottomSheet } from '../../components/ui/BottomSheet';
 import { Button } from '../../components/ui/Button';
@@ -11,9 +11,10 @@ import { colors } from '../../theme/tokens';
 import { useGardensState } from '../gardens/store';
 import { RemindersCard } from '../reminders/RemindersCard';
 import { AccountAvatar } from './AccountAvatar';
+import { AccountDeletion, AccountDetails, AccountForm, AccountNoticeText, accountTitles } from './AccountForms';
 import { accountPresentation } from './accountPresentation';
 import { useAccount } from './AccountProvider';
-import { accountClient } from './auth';
+import { useAccountFlow } from './useAccountFlow';
 
 const HELP_URL = 'https://github.com/NeytanBelisario/Gardenfy/issues';
 
@@ -29,31 +30,44 @@ function Row({ icon, label, external = false, onPress }: { icon: React.Component
   </Pressable>;
 }
 
+type SheetView = 'profile' | 'signIn' | 'details' | 'delete';
+
+/** Rendered once in the root layout, so it survives navigation such as the Google return. */
+export function ProfileSheetHost() {
+  const { profileSheet } = useShellUi();
+  return profileSheet ? <ProfileSheet initial={profileSheet === 'account' ? 'signIn' : 'profile'} /> : null;
+}
+
 /** Account, preferences and help in one place, opened from the avatar on any screen. */
-export function ProfileSheet() {
+function ProfileSheet({ initial }: { initial: SheetView }) {
   const router = useRouter();
+  const pathname = usePathname();
   const { session, loading } = useAccount();
   const { rewards } = useGardensState();
-  const [signingOut, setSigningOut] = useState(false);
-  const [error, setError] = useState(false);
+  const flow = useAccountFlow();
+  const [requested, setRequested] = useState<SheetView>(initial);
   const { name } = accountPresentation(session?.user);
+  const signingOut = flow.busy === 'form';
+  // Signing in ends in the profile, and so does losing the session while managing the account.
+  const view: SheetView = requested === 'signIn' ? session && !flow.recovering ? 'profile' : 'signIn'
+    : requested !== 'profile' && !session ? 'profile' : requested;
 
-  const signOut = async () => {
-    if (!accountClient || signingOut) return;
-    setSigningOut(true); setError(false);
-    try {
-      const result = await accountClient.auth.signOut({ scope: 'local' });
-      if (result.error) throw result.error;
-    } catch {
-      setError(true);
-    } finally {
-      setSigningOut(false);
-    }
+  const show = (next: SheetView) => { flow.changeMode('login'); setRequested(next); };
+  const onBack = view === 'profile' ? undefined
+    : view === 'delete' ? () => show('details')
+    : view === 'signIn' && flow.mode !== 'login' ? () => show('signIn')
+    : () => show('profile');
+  const close = () => {
+    closeProfileSheet();
+    if (pathname === '/account') router.replace('/profile');
   };
+  const title = view === 'profile' ? 'Perfil e configurações' : view === 'details' ? 'Dados da conta' : view === 'delete' ? 'Excluir conta' : accountTitles[flow.mode];
 
-  return <BottomSheet closeLabel="Fechar perfil e configurações" onClose={() => setProfileSheetOpen(false)}
-    header={<Text accessibilityRole="header" style={styles.title}>Perfil e configurações</Text>}>
-    {(dismiss) => <>
+  return <BottomSheet closeLabel="Fechar perfil e configurações" onClose={close} onBack={onBack}
+    header={<Text accessibilityRole="header" style={styles.title}>{title}</Text>}>
+    {(dismiss) => view === 'signIn' ? <AccountForm flow={flow} />
+      : view === 'details' ? <AccountDetails flow={flow} onDelete={() => show('delete')} />
+      : view === 'delete' ? <AccountDeletion flow={flow} onCancel={() => show('details')} /> : <>
       <View style={styles.identity}>
         <View style={rewards.redeemed.includes('foliage') && styles.foliageFrame}><AccountAvatar size={60} /></View>
         <View style={styles.copy}>
@@ -61,8 +75,9 @@ export function ProfileSheet() {
           {!loading ? <Text style={styles.caption} numberOfLines={2}>{session ? session.user.email ?? 'Conta conectada' : 'A conta é opcional.'}</Text> : null}
         </View>
       </View>
-      {!loading && !session ? <Button label="Entrar ou criar conta" onPress={() => dismiss(() => router.push('/account'))} /> : null}
-      {session ? <View style={styles.firstRow}><Row icon="person-outline" label="Dados da conta" onPress={() => dismiss(() => router.push('/account'))} /></View> : null}
+      {!loading && !session ? <Button label="Entrar ou criar conta" onPress={() => show('signIn')} /> : null}
+      <AccountNoticeText flow={flow} />
+      {session ? <View style={styles.firstRow}><Row icon="person-outline" label="Dados da conta" onPress={() => show('details')} /></View> : null}
 
       <View>
         <Text accessibilityRole="header" style={styles.heading}>Preferências</Text>
@@ -70,12 +85,10 @@ export function ProfileSheet() {
         <Row icon="shield-checkmark-outline" label="Dados e privacidade" onPress={() => dismiss(() => router.push('/privacy'))} />
         <Row icon="help-circle-outline" label="Ajuda e suporte" external onPress={() => dismiss(openHelp)} />
         {session ? <Pressable accessibilityRole="button" accessibilityState={{ disabled: signingOut, busy: signingOut }} disabled={signingOut}
-          onPress={() => { void signOut(); }} style={({ pressed }) => [styles.row, styles.lastRow, (pressed || signingOut) && styles.pressed]}>
+          onPress={() => { setRequested('profile'); void flow.signOut(); }} style={({ pressed }) => [styles.row, styles.lastRow, (pressed || signingOut) && styles.pressed]}>
           <Ionicons name="log-out-outline" size={24} color={colors.danger} />
           <Text style={[styles.rowText, styles.danger]}>{signingOut ? 'Saindo…' : 'Sair da conta'}</Text>
         </Pressable> : null}
-        {/* The client may end the local session even when the server call fails. */}
-        {error && session ? <Text accessibilityRole="alert" style={[styles.caption, styles.danger]}>Não foi possível sair. Confira sua conexão e tente novamente.</Text> : null}
       </View>
       <View style={styles.note}>
         <Ionicons name="phone-portrait-outline" size={18} color={colors.text} />
