@@ -93,7 +93,7 @@ Cada foto usa uma chamada. O script recusa mais de 10.
 
 ## Publicação
 
-Migração e função publicadas em produção em 29/12/2026, com a análise desligada. Os comandos abaixo valem para novas versões e exigem autorização do usuário. A migração `20261228230000`, do PR #42, precisa estar presente ao rodar o `db push`.
+Migração e função publicadas em produção em 29/12/2026. Os comandos abaixo valem para novas versões e exigem autorização do usuário. A migração `20261228230000`, do PR #42, precisa estar presente ao rodar o `db push`.
 
 ```bash
 npx --yes deno@2.9.6 check --frozen --config supabase/functions/analyze-health/deno.json supabase/functions/analyze-health/index.ts
@@ -104,8 +104,10 @@ npx supabase functions deploy analyze-health --use-api
 
 A função usa os secrets `GEMINI_API_KEY` e `ANALYSIS_RATE_LIMIT_SALT`, já existentes. `GEMINI_HEALTH_MODEL` e `GEMINI_HEALTH_COMPLETE_MODEL` são opcionais; os padrões são `gemini-3.5-flash-lite` e `gemini-3.8-flash`.
 
-A análise está desligada para todos. Depois de testar com fotos reais, ligue pelo SQL Editor:
+Se o modelo da completa estiver indisponível ou lento, a função tenta o da básica. Os logs trazem só o modelo e o motivo técnico.
+
+A análise está ligada desde 29/12/2026. Para desligar em uma emergência, use o SQL Editor:
 
 ```sql
-update public.garden_analysis_settings set enabled = true where singleton;
+update public.garden_analysis_settings set enabled = false where singleton;
 ```

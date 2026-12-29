@@ -54,7 +54,7 @@ Regras complementares:
 | **1.5.4** | Rotina, agenda e evolução | integrada pelo PR #41 ([notas](releases/1.5.4.md)) | P |
 | **1.5.5** | Correções e ajustes de interface | integrada pelo PR #43 ([notas](releases/1.5.5.md)) | P |
 | **1.5.6** | Adicionar plantas com a foto em primeiro lugar e Recompensas em breve | integrada pelo PR #44 ([notas](releases/1.5.6.md)) | P |
-| **1.6.0** | Saúde da planta (análise por foto) | `em andamento`: telas prontas na branch e servidor publicado, com a análise desligada até o teste com fotos ([notas](releases/1.6.0.md)) | G |
+| **1.6.0** | Saúde da planta (análise por foto) | `em andamento`: telas prontas na branch e servidor publicado, com a análise ligada para testes ([notas](releases/1.6.0.md)) | G |
 | **2.0.0** | Lançamento na Play Store + Gardenfy Plus (planos pagos, teste grátis) | `planejada (2.0.0)` | G |
 | **2.1.0** | Ranks e ligas | `planejada (2.1.0)` | M |
 | **2.2.0** | Floriculturas parceiras (piloto de kits e pedidos) | `analisada` | G |
@@ -341,6 +341,7 @@ Modelo para uma ideia nova:
 
 - **29/12/2026** — Usuário abriu a 1.5.5 para correções e ajustes de interface, começando por Conquistas. A barra segue a sequência atual, e não a melhor, para não prometer um marco antes da hora.
 
+- **29/12/2026** — Usuário autorizou ligar a análise e testar em produção. As instruções da IA foram ajustadas após o primeiro teste real ([resultado](releases/1.6.0.md#teste-real-de-29122026)).
 - **29/12/2026** — Usuário autorizou publicar a migração e a função da Saúde no Supabase, com a análise desligada até o teste com fotos.
 - **29/12/2026** — Usuário enviou referências das telas de Início, Jardim e Planta e pediu a implementação. Intervalo de 7 dias no lugar das 48 horas do desenho, que passariam do limite mensal. Selo da IA só no resultado, e a aba Agenda do desenho não voltou.
 - **29/12/2026** — Usuário aprovou a Saúde com análise básica grátis e completa por créditos, reduziu o teste para 5 a 10 fotos e pediu só o servidor, porque fará as telas. A implementação começa pelo Gemini: não há chave da Kindwise e a documentação da API dela não pôde ser consultada.
