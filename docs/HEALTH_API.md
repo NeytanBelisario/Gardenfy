@@ -102,9 +102,9 @@ npx supabase db push --linked
 npx supabase functions deploy analyze-health --use-api
 ```
 
-A função usa os secrets `GEMINI_API_KEY` e `ANALYSIS_RATE_LIMIT_SALT`, já existentes. `GEMINI_HEALTH_MODEL` e `GEMINI_HEALTH_COMPLETE_MODEL` são opcionais; os padrões são `gemini-3.5-flash-lite` e `gemini-3.8-flash`.
+A função usa os secrets `GEMINI_API_KEY` e `ANALYSIS_RATE_LIMIT_SALT`, já existentes. `GEMINI_HEALTH_MODEL` e `GEMINI_HEALTH_COMPLETE_MODEL` são opcionais; o padrão das duas análises é `gemini-3.5-flash-lite`. O `gemini-3.8-flash` passou do tempo limite nos testes reais.
 
-Se o modelo da completa estiver indisponível ou lento, a função tenta o da básica. Os logs trazem só o modelo e o motivo técnico.
+Se a completa usar outro modelo e ele estiver indisponível ou lento, a função tenta o da básica. Os logs trazem só o modelo e o motivo técnico.
 
 A análise está ligada desde 29/12/2026. Para desligar em uma emergência, use o SQL Editor:
 

@@ -5,9 +5,9 @@ Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não a
 ## Sessão de 29/12/2026 — Teste real da Saúde (1.6.0)
 
 - **Análise ligada em produção** (`enabled = true`), com autorização do usuário. Só aparece em versões do app com as telas novas, ainda não lançadas.
-- Teste real com 13 chamadas, por uma conta temporária criada por SQL e já excluída. Resultados nas [notas](releases/1.6.0.md#teste-real-de-29122026). A chave usada é a do servidor, então `.env.health.local` só é necessário para o script local.
-- Ajustes publicados: instruções mais rígidas, raciocínio "low", modelo reserva na completa e motivo técnico nos logs. A básica está confirmada. **A análise completa ainda não funcionou nenhuma vez**: na última tentativa os dois modelos passaram de 38 segundos. Hipótese: campos opcionais e listas sem limite no formato da resposta. A correção foi publicada sem confirmação.
-- Próximo passo: usuário testar no localhost com a própria conta, confirmar a completa antes de liberar a troca de pontos e validar no Android.
+- Teste real com até 15 chamadas, por uma conta temporária criada por SQL e já excluída. Resultados nas [notas](releases/1.6.0.md#teste-real-de-29122026). A chave usada é a do servidor, então `.env.health.local` só é necessário para o script local.
+- Ajustes publicados: instruções mais rígidas, raciocínio "low", modelo reserva na completa e motivo técnico nos logs. Básica e completa confirmadas. A completa só respondeu depois de fechar o formato da resposta, e pelo Flash-Lite, que virou o padrão. Falta testar a comparação com análise anterior e 2 ou 3 fotos.
+- Próximo passo: usuário testar no localhost com a própria conta, conferir a evolução em uma segunda análise e validar no Android.
 
 ## Sessão de 29/12/2026 — Publicação do servidor da Saúde (1.6.0)
 
