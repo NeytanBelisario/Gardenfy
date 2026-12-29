@@ -13,6 +13,7 @@ import { PlantInfoDialog } from './PlantInfoDialog';
 import { WateringIntervalDialog } from './WateringIntervalDialog';
 import { LightSpotDialog } from './LightSpotDialog';
 import { PlantWateringCard } from './PlantWateringCard';
+import { PlantHealthCard } from '../plant-health/PlantHealthCard';
 import { describeLightStatus, getLightStatus, spotPhrase } from './light';
 import { getRoutineStatus } from './routine';
 import { PlantHistoryCard } from './PlantHistoryCard';
@@ -115,6 +116,7 @@ export default function PlantDetailsScreen() {
 
           <GardenSectionTabs sections={sections} active={section} onChange={next => { setStartWithPhoto(false); setSection(next); }} underline />
           {section === 'evolution' ? <PlantEvolution key={plant.id} garden={garden} plant={plant} startWithPhoto={startWithPhoto} /> : <>
+          <PlantHealthCard gardenId={garden.id} plantId={plant.id} plantName={plant.name} disabled={locked} />
           <Text accessibilityRole="header" style={styles.heading}>Cuidados da planta</Text>
           <PlantWateringCard status={water} busy={locked} loading={estimateStatus === 'loading'} onAdjust={() => setIntervalOpen(true)} onWater={() => record('water')} />
 

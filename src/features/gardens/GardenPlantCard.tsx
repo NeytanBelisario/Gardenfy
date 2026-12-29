@@ -3,19 +3,24 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { PlantPhoto } from '../../components/PlantPhoto';
+import { openHealthSheet } from '../../components/shell/shellUiStore';
 import { colors } from '../../theme/tokens';
+import { describeLastScan, describeNextScan, getHealthSchedule } from '../plant-health/healthSchedule';
+import { useHealth } from '../plant-health/healthStore';
+import { HealthBar, ScanButton } from '../plant-health/healthUi';
 import { getLightStatus, spotLabel } from './light';
 import { plantPhotos } from './photoStorage';
-import { getWaterStatus } from './watering';
-import { describeNextWatering, pluralDays } from './waterPresentation';
+import { describeWaterStatus, getWaterStatus } from './watering';
 import type { GardenPlant } from './types';
 
-export function GardenPlantCard({ plant, onOpen }: { plant: GardenPlant; onOpen: () => void }) {
+export function GardenPlantCard({ gardenId, plant, onOpen }: { gardenId: string; plant: GardenPlant; onOpen: () => void }) {
+  const health = useHealth();
+  const schedule = getHealthSchedule(health.latest[plant.id]);
+  const tracking = health.visible && health.signedIn;
+  const scanLabel = tracking ? ` ${describeNextScan(schedule)}. ${describeLastScan(schedule)}.` : '';
   const water = getWaterStatus(plant);
   const light = getLightStatus(plant);
-  const waterLabel = water.state === 'overdue'
-    ? `Atrasada há ${pluralDays(-(water.daysUntil ?? 0))}`
-    : water.state === 'unknown' ? 'Definir rega' : describeNextWatering(water, undefined).title;
+  const waterLabel = water.state === 'unknown' ? 'Definir rega' : describeWaterStatus(water);
   const lightLabel = !light.spot ? 'Definir local'
     : light.fit === 'poor' ? 'Rever luz'
     : light.fit ? 'Luz adequada' : spotLabel(light.spot);
@@ -27,11 +32,16 @@ export function GardenPlantCard({ plant, onOpen }: { plant: GardenPlant; onOpen:
   const attribution = estimates ? `Estimativa da IA · ${estimates}` : '';
 
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`Abrir cuidados de ${plant.name}. Rega: ${waterLabel}. Luz: ${lightLabel}.${attribution ? ' ' + attribution : ''}`}
-      onPress={onOpen} style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
+    <View style={styles.card}>
+    <Pressable accessibilityRole="button" accessibilityLabel={`Abrir cuidados de ${plant.name}. Rega: ${waterLabel}. Luz: ${lightLabel}.${scanLabel}${attribution ? ' ' + attribution : ''}`}
+      onPress={onOpen} style={({ pressed }) => [styles.open, pressed && styles.pressed]}>
       <PlantPhoto uri={plantPhotos.resolve(plant.imageUrl)} compact style={styles.photo} label={'Foto de ' + plant.name} />
       <View style={styles.copy}>
         <Text style={styles.name} numberOfLines={2}>{plant.name}</Text>
+        {tracking ? <>
+          <Text style={[styles.scan, schedule.state === 'due' && styles.scanDue]}>{describeNextScan(schedule)}</Text>
+          {schedule.state !== 'none' ? <><Text style={styles.status}>{describeLastScan(schedule)}</Text><HealthBar progress={schedule.progress} /></> : null}
+        </> : null}
         <View style={styles.indicators}>
           <View style={styles.indicator}>
             <Ionicons name="water" size={15} color={waterTone} />
@@ -44,14 +54,19 @@ export function GardenPlantCard({ plant, onOpen }: { plant: GardenPlant; onOpen:
         </View>
         {attribution ? <Text style={styles.attribution}>{attribution}</Text> : null}
       </View>
-      <Ionicons name="chevron-forward" size={17} color={colors.textLead} />
+      {health.visible ? null : <Ionicons name="chevron-forward" size={17} color={colors.textLead} />}
     </Pressable>
+    {health.visible ? <ScanButton label={'Escanear ' + plant.name} onPress={() => openHealthSheet({ gardenId, plantId: plant.id, view: 'scan' })} /> : null}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: 16, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  photo: { width: 58, height: 58, borderRadius: 12 },
+  card: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 16, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  open: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  scan: { alignSelf: 'flex-start', overflow: 'hidden', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3, backgroundColor: colors.surfaceMuted, color: colors.ink, fontSize: 12, fontWeight: '700' },
+  scanDue: { backgroundColor: colors.sunTint, color: colors.sun },
+  photo: { width: 72, height: 72, borderRadius: 12 },
   copy: { flex: 1, gap: 4 },
   name: { color: colors.ink, fontSize: 16, fontWeight: '700' },
   indicators: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 10, rowGap: 2 },

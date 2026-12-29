@@ -10,9 +10,9 @@ import { useNavbarVisibilityOnScroll } from '../../hooks/useNavbarVisibilityOnSc
 import { GardenIdentityIcon, gardenToneColors } from '../../features/gardens/icons';
 import { GardenPlantCard } from '../../features/gardens/GardenPlantCard';
 import { normalizePlantName } from '../../features/gardens/careProfiles';
-import { gardenCareCount } from '../../features/gardens/careActivity';
 import { compareWaterUrgency, getWaterStatus } from '../../features/gardens/watering';
 import { useGardenDetails } from '../../features/gardens/store';
+import { GardenHealthCard } from '../../features/plant-health/GardenHealthCard';
 import { colors } from '../../theme/tokens';
 import { GardenOverview } from '../../features/gardens/GardenOverview';
 import { GardenSectionTabs } from '../../features/gardens/GardenSectionTabs';
@@ -37,7 +37,6 @@ export default function GardenDetailsScreen() {
   }, [garden, query]);
   const thirsty = garden?.plants.filter((plant) => { const state = getWaterStatus(plant).state; return state === 'due' || state === 'overdue'; }).length ?? 0;
   const pending = thirsty ? thirsty + (thirsty === 1 ? ' pendência' : ' pendências') : '';
-  const careCount = garden ? gardenCareCount(garden) : 0;
   const add = () => { if (garden) router.push({ pathname: '/gardens/[id]/plants/add', params: { id: garden.id } }); };
   return (
     <View style={styles.screen}>
@@ -49,14 +48,13 @@ export default function GardenDetailsScreen() {
               <View style={[styles.summaryIcon, { backgroundColor: gardenToneColors(garden.tone).background }]}><GardenIdentityIcon icon={garden.icon} size={26} color={gardenToneColors(garden.tone).icon} /></View>
               <View style={styles.summaryCopy}>
                 <Text style={styles.summaryTitle}>{garden.label}</Text>
-                <Text style={styles.caption}>{careCount} {careCount === 1 ? 'cuidado registrado' : 'cuidados registrados'}</Text>
+                <Text style={styles.caption}>{garden.plantCount} {garden.plantCount === 1 ? 'planta' : 'plantas'} · {thirsty ? thirsty + (thirsty === 1 ? ' rega prevista' : ' regas previstas') : 'nenhuma rega hoje'}</Text>
               </View>
               <EditIconButton label="Editar jardim" onPress={() => openGardenSheet(garden.id)} />
             </View>
             {garden.plantCount ? <Pressable accessibilityRole="button" accessibilityLabel={'Ver agenda' + (pending ? ', ' + pending : '')} onPress={() => openAgendaSheet({ gardenId: garden.id })} style={({ pressed }) => [styles.agenda, pressed && styles.pressed]}>
               <Ionicons name="calendar-outline" size={20} color={colors.ink} />
               <Text style={styles.agendaLabel}>Ver agenda</Text>
-              {pending ? <Text style={styles.agendaCount}>{pending}</Text> : null}
               <Ionicons name="chevron-forward" size={18} color={colors.ink} />
             </Pressable> : null}
             <GardenSectionTabs sections={sections} active={section} onChange={next => {
@@ -65,13 +63,14 @@ export default function GardenDetailsScreen() {
             }} underline />
             {section === 'overview' ? <View style={styles.section}><GardenOverview garden={garden} /></View>
               : <View style={styles.list}>
+              <GardenHealthCard garden={garden} />
               <View style={styles.listHeader}>
                 <View style={styles.listTitle}>
                   <Text accessibilityRole="header" style={styles.listHeading}>Plantas do jardim</Text>
                   <Text accessibilityLabel={garden.plantCount === 1 ? '1 planta' : garden.plantCount + ' plantas'} style={styles.count}>{garden.plantCount}</Text>
                 </View>
                 <Pressable accessibilityRole="button" accessibilityLabel="Adicionar planta" onPress={add} style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}>
-                  <Ionicons name="add" size={18} color={colors.onInk} />
+                  <Ionicons name="add" size={18} color={colors.ink} />
                   <Text style={styles.addLabel}>Adicionar</Text>
                 </Pressable>
               </View>
@@ -80,7 +79,7 @@ export default function GardenDetailsScreen() {
                 <TextInput accessibilityLabel="Buscar plantas neste jardim" placeholder="Buscar suas plantas" value={query} onChangeText={setQuery} style={styles.input} placeholderTextColor={colors.text} />
                 {query ? <Pressable accessibilityRole="button" accessibilityLabel="Limpar busca" onPress={() => setQuery('')} style={styles.clear}><Ionicons name="close-circle" size={22} color={colors.text} /></Pressable> : null}
               </View> : null}
-              {plants.map((plant) => <GardenPlantCard key={plant.id} plant={plant}
+              {plants.map((plant) => <GardenPlantCard key={plant.id} gardenId={garden.id} plant={plant}
                 onOpen={() => router.push({ pathname: '/gardens/[id]/plants/[plantId]', params: { id: garden.id, plantId: plant.id } })} />)}
               {!plants.length ? <View style={styles.empty}>
                 <Ionicons name={garden.plantCount ? 'search-outline' : 'leaf-outline'} size={44} color={colors.accent} />
@@ -106,14 +105,13 @@ const styles = StyleSheet.create({
   summaryTitle: { color: colors.ink, fontSize: 17, fontWeight: '600' },
   agenda: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 8, paddingHorizontal: 16, borderRadius: 16, backgroundColor: colors.surfaceMuted },
   agendaLabel: { flex: 1, color: colors.ink, fontSize: 15, fontWeight: '700' },
-  agendaCount: { color: colors.textLead, fontSize: 14 },
   section: { marginTop: 18 },
   list: { gap: 10, marginTop: 18 },
   listHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 4 },
   listTitle: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 },
   listHeading: { flexShrink: 1, color: colors.ink, fontSize: 19, fontWeight: '700', letterSpacing: -0.3 },
-  addButton: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 48, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 12, backgroundColor: colors.ink },
-  addLabel: { color: colors.onInk, fontSize: 13, fontWeight: '700' },
+  addButton: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 48, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 12, borderWidth: 1, borderColor: colors.ink },
+  addLabel: { color: colors.ink, fontSize: 13, fontWeight: '700' },
   heading: { color: colors.ink, fontSize: 22, fontWeight: '700', letterSpacing: -0.3 },
   count: { overflow: 'hidden', minWidth: 22, textAlign: 'center', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 999, backgroundColor: colors.surfaceMuted, color: colors.textLead, fontSize: 12, fontWeight: '700' },
   label: { color: colors.ink, fontSize: 15, fontWeight: '700' },
