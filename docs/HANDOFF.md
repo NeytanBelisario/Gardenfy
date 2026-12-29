@@ -2,9 +2,16 @@
 
 Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não armazene credenciais ou configurações privadas.
 
+## Sessão de 29/12/2026 — Telas da Saúde (1.6.0)
+
+- Telas de Início, Jardim e Planta e painel de análise, na branch `feat/plant-health-1.6.0`, [PR #45](https://github.com/NeytanBelisario/Gardenfy/pull/45) em rascunho. Descrição em [HEALTH_API.md](HEALTH_API.md).
+- `get_health_access` passou a responder sem conta, só com o estado do recurso e os limites. Política de privacidade e tela Seus dados atualizadas.
+- TypeScript, lint e testes passaram. Chrome com Supabase simulado, em 390 e 320 px: análise básica e completa, erro com repetição pelo mesmo id, troca de pontos, histórico, exclusão, sem conta e servidor sem a função. Câmera, Android físico e Gemini real pendentes.
+- Próximo passo: testar 5 a 10 fotos, publicar a migração e a função com autorização e ligar o recurso.
+
 ## Sessão de 29/12/2026 — Servidor da Saúde (1.6.0)
 
-- Branch `feat/plant-health-1.6.0`. Migração `20261229210000_add_plant_health.sql`, função `analyze-health` e serviços em `src/features/plant-health`. Telas ficam com o usuário, a partir de [HEALTH_API.md](HEALTH_API.md).
+- Branch `feat/plant-health-1.6.0`. Migração `20261229210000_add_plant_health.sql`, função `analyze-health` e serviços em `src/features/plant-health`. Detalhes em [HEALTH_API.md](HEALTH_API.md).
 - TypeScript, lint, testes automatizados e `deno check` passaram. A migração foi exercitada em PostgreSQL local (PGlite): limites, repetição, estorno, permissões, isolamento e exclusão da conta.
 - **Nada foi publicado.** Nenhuma chamada real ao Gemini foi feita. A função nasce desligada (`garden_analysis_settings.enabled = false`).
 - **`db push`:** o servidor já tem a `20261228230000` do PR #42, que não está nesta branch. O push precisa das duas presentes.

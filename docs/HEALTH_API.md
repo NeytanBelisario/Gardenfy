@@ -1,4 +1,18 @@
-# Saúde da planta: contrato para as telas
+# Saúde da planta: telas e serviços
+
+## Telas
+
+| Onde | Componente |
+|---|---|
+| Início | `HomeHealthCard`: plantas pendentes de todos os jardins |
+| Jardim | `GardenHealthCard` e `GardenPlantCard`: análises em dia e botão de escanear |
+| Planta | `PlantHealthCard`: última análise, próxima data, custo e resultado |
+| Painel | `HealthSheet`, aberto por `openHealthSheet({ gardenId, plantId, view })`: escanear, trocar pontos, resultado e histórico |
+
+- O intervalo sugerido é de 7 dias, em `HEALTH_INTERVAL_DAYS` (`healthSchedule.ts`). É regra do app, por isso não leva o selo da IA, e não impede escanear antes.
+- Um botão só: usa as grátis primeiro (básica) e depois faz a completa por 1 crédito (`getScanOffer`).
+- `healthStore.ts` guarda no aparelho a última análise de cada planta, por conta. Sem a função no servidor, ou com ela desligada, a planta mostra Em breve e as outras telas ficam sem o recurso.
+- A primeira foto de cada análise vai para o álbum em Evolução.
 
 Tudo o que as telas precisam sai de `src/features/plant-health`. As telas não chamam o Gemini nem calculam saldo ou limites.
 
@@ -90,7 +104,7 @@ npx supabase functions deploy analyze-health --use-api
 
 A função usa os secrets `GEMINI_API_KEY` e `ANALYSIS_RATE_LIMIT_SALT`, já existentes. `GEMINI_HEALTH_MODEL` e `GEMINI_HEALTH_COMPLETE_MODEL` são opcionais; os padrões são `gemini-3.5-flash-lite` e `gemini-3.8-flash`.
 
-A análise nasce desligada para todos. Depois de atualizar a política de privacidade, ligue pelo SQL Editor:
+A análise nasce desligada para todos. Depois de testar com fotos reais, ligue pelo SQL Editor:
 
 ```sql
 update public.garden_analysis_settings set enabled = true where singleton;

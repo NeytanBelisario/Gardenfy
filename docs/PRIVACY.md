@@ -2,7 +2,7 @@
 
 > **Rascunho para revisão (versão 1.4.0 em desenvolvimento).** Antes de publicar na Play Store, confira se o texto continua batendo com o app.
 
-Última atualização: 7 de dezembro de 2026.
+Última atualização: 29 de dezembro de 2026.
 
 O Gardenfy é um app para cuidar de plantas: você organiza jardins, registra regas e recebe lembretes. Esta política explica quais dados o app usa, para quê, com quem eles são compartilhados e como você pode apagá-los. Ela segue a Lei Geral de Proteção de Dados (Lei 13.709/2018, LGPD).
 
@@ -15,6 +15,8 @@ O Gardenfy é um app para cuidar de plantas: você organiza jardins, registra re
 - Seus jardins, plantas, fotos, histórico de cuidados e lembretes ficam **só no seu aparelho**.
 - Só saem do aparelho, e só quando você usa o recurso:
   - a **foto** que você manda identificar, sem os dados de localização;
+  - a **foto** que você manda analisar em Saúde da planta, com dados de cuidado da planta;
+  - os **dias de rega e conquistas**, quando você troca pontos por créditos;
   - o **nome da espécie**, para buscar a referência de cuidados.
 - Se o app quebrar, um **relatório técnico da falha** vai ao Sentry, sem seus jardins, plantas ou fotos.
 
@@ -58,6 +60,21 @@ Os dados armazenados no aparelho são apagados quando você exclui o jardim ou a
 - **Para quê:** estimar a frequência de rega e a luz adequada. O app sempre mostra isso como "Estimativa da IA", não como medição.
 - **Base legal:** execução do serviço (art. 7º, V).
 
+### Saúde da planta (análise por foto)
+
+- **O que é enviado:** de uma a três fotos que você escolher, a espécie, o ambiente, o local de luz, os dias desde a última rega e a frequência usada. O apelido da planta não é enviado.
+- **Caminho:** as fotos passam pelo servidor do Gardenfy (Supabase), que apaga localização e outros metadados, e seguem para o Gemini (Google).
+- **Uso pelo Google:** no plano gratuito, o Google pode usar o conteúdo enviado, inclusive as fotos, para melhorar os serviços dele. Evite fotos com pessoas ou documentos.
+- **Retenção:** o servidor do Gardenfy não guarda as fotos. O resultado fica na sua conta, ligado a um código da planta, até você excluir a análise ou a conta. Depois de excluir uma análise, ficam só a data e o tipo, para contar o limite do mês.
+- **Para quê:** apontar possíveis problemas e cuidados. É uma estimativa da IA, não um diagnóstico.
+- **Base legal:** execução do serviço que você pediu (art. 7º, V).
+
+### Pontos e créditos
+
+- **O que é enviado:** ao trocar pontos por créditos, os dias de rega que valeram pontos, com o código da planta, os bônus dos últimos 30 dias e as conquistas.
+- **Retenção:** até você excluir a conta.
+- **Base legal:** execução do serviço que você pediu (art. 7º, V).
+
 ### Proteção contra abuso
 
 Para limitar o número de pedidos e proteger as cotas gratuitas, o servidor usa o endereço IP de quem faz o pedido.
@@ -82,7 +99,7 @@ O app consulta os servidores da Expo para baixar correções. Essa consulta reve
 
 ## 3. Permissões do aparelho
 
-- **Câmera e fotos:** só quando você toca em "Tirar foto" ou "Galeria" para identificar uma planta.
+- **Câmera e fotos:** só quando você toca em "Tirar foto" ou "Galeria" para identificar ou analisar uma planta.
 - **Notificações:** só se você ativar os lembretes. Os lembretes são agendados no próprio aparelho; não usamos notificações enviadas por servidor.
 
 ## 4. Compartilhamento e transferência internacional
