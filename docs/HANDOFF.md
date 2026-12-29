@@ -2,6 +2,14 @@
 
 Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não armazene credenciais ou configurações privadas.
 
+## Sessão de 29/12/2026 — Servidor da Saúde (1.6.0)
+
+- Branch `feat/plant-health-1.6.0`. Migração `20261229210000_add_plant_health.sql`, função `analyze-health` e serviços em `src/features/plant-health`. Telas ficam com o usuário, a partir de [HEALTH_API.md](HEALTH_API.md).
+- TypeScript, lint, testes automatizados e `deno check` passaram. A migração foi exercitada em PostgreSQL local (PGlite): limites, repetição, estorno, permissões, isolamento e exclusão da conta.
+- **Nada foi publicado.** Nenhuma chamada real ao Gemini foi feita. A função nasce desligada (`garden_analysis_settings.enabled = false`).
+- **`db push`:** o servidor já tem a `20261228230000` do PR #42, que não está nesta branch. O push precisa das duas presentes.
+- Próximo passo: testar 5 a 10 fotos, publicar com autorização, construir as telas e atualizar a política de privacidade antes de ligar.
+
 ## Sessão de 29/12/2026 — Preparação da 1.6.0
 
 - 1.5.6 integrada em `develop` pelo PR #44. Branch `feat/plant-health-1.6.0`, criada de `develop` em `ca01a80`. Manifestos em 1.6.0, `versionCode` 13.

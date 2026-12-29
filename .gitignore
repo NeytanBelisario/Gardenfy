@@ -34,6 +34,9 @@ yarn-error.*
 .env
 .env*.local
 
+# photos used by scripts/health-compare.ts
+/health-photos/
+
 # typescript
 *.tsbuildinfo
 
