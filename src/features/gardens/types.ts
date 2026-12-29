@@ -1,4 +1,4 @@
-import type { GardenIconName } from './iconNames';
+import type { GardenIconName, GardenTone } from './iconNames';
 import type { PlantSpecies } from '../plant-identification/types';
 import type { CareEstimate } from './careEstimate';
 
@@ -120,7 +120,19 @@ export type GardenEnvironment = 'indoor' | 'outdoor';
 
 export type GardenIcon = GardenIconName;
 
-export type GardenSummary = {
+/** Optional choices of the person; absent means the default behaviour. */
+export type GardenPreferences = {
+  /** Shows the icon even when there is a plant photo that could be the cover. */
+  iconCover?: boolean;
+  /** Background colour of the icon. */
+  tone?: GardenTone;
+  /** Leaves this garden out of the daily watering reminder. */
+  remindersMuted?: boolean;
+  /** Given to plants added from now on. */
+  defaultLightSpot?: PlantLightSpot;
+};
+
+export type GardenSummary = GardenPreferences & {
   id: string;
   name: string;
   label: string;
@@ -138,7 +150,7 @@ export type GardenDetails = GardenSummary & {
   plants: GardenPlant[];
 };
 
-export type CreateGardenDraft = {
+export type CreateGardenDraft = GardenPreferences & {
   name: string;
   environment: GardenEnvironment;
   icon: GardenIcon;

@@ -20,6 +20,11 @@ export type GardensState = {
 
 type GardenCreateInput = CreateGardenDraft & { imageUrl: string };
 
+/** New plants start in the light the person set for the garden, and can be changed one by one. */
+function inDefaultSpot(garden: GardenDetails, plant: GardenPlant): GardenPlant {
+  return garden.defaultLightSpot ? { ...plant, lightSpot: garden.defaultLightSpot } : plant;
+}
+
 export function createGardensStore(storage: GardensStorage, photos: PlantPhotoStorage) {
   let state: GardensState = { gardens: [], rewards: emptyRewards(), status: 'loading', error: null };
   let hydration: Promise<void> | null = null;
@@ -105,12 +110,15 @@ export function createGardensStore(storage: GardensStorage, photos: PlantPhotoSt
       });
       return hydration;
     },
-    createGarden(input: GardenCreateInput) {
+    /** `coverUri` is a photo just chosen; it is copied before the garden is saved. */
+    createGarden(input: GardenCreateInput, coverUri?: string) {
       return enqueue(async () => {
         const name = input.name.trim();
         if (!name) throw new Error('Informe um nome para o jardim.');
+        const cover = coverUri ? await photos.save(coverUri) : undefined;
         const next: GardenDetails = {
           ...input,
+          imageUrl: cover ?? input.imageUrl,
           id: createId('garden'),
           name,
           label: input.environment === 'indoor' ? 'Jardim interno' : 'Jardim externo',
@@ -123,20 +131,23 @@ export function createGardensStore(storage: GardensStorage, photos: PlantPhotoSt
           ],
           plants: [],
         };
-        await commit([next, ...state.gardens]);
+        await commit([next, ...state.gardens], cover);
         return next;
       });
     },
-    updateGarden(gardenId: string, draft: CreateGardenDraft) {
+    /** Preferences left out of the draft are kept. An empty `imageUrl` removes the cover photo. */
+    updateGarden(gardenId: string, draft: CreateGardenDraft & { imageUrl?: string }, coverUri?: string) {
       return enqueue(async () => {
         const garden = findGarden(gardenId);
         const name = draft.name.trim();
         if (!name) throw new Error('Informe um nome para o jardim.');
-        const updated = {
-          ...garden, name, environment: draft.environment, icon: draft.icon,
+        const cover = coverUri ? await photos.save(coverUri) : undefined;
+        const updated: GardenDetails = {
+          ...garden, ...draft, name, imageUrl: cover ?? draft.imageUrl ?? garden.imageUrl,
           label: draft.environment === 'indoor' ? 'Jardim interno' : 'Jardim externo',
         };
-        await commit(replaceGarden(updated));
+        await commit(replaceGarden(updated), cover);
+        if (garden.imageUrl && !photoInUse(garden.imageUrl)) await cleanupPhoto(garden.imageUrl);
         return updated;
       });
     },
@@ -334,7 +345,7 @@ export function createGardensStore(storage: GardensStorage, photos: PlantPhotoSt
     addPlantToGarden(gardenId: string, item: PlantCatalogItem) {
       return enqueue(async () => {
         const garden = findGarden(gardenId);
-        const plant = buildPlaceholderPlant(item);
+        const plant = inDefaultSpot(garden, buildPlaceholderPlant(item));
         await commit(replaceGarden(recalculateGardenStats({ ...garden, plants: [...garden.plants, plant] })));
         return plant;
       });
@@ -350,9 +361,9 @@ export function createGardensStore(storage: GardensStorage, photos: PlantPhotoSt
         const occurredAt = new Date().toISOString();
         const species: PlantSpecies = { ...candidate, source: 'plantnet', identifiedAt: occurredAt };
         const photo = await photos.save(photoUri);
-        const base = previous ?? buildPlaceholderPlant({
+        const base = previous ?? inDefaultSpot(garden, buildPlaceholderPlant({
           id: '', name, subtitle: candidate.commonName, category: 'all', categoryLabel: '', imageUrl: photo,
-        });
+        }));
         const plant: GardenPlant = {
           ...base, name: previous?.name ?? name, imageUrl: photo, species,
           progressPhotos: [...(base.progressPhotos ?? []), { id: createId('progress'), uri: photo, occurredAt, note: '', source: 'identification' }],
@@ -370,7 +381,7 @@ export function createGardensStore(storage: GardensStorage, photos: PlantPhotoSt
         const name = reviewedName?.trim() ?? analysis.plantName;
         if (!name) throw new Error('Informe um nome para a planta.');
         const photo = await photos.save(photoUri);
-        const plant = { ...buildAnalyzedPlant(analysis, photo), name };
+        const plant = inDefaultSpot(garden, { ...buildAnalyzedPlant(analysis, photo), name });
         await commit(replaceGarden(recalculateGardenStats({ ...garden, plants: [...garden.plants, plant] })), photo);
         return plant;
       });
