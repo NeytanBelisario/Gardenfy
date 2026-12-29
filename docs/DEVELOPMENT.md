@@ -68,7 +68,7 @@ Não use `npm run reset-project` no fluxo habitual: o script é de reset do proj
 1. No Google Auth Platform, crie um cliente OAuth do tipo **Aplicativo da Web**. Em URIs de redirecionamento autorizados, copie a URL de callback exibida pelo provedor **Google** no painel do Supabase Auth.
 2. Habilite o provedor **Google** no Supabase Auth e preencha o ID e o segredo do cliente OAuth no painel. Se o app OAuth estiver em modo de teste, adicione as contas Google autorizadas a testá-lo.
 3. Em **Authentication → URL Configuration**, adicione `gardenfy://account` para o app instalado e a URL web exata com o caminho `/account`, por exemplo `http://localhost:8081/account` no preview local.
-4. Para testar no Android, gere um build de desenvolvimento com `expo-crypto`. No web, use HTTPS ou localhost, para que o navegador disponibilize Web Crypto. O botão fica em **Perfil → Entrar ou criar conta → Entrar com Google**.
+4. Para testar no Android, gere um build de desenvolvimento com `expo-crypto`. No web, use HTTPS ou localhost, para que o navegador disponibilize Web Crypto. O botão fica em **avatar → Entrar ou criar conta → Continuar com Google**.
 
 O app usa OAuth com PKCE. O segredo do cliente fica no Supabase. O app reaproveita a sessão Supabase usada pela entrada por e-mail.
 

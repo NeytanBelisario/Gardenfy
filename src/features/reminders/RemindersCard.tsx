@@ -3,7 +3,8 @@ import { Linking, Pressable, StyleSheet, Switch, Text, View } from 'react-native
 import { Ionicons } from '@expo/vector-icons';
 import { useGardensState } from '../gardens/store';
 import { buildReminderSchedule, REMINDER_HOURS } from './reminderPlan';
-import { getNotificationPermission, remindersSupported, requestNotificationPermission, type NotificationPermission } from './scheduler';
+import { enableReminders } from './enableReminders';
+import { getNotificationPermission, remindersSupported, type NotificationPermission } from './scheduler';
 import { saveReminderSettings, useReminderSettings } from './settings';
 import { colors } from '../../theme/tokens';
 
@@ -36,9 +37,8 @@ export function RemindersCard({ inline = false }: { inline?: boolean }) {
 
   const toggle = (enabled: boolean) => run(async () => {
     if (enabled) {
-      const result = permission === 'granted' ? 'granted' : await requestNotificationPermission();
-      setPermission(result);
-      if (result !== 'granted') return;
+      setPermission(await enableReminders(settings));
+      return;
     }
     await saveReminderSettings({ ...settings, enabled });
   });
@@ -48,10 +48,10 @@ export function RemindersCard({ inline = false }: { inline?: boolean }) {
 
   return (
     <View style={[styles.card, inline && styles.inline]}>
-      <View style={styles.header}>
+      <View style={[styles.header, inline && styles.inlineHeader]}>
         <View style={inline ? undefined : styles.icon}><Ionicons name={enabled ? 'notifications' : 'notifications-outline'} size={24} color={inline ? colors.ink : colors.sun} /></View>
         <View style={styles.headerCopy}>
-          <Text accessibilityRole="header" style={styles.title}>Lembretes de rega</Text>
+          <Text accessibilityRole="header" style={[styles.title, inline && styles.inlineTitle]}>Lembretes de rega</Text>
           {!inline ? <Text style={styles.text}>Um aviso por dia, só quando alguma planta precisa de água.</Text> : null}
         </View>
         <Switch accessibilityLabel="Lembretes de rega" value={enabled} disabled={!remindersSupported || busy} onValueChange={toggle}
@@ -97,6 +97,8 @@ export function RemindersCard({ inline = false }: { inline?: boolean }) {
 }
 
 const styles = StyleSheet.create({
+  inlineHeader: { gap: 16 },
+  inlineTitle: { fontSize: 17, fontWeight: '400' },
   inline: { backgroundColor: 'transparent', borderWidth: 0, borderBottomWidth: 1, borderRadius: 0, paddingHorizontal: 0, paddingVertical: 18 },
   card: { backgroundColor: colors.surface, borderRadius: 24, padding: 20, gap: 14, borderWidth: 1, borderColor: colors.border },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12 },

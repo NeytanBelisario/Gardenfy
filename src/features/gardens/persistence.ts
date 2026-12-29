@@ -1,11 +1,11 @@
 import { buildAnalysisRecord, isHistoryDate } from './plantHistory';
 import { recalculateGardenStats } from './models';
-import { gardenIconOptions } from './iconNames';
+import { DEFAULT_GARDEN_ICON, gardenIconOptions, gardenToneOptions } from './iconNames';
 import { isValidPhotoReference } from './photoStorageCore';
 import type { GardenDetails } from './types';
 import { isCareEstimate } from './careEstimate';
 import { isPlantCandidate } from '../plant-identification/types';
-import { emptyRewards, rewardCatalog, type Rewards } from './rewards';
+import { achievementCatalog, emptyRewards, rewardCatalog, type Rewards } from './rewards';
 
 export const GARDENS_STORAGE_KEY = '@gardenfy/gardens';
 export const GARDENS_SCHEMA_VERSION = 5;
@@ -21,6 +21,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isString(value: unknown): value is string {
   return typeof value === 'string';
+}
+
+function isBoolean(value: unknown) {
+  return typeof value === 'boolean';
 }
 
 function isNumber(value: unknown, max = Number.MAX_VALUE) {
@@ -103,6 +107,10 @@ function isGarden(value: unknown, nullable = true, historyRequired = true): valu
     isString(value.name) && isString(value.label) && isImage(value.imageUrl) &&
     gardenIconOptions.some((icon) => icon === value.icon) &&
     ['indoor', 'outdoor'].includes(String(value.environment)) &&
+    optional(value.iconCover, isBoolean) &&
+    optional(value.tone, (tone) => gardenToneOptions.some((item) => item === tone)) &&
+    optional(value.remindersMuted, isBoolean) &&
+    optional(value.defaultLightSpot, isLightSpot) &&
     isNumber(value.plantCount) && Number.isInteger(value.plantCount) &&
     (nullable && value.vitality === null || isNumber(value.vitality, 100)) &&
     (nullable && value.averageHydration === null || isNumber(value.averageHydration, 100)) &&
@@ -111,6 +119,17 @@ function isGarden(value: unknown, nullable = true, historyRequired = true): valu
     isMetrics(value.metrics, nullable) && Array.isArray(value.plants) &&
     value.plants.every((plant) => isPlant(plant, nullable, historyRequired)) && hasUniqueIds(value.plants) &&
     value.plantCount === value.plants.length;
+}
+
+/** An icon or colour from a newer version falls back to the default instead of blocking every garden. */
+function withKnownAppearance(value: unknown) {
+  if (!isRecord(value)) return value;
+  const { tone, ...garden } = value;
+  return {
+    ...garden,
+    ...(gardenToneOptions.some((item) => item === tone) ? { tone } : {}),
+    ...(isString(value.icon) && !gardenIconOptions.some((item) => item === value.icon) ? { icon: DEFAULT_GARDEN_ICON } : {}),
+  };
 }
 
 export function serializeGardens(gardens: GardenDetails[], rewards?: Rewards) {
@@ -127,16 +146,20 @@ export function deserializeGardens(raw: string | null): GardenDetails[] {
 function readRewards(value: unknown): Rewards {
   if (value === undefined) return emptyRewards();
   const isDay = (day: unknown) => typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day);
-  if (!isRecord(value) || !Array.isArray(value.water) || !Array.isArray(value.bonuses) || !Array.isArray(value.redeemed) ||
+  // Wallets saved before 1.5.5 have no achievements.
+  const achievements = isRecord(value) ? value.achievements ?? [] : undefined;
+  if (!isRecord(value) || !Array.isArray(achievements) || !Array.isArray(value.water) || !Array.isArray(value.bonuses) || !Array.isArray(value.redeemed) ||
     !value.water.every((entry) => isRecord(entry) && isDay(entry.day) && isString(entry.recordId) &&
       isString(entry.gardenId) && isString(entry.plantId)) ||
     new Set(value.water.map((entry) => entry.recordId)).size !== value.water.length ||
     !value.bonuses.every(isDay) || new Set(value.bonuses).size !== value.bonuses.length ||
     !value.redeemed.every((id) => rewardCatalog.some((reward) => reward.id === id)) ||
-    new Set(value.redeemed).size !== value.redeemed.length) {
+    new Set(value.redeemed).size !== value.redeemed.length ||
+    !achievements.every((id) => achievementCatalog.some((item) => item.id === id)) ||
+    new Set(achievements).size !== achievements.length) {
     throw new Error('Os pontos salvos estão inválidos. Seus dados foram preservados.');
   }
-  return { water: value.water, bonuses: value.bonuses, redeemed: value.redeemed };
+  return { water: value.water, bonuses: value.bonuses, redeemed: value.redeemed, achievements };
 }
 
 export function deserializeGardenData(raw: string | null): { gardens: GardenDetails[]; rewards: Rewards } {
@@ -151,6 +174,7 @@ export function deserializeGardenData(raw: string | null): { gardens: GardenDeta
   if (!isRecord(data) || ![1, 2, 3, 4, GARDENS_SCHEMA_VERSION].includes(data.version as number)) {
     throw new Error('A versão dos dados salvos não é compatível com este app. Eles foram preservados.');
   }
+  if (Array.isArray(data.gardens)) data.gardens = data.gardens.map(withKnownAppearance);
   if (!Array.isArray(data.gardens) || !data.gardens.every((garden) => isGarden(garden, data.version !== 1, Number(data.version) >= 3)) || !hasUniqueIds(data.gardens)) {
     throw new Error('Os dados salvos estão incompletos ou inválidos. Eles foram preservados.');
   }

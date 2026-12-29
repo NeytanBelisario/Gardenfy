@@ -55,6 +55,18 @@ export function buildCareAgenda(gardens: GardenDetails[], start: Date, days: num
   return entries.sort((a, b) => a.day.localeCompare(b.day) || a.plantName.localeCompare(b.plantName, 'pt-BR'));
 }
 
+/** Most recent recorded care before a date, used to skip weeks without records. */
+export function lastCareBefore(gardens: GardenDetails[], start: Date) {
+  let last: Date | undefined;
+  for (const plant of gardens.flatMap(garden => garden.plants)) {
+    for (const entry of plant.history) {
+      const date = new Date(entry.occurredAt);
+      if (entry.kind === 'care' && calendarDaysBetween(date, start) > 0 && (!last || date > last)) last = date;
+    }
+  }
+  return last;
+}
+
 export function careStatistics(gardens: GardenDetails[], now = new Date()) {
   const events = gardens.flatMap(garden => garden.plants.flatMap(plant => plant.history))
     .filter((entry): entry is PlantCareRecord => entry.kind === 'care' && Date.parse(entry.occurredAt) <= now.getTime());

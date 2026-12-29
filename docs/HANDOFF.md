@@ -2,6 +2,19 @@
 
 Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não armazene credenciais ou configurações privadas.
 
+## Sessão de 29/12/2026 — Conquistas da 1.5.5
+
+- **Jardins:** `GardenSheet` (aberto por `openGardenSheet`) cria, edita e exclui; `GardenManagementDialog` virou `PlantManagementDialog`, só para plantas. Campos opcionais novos no jardim: `iconCover`, `tone`, `remindersMuted` e `defaultLightSpot`. `expo-image-manipulator` exige nova compilação Android. O npm 11 local retira entradas `peer` do `package-lock.json`; confira o diff antes de commitar.
+- Branch `fix/interface-1.5.5`, criada de `develop` em `2385209`. Manifestos em 1.5.5, `versionCode` 11. Conquistas ganharam cartão e painel em Meu espaço, com resgate de pontos salvo na carteira local ([notas](releases/1.5.5.md)).
+- TypeScript, lint e 160 testes passaram. Fluxo conferido no Chromium. Android físico pendente. O PR #42 altera `store.ts`: ao integrar as duas branches, exportar também `claimAchievement` por `callStore`.
+- Avatar abre `ProfileSheet` (Perfil e configurações), controlado por `openProfileSheet` em `shellUiStore` e montado uma vez no layout raiz, para sobreviver à navegação do retorno do Google. Preferências saíram de Meu espaço.
+- Conta no mesmo painel, por decisão do usuário em 29/12: `useAccountFlow.ts` tem a lógica, `AccountForms.tsx` as telas e `/account` só abre o painel sobre Meu espaço.
+- **Aviso de conta não encontrada:** migração `20261229180000_add_account_exists.sql` e Edge Function `account-exists` aplicadas em produção em 29/12. Limites: 10 consultas por hora por IP e 300 por dia no total. A função SQL só aceita `service_role`. O usuário escolheu o aviso sabendo que ele revela se um e-mail tem conta.
+- **`db push`:** a migração `20261228230000` do PR #42 está no servidor e não em `develop`. Até a integração, o push desta branch precisa das duas migrações presentes.
+- **Agenda:** `CareAgendaSheet` montado no layout raiz e aberto por `openAgendaSheet({ gardenId, week, day })`. Rota `/agenda` e aba do jardim removidas. `useGardenAccess` ficou sem uso na interface e foi mantido para o Plus.
+- **Conflito esperado com o PR #42:** ele altera o antigo `account.tsx`. Ao integrar, levar para `useAccountFlow`/`AccountForms` o `GardenSyncPanel`, `deleteGardenWorkspace` na exclusão, `action=delete` e os textos de sincronização, e rever "continuam neste aparelho" no painel. A conferência do usuário na recuperação já foi trazida.
+- Próximo passo: novos ajustes de interface pedidos pelo usuário e, ao encerrar, PR para `develop`.
+
 ## Sessão de 28/12/2026 — encerramento da revisão da 1.5.4
 
 - Usuário aprovou o resultado e encerrou a revisão. [PR #41](https://github.com/NeytanBelisario/Gardenfy/pull/41), branch `feat/home-routine-1.5.4`, aguarda integração. O último commit de interface é `a316b30`, com os checks do GitHub aprovados. Esta sessão altera apenas documentação.

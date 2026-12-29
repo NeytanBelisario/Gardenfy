@@ -8,11 +8,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SuccessToastHost } from '../components/shell/SuccessToastHost';
 import { AppErrorScreen } from '../components/shell/AppErrorScreen';
 import { ReminderSync } from '../features/reminders/ReminderSync';
+import { CareAgendaSheetHost } from '../features/gardens/CareAgendaSheet';
+import { GardenSheetHost } from '../features/gardens/GardenSheet';
 import { CareEstimateSync } from '../features/gardens/CareEstimateSync';
 import { GardensBootstrap } from '../features/gardens/GardensBootstrap';
 import { initMonitoring, withMonitoring } from '../features/monitoring/monitoring';
 import { colors } from '../theme/tokens';
 import { AccountProvider } from '../features/account/AccountProvider';
+import { ProfileSheetHost } from '../features/account/ProfileSheet';
 
 initMonitoring();
 
@@ -31,7 +34,7 @@ function AppLayout() {
   return (
     <View style={styles.screen}>
       <StatusBar style="dark" />
-      <AccountProvider><GardensBootstrap><Slot /></GardensBootstrap></AccountProvider>
+      <AccountProvider><GardensBootstrap><Slot /><ProfileSheetHost /><CareAgendaSheetHost /><GardenSheetHost /></GardensBootstrap></AccountProvider>
       {Platform.OS === 'android' && !keyboardVisible ? <View accessible={false} style={[styles.systemInset, { height: insets.bottom }]} /> : null}
       <SuccessToastHost />
       <ReminderSync />

@@ -3,6 +3,7 @@ import { AccessibilityInfo, Animated, Pressable, StyleSheet, Text, View } from '
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useShellUi } from './shellUiStore';
 import { dismissSuccessToast, useSuccessToast } from './successToastStore';
 import { colors } from '../../theme/tokens';
 import { useAccessibilityPrefs } from '../../hooks/useAccessibilityPrefs';
@@ -18,14 +19,19 @@ const toneStyle = {
   error: { badge: '#c0412b', icon: 'alert' },
 } as const;
 
-export function SuccessToastHost() {
+/** The agenda panel covers the root host, so it renders its own copy of the message. */
+export function SuccessToastHost({ inPanel = false }: { inPanel?: boolean }) {
   const toast = useSuccessToast();
+  const { agenda } = useShellUi();
+  return toast && inPanel === Boolean(agenda) ? <SuccessToastCard toast={toast} offset={inPanel ? 12 : 72} /> : null;
+}
+
+function SuccessToastCard({ toast, offset }: { toast: NonNullable<ReturnType<typeof useSuccessToast>>; offset: number }) {
   const insets = useSafeAreaInsets();
   const progress = useRef(new Animated.Value(0)).current;
   const { screenReader, reduceMotion } = useAccessibilityPrefs();
 
   useEffect(() => {
-    if (!toast) return;
     AccessibilityInfo.announceForAccessibility(toast.message ? `${toast.title}. ${toast.message}` : toast.title);
     if (reduceMotion) progress.setValue(1);
     else {
@@ -43,15 +49,13 @@ export function SuccessToastHost() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [toast, progress]);
 
-  if (!toast) return null;
-
   const tone = toneStyle[toast.tone ?? 'success'];
   const action = toast.action;
   const scale = progress.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1] });
   const translateY = progress.interpolate({ inputRange: [0, 1], outputRange: [-16, 0] });
 
   return (
-    <View style={[styles.host, { top: insets.top + 72 }]}>
+    <View style={[styles.host, { top: insets.top + offset }]}>
       <Animated.View style={{ opacity: progress, transform: [{ translateY }, { scale }] }}>
         <View style={[styles.toast, toast.tone === 'error' && styles.errorToast]}>
           <Pressable accessibilityRole="button" accessibilityLabel={toast.message ? `${toast.title}. ${toast.message}` : toast.title}

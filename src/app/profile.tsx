@@ -1,44 +1,32 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 
 import { AppHeader } from '../components/shell/AppHeader';
+import { openAgendaSheet } from '../components/shell/shellUiStore';
 import { AppNavbar } from '../components/shell/AppNavbar';
-import { ProfileProgressCard } from '../features/gardens/ProfileProgressCard';
+import { AchievementsCard } from '../features/gardens/AchievementsCard';
 import { gardenCareCount } from '../features/gardens/careActivity';
 import { describeStreak, getStreak } from '../features/gardens/streak';
 import { useGardensState } from '../features/gardens/store';
 import { pointBalance } from '../features/gardens/rewards';
 import { useNavbarVisibilityOnScroll } from '../hooks/useNavbarVisibilityOnScroll';
-import { RemindersCard } from '../features/reminders/RemindersCard';
-import { showSuccessToast } from '../components/shell/successToastStore';
 import { colors } from '../theme/tokens';
 
 export default function ProfileScreen() {
   const router = useRouter();
-  const { section } = useLocalSearchParams<{ section?: string }>();
-  const scroll = useRef<ScrollView>(null);
-  const [remindersY, setRemindersY] = useState<number | null>(null);
-  const [historyOpen, setHistoryOpen] = useState(false);
-  useEffect(() => {
-    if (section === 'reminders' && remindersY !== null) scroll.current?.scrollTo({ y: remindersY, animated: true });
-  }, [section, remindersY]);
   const { gardens, rewards } = useGardensState();
   const points = Math.max(0, pointBalance(rewards));
   const plantsCount = gardens.reduce((total, garden) => total + garden.plantCount, 0);
   const careCount = gardens.reduce((total, garden) => total + gardenCareCount(garden), 0);
   const { current, best } = getStreak(gardens);
-  const history = gardens.flatMap(garden => garden.plants.flatMap(plant => plant.history
-    .filter(entry => entry.kind === 'care')
-    .map(entry => ({ ...entry, plantName: plant.name, gardenId: garden.id, plantId: plant.id }))))
-    .sort((a, b) => b.occurredAt.localeCompare(a.occurredAt)).slice(0, 20);
   const { navbarHidden, handleNavbarScroll } = useNavbarVisibilityOnScroll();
 
   return (
     <View style={styles.screen}>
       <AppHeader mode="menu" title="Meu espaço" />
-      <ScrollView ref={scroll} showsVerticalScrollIndicator={false} scrollEventThrottle={16}
+      <ScrollView showsVerticalScrollIndicator={false} scrollEventThrottle={16}
         onScroll={event => handleNavbarScroll(event.nativeEvent.contentOffset.y)} contentContainerStyle={styles.content}>
         <View style={styles.progress}>
           <Text accessibilityRole="header" style={styles.progressTitle}>Seu progresso</Text>
@@ -62,41 +50,16 @@ export default function ProfileScreen() {
 
         <View style={styles.section}>
           <Text accessibilityRole="header" style={styles.sectionTitle}>Sua atividade</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel="Agenda de cuidados" onPress={() => router.push('/agenda')} style={styles.row}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Agenda de cuidados. Previsões e histórico" onPress={() => openAgendaSheet()} style={styles.row}>
             <Ionicons name="calendar-outline" size={24} color={colors.ink} />
-            <Text style={styles.rowText}>Agenda de cuidados</Text>
+            <View style={styles.rowCopy}>
+              <Text style={styles.rowTitle}>Agenda de cuidados</Text>
+              <Text style={styles.text}>Previsões e histórico</Text>
+            </View>
             <Ionicons name="chevron-forward" size={20} color={colors.text} />
           </Pressable>
-          <ProfileProgressCard gardens={gardens} inline />
-          <Pressable accessibilityRole="button" accessibilityLabel="Histórico de cuidados" accessibilityState={{ expanded: historyOpen }} onPress={() => setHistoryOpen(!historyOpen)} style={styles.row}>
-            <Ionicons name="calendar-outline" size={24} color={colors.ink} />
-            <Text style={styles.rowText}>Histórico de cuidados</Text>
-            <Ionicons name={historyOpen ? 'chevron-up' : 'chevron-forward'} size={20} color={colors.text} />
-          </Pressable>
-          {historyOpen ? <View style={styles.history}>
-            <Text style={styles.text}>{history.length ? 'Últimos cuidados registrados' : 'Seus cuidados aparecem aqui depois da primeira rega ou adubação.'}</Text>
-            {history.map(entry => <Pressable key={`${entry.plantId}-${entry.id}`} accessibilityRole="button" onPress={() => router.push({ pathname: '/gardens/[id]/plants/[plantId]', params: { id: entry.gardenId, plantId: entry.plantId } })} style={styles.historyItem}>
-              <Text style={styles.historyName}>{entry.plantName} · {entry.careType === 'water' ? 'Rega' : 'Adubação'}</Text>
-              <Text style={styles.text}>{new Date(entry.occurredAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</Text>
-            </Pressable>)}
-          </View> : null}
+          <AchievementsCard gardens={gardens} rewards={rewards} />
         </View>
-
-        <View style={styles.section} onLayout={event => setRemindersY(event.nativeEvent.layout.y)}>
-          <Text accessibilityRole="header" style={styles.sectionTitle}>Preferências</Text>
-          <RemindersCard inline />
-          <Pressable accessibilityRole="button" onPress={() => router.push('/privacy')} style={styles.row}>
-            <Ionicons name="shield-checkmark-outline" size={24} color={colors.ink} />
-            <Text style={styles.rowText}>Dados e privacidade</Text>
-            <Ionicons name="chevron-forward" size={20} color={colors.text} />
-          </Pressable>
-          <Pressable accessibilityRole="link" onPress={() => { void Linking.openURL('https://github.com/NeytanBelisario/Gardenfy/issues').catch(() => showSuccessToast('Não foi possível abrir a ajuda', 'Tente novamente.', { tone: 'error' })); }} style={styles.row}>
-            <Ionicons name="help-circle-outline" size={24} color={colors.ink} />
-            <Text style={styles.rowText}>Ajuda e suporte</Text>
-            <Ionicons name="open-outline" size={18} color={colors.text} />
-          </Pressable>
-        </View>
-        <View style={styles.storageNote}><Ionicons name="phone-portrait-outline" size={20} color={colors.text} /><Text style={styles.storageText}>Seus jardins, fotos e pontos estão salvos neste aparelho.</Text></View>
       </ScrollView>
       <AppNavbar hidden={navbarHidden} />
     </View>
@@ -122,10 +85,6 @@ const styles = StyleSheet.create({
   section: { gap: 4 },
   sectionTitle: { color: colors.ink, fontSize: 22, fontWeight: '700', marginBottom: 10 },
   row: { minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: 16, borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: 16 },
-  rowText: { flex: 1, color: colors.ink, fontSize: 17 },
-  history: { paddingVertical: 12, gap: 14 },
-  historyItem: { minHeight: 48, gap: 5 },
-  historyName: { color: colors.ink, fontSize: 15, fontWeight: '600' },
-  storageNote: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
-  storageText: { flex: 1, color: colors.text, fontSize: 13, lineHeight: 21 },
+  rowCopy: { flex: 1, gap: 2 },
+  rowTitle: { color: colors.ink, fontSize: 17 },
 });

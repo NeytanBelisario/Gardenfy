@@ -73,7 +73,7 @@ function deferred() {
 test('first load is empty and never writes; repeated hydration does not reset gardens', async () => {
   const { store, memory } = await fixture();
   assert.deepEqual(store.getSnapshot(), {
-    gardens: [], rewards: { water: [], bonuses: [], redeemed: [] }, status: 'ready', error: null,
+    gardens: [], rewards: { water: [], bonuses: [], redeemed: [], achievements: [] }, status: 'ready', error: null,
   });
   assert.equal(memory.writes, 0);
   await store.createGarden(draft);

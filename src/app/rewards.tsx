@@ -38,7 +38,7 @@ export default function RewardsScreen() {
           <View style={styles.balanceRow}><Ionicons name="wallet-outline" size={28} color={colors.ink} /><Text accessibilityRole="header" style={styles.balanceValue}>{available} {available === 1 ? 'ponto' : 'pontos'}</Text></View>
           <Text style={styles.balanceLabel}>Ganhe pontos cuidando das suas plantas.</Text>
           <Pressable accessibilityRole="button" accessibilityState={{ expanded: rulesOpen }} onPress={() => setRulesOpen(!rulesOpen)} style={styles.rulesButton}><Text style={styles.rulesLabel}>Como ganhar pontos</Text><Ionicons name={rulesOpen ? 'chevron-up' : 'chevron-down'} size={16} color={colors.ink} /></Pressable>
-          {rulesOpen ? <Text style={styles.text}>Ganhe {WATER_POINTS} pontos por rega prevista, até {DAILY_WATER_LIMIT} plantas por dia. Conclua as regas de Para hoje para liberar mais {DAILY_BONUS_POINTS} pontos.</Text> : null}
+          {rulesOpen ? <Text style={styles.text}>Ganhe {WATER_POINTS} pontos por rega prevista, até {DAILY_WATER_LIMIT} plantas por dia. Conclua as regas de Para hoje para liberar mais {DAILY_BONUS_POINTS} pontos. As conquistas em Meu espaço também valem pontos, uma vez cada.</Text> : null}
         </View>
         {balance < 0 ? <Text style={styles.text}>Uma correção nas regas descontou pontos. Os próximos pontos ganhos cobrem o ajuste de {Math.abs(balance)} antes de ficarem disponíveis para trocas.</Text> : null}
         {rewardCatalog.map((reward) => {

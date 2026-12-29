@@ -1,7 +1,7 @@
 {
   "name": "gardenfy",
   "main": "expo-router/entry",
-  "version": "1.5.4",
+  "version": "1.5.5",
   "scripts": {
     "postinstall": "node scripts/patch-query-string.cjs",
     "start": "expo start",
@@ -31,6 +31,7 @@
     "expo-font": "~55.0.6",
     "expo-glass-effect": "~55.0.11",
     "expo-image": "~55.0.11",
+    "expo-image-manipulator": "~55.0.21",
     "expo-image-picker": "~55.0.24",
     "expo-linking": "~55.0.17",
     "expo-navigation-bar": "~55.0.17",

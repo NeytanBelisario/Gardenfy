@@ -1,35 +1,31 @@
 import React, { useRef, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { GardenIdentityIcon, gardenIconLabels, gardenIconOptions } from './icons';
-import { deleteGarden, deletePlant, updateGarden, updatePlant } from './store';
+import { deletePlant, updatePlant } from './store';
 import type { GardenDetails, GardenPlant } from './types';
 import { colors } from '../../theme/tokens';
 
-export type GardenManagementAction = {
+export type PlantManagementAction = {
   mode: 'edit' | 'delete';
-  plant?: GardenPlant;
+  plant: GardenPlant;
 };
 
-export function GardenManagementDialog({ garden, action, onClose, onGardenDeleted, onPlantDeleted }: {
+export function PlantManagementDialog({ garden, action, onClose, onPlantDeleted }: {
   garden: GardenDetails;
-  action: GardenManagementAction;
+  action: PlantManagementAction;
   onClose: () => void;
-  onGardenDeleted: () => void;
-  onPlantDeleted?: () => void;
+  onPlantDeleted: () => void;
 }) {
   const plant = action.plant;
   const [mode, setMode] = useState(action.mode);
   const deleting = mode === 'delete';
   const deleteFromEdit = action.mode === 'edit';
-  const [name, setName] = useState(plant?.name ?? garden.name);
-  const [subtitle, setSubtitle] = useState(plant?.subtitle ?? '');
-  const [environment, setEnvironment] = useState(garden.environment);
-  const [icon, setIcon] = useState(garden.icon);
+  const [name, setName] = useState(plant.name);
+  const [subtitle, setSubtitle] = useState(plant.subtitle);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const busyRef = useRef(false);
-  const title = `${deleting ? 'Excluir' : 'Editar'} ${plant ? 'planta' : 'jardim'}`;
+  const title = deleting ? 'Excluir planta' : 'Editar planta';
 
   const dismiss = () => { if (!busyRef.current) onClose(); };
   const cancel = () => {
@@ -46,12 +42,9 @@ export function GardenManagementDialog({ garden, action, onClose, onGardenDelete
     setError(null);
     try {
       if (deleting) {
-        if (plant) await deletePlant(garden.id, plant.id);
-        else await deleteGarden(garden.id);
-      } else if (plant) {
-        await updatePlant(garden.id, plant.id, { name, subtitle });
+        await deletePlant(garden.id, plant.id);
       } else {
-        await updateGarden(garden.id, { name, environment, icon });
+        await updatePlant(garden.id, plant.id, { name, subtitle });
       }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Não foi possível salvar. Tente novamente.');
@@ -60,8 +53,7 @@ export function GardenManagementDialog({ garden, action, onClose, onGardenDelete
       return;
     }
     onClose();
-    if (deleting && !plant) onGardenDeleted();
-    if (deleting && plant) onPlantDeleted?.();
+    if (deleting) onPlantDeleted();
   };
 
   return (
@@ -72,40 +64,15 @@ export function GardenManagementDialog({ garden, action, onClose, onGardenDelete
             <Text accessibilityRole="header" style={styles.title}>{title}</Text>
             {deleting ? (
               <Text style={styles.text}>
-                {plant
-                  ? `Excluir “${plant.name}” deste jardim? O histórico de cuidados e as fotos locais desta planta também serão removidos.`
-                  : `Excluir “${garden.name}”${garden.plantCount ? ` e ${garden.plantCount} ${garden.plantCount === 1 ? 'planta' : 'plantas'}` : ''}? Os históricos de cuidados e as fotos locais também serão removidos.`}
+                {`Excluir “${plant.name}” deste jardim? O histórico de cuidados e as fotos locais desta planta também serão removidos.`}
                 {'\n\n'}Esta ação não pode ser desfeita.
               </Text>
             ) : (
               <>
                 <Text style={styles.label}>Nome</Text>
-                <TextInput accessibilityLabel={plant ? 'Nome da planta' : 'Nome do jardim'} style={styles.input} value={name} onChangeText={setName} editable={!busy} />
-                {plant ? (
-                  <>
-                    <Text style={styles.label}>Descrição (opcional)</Text>
-                    <TextInput accessibilityLabel="Descrição da planta" style={styles.input} value={subtitle} onChangeText={setSubtitle} editable={!busy} multiline />
-                  </>
-                ) : (
-                  <>
-                    <Text style={styles.label}>Ambiente</Text>
-                    <View style={styles.row}>
-                      {(['indoor', 'outdoor'] as const).map((value) => (
-                        <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: environment === value, disabled: busy }} disabled={busy} onPress={() => setEnvironment(value)} style={[styles.choice, environment === value && styles.selected]}>
-                          <Text style={styles.text}>{value === 'indoor' ? 'Interno' : 'Externo'}</Text>
-                        </Pressable>
-                      ))}
-                    </View>
-                    <Text style={styles.label}>Ícone</Text>
-                    <View style={styles.row}>
-                      {gardenIconOptions.map((value) => (
-                        <Pressable key={value} accessibilityRole="button" accessibilityLabel={gardenIconLabels[value]} accessibilityState={{ selected: icon === value, disabled: busy }} disabled={busy} onPress={() => setIcon(value)} style={[styles.choice, icon === value && styles.selected]}>
-                          <GardenIdentityIcon icon={value} size={28} color={colors.ink} />
-                        </Pressable>
-                      ))}
-                    </View>
-                  </>
-                )}
+                <TextInput accessibilityLabel="Nome da planta" style={styles.input} value={name} onChangeText={setName} editable={!busy} />
+                <Text style={styles.label}>Descrição (opcional)</Text>
+                <TextInput accessibilityLabel="Descrição da planta" style={styles.input} value={subtitle} onChangeText={setSubtitle} editable={!busy} multiline />
               </>
             )}
             {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
@@ -116,9 +83,9 @@ export function GardenManagementDialog({ garden, action, onClose, onGardenDelete
               <Text style={styles.text}>Cancelar</Text>
             </Pressable>
             {deleteFromEdit && !deleting ? (
-              <Pressable accessibilityRole="button" accessibilityLabel={plant ? `Excluir ${plant.name}` : 'Excluir jardim e suas plantas'} disabled={busy}
+              <Pressable accessibilityRole="button" accessibilityLabel={`Excluir ${plant.name}`} disabled={busy}
                 onPress={() => { setError(null); setMode('delete'); }} style={styles.deleteLink}>
-                <Text style={styles.deleteText}>{plant ? 'Excluir planta' : 'Excluir jardim'}</Text>
+                <Text style={styles.deleteText}>Excluir planta</Text>
               </Pressable>
             ) : null}
           </ScrollView>

@@ -16,7 +16,7 @@ const COLORS = {
 const navItems = [
   { label: 'Jardins', icon: 'sprout', route: '/', activeOn: ['/'] },
   { label: 'Identificar', icon: 'camera-outline', route: '/scan', activeOn: ['/scan'] },
-  { label: 'Espaço', icon: 'person-outline', route: '/profile', activeOn: ['/profile'] },
+  { label: 'Espaço', icon: 'person-outline', route: '/profile', activeOn: ['/profile', '/account'] },
 ] as const;
 
 function NavIcon({

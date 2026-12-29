@@ -26,7 +26,7 @@ function listNames(names: string[]) {
  */
 export function buildReminderSchedule(gardens: GardenDetails[], settings: ReminderSettings, now = new Date(), horizonDays = REMINDER_HORIZON_DAYS): ScheduledReminder[] {
   if (!settings.enabled) return [];
-  const plants = gardens.flatMap((garden) => garden.plants);
+  const plants = gardens.filter((garden) => !garden.remindersMuted).flatMap((garden) => garden.plants);
   const reminders: ScheduledReminder[] = [];
   let tracked = false;
   for (let offset = 0; offset < horizonDays; offset++) {
