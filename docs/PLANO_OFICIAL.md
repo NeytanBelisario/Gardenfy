@@ -283,6 +283,8 @@ Toda ideia nova entra aqui. Depois da análise, ganha versão na linha do tempo.
 | Data | Ideia | Status | Versão | Notas |
 |---|---|---|---|---|
 | 29/12/2026 | Conquistas com progresso e resgate de pontos | `em andamento` | 1.5.5 | Cartão e painel em Meu espaço, com pontos únicos por conquista |
+| 29/12/2026 | Painel Perfil e configurações no avatar | `em andamento` | 1.5.5 | Conta, lembretes, privacidade e ajuda. Meu espaço fica com progresso e atividade |
+| 29/12/2026 | Login, cadastro e recuperação em painel, com visual novo | `analisada` | — | Depois da integração do PR #42, com estados de erro, confirmação de e-mail e sincronização |
 | 28/12/2026 | Ligar o Para hoje à agenda | `em andamento` | 1.5.4 | Atalho para a agenda e próxima data após concluir as regas, com capas dos jardins mantidas |
 | 28/12/2026 | Refinar agenda, resumo e comparação de fotos | `em andamento` | 1.5.4 | Data preservada ao voltar da planta, resumo com prioridades e álbum em grade |
 | 21/12/2026 | Redesenhar a agenda de cuidados conforme referência | `entregue` | 1.5.3 | Agenda semanal, atalho Hoje e cartões de cuidados integrados em develop |
@@ -327,6 +329,8 @@ Modelo para uma ideia nova:
 ## 9. Histórico de decisões
 
 - **29/12/2026** — Usuário abriu a 1.5.5 para correções e ajustes de interface, começando por Conquistas. A barra segue a sequência atual, e não a melhor, para não prometer um marco antes da hora.
+
+- **29/12/2026** — Usuário aprovou fazer primeiro o painel Perfil e configurações na 1.5.5 e deixar o login novo para depois do PR #42.
 
 - **28/12/2026** — Usuário aprovou o resultado e encerrou a revisão da 1.5.4. PR #41 preparado para integração em `develop`. Android físico, sincronização do acervo e validação do Plus com conta real continuam pendentes.
 
