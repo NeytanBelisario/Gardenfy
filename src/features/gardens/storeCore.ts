@@ -6,7 +6,7 @@ import { deserializeGardenData, GARDENS_STORAGE_KEY, isLightSpot, isWateringInte
 import type { PlantPhotoStorage } from './photoStorageCore';
 import { isCareEstimate, plantSpeciesName, sameSpecies, type CareEstimate } from './careEstimate';
 import type { PlantLightSpot, CreateGardenDraft, GardenDetails, PlantAnalysisResult, PlantCatalogItem, GardenPlant, PlantCareType, PlantCareDraft, PlantCareRecord, PlantProgressDraft, PlantProgressPhoto } from './types';
-import { correctWaterReward, dailyBonusStatus, emptyRewards, pointBalance, pointsForWater, rewardCatalog, rewardDay, type AchievementId, type RewardId, type Rewards } from './rewards';
+import { correctWaterReward, dailyBonusStatus, emptyRewards, pointsForWater, rewardDay, type AchievementId, type Rewards } from './rewards';
 import { getAchievements } from './achievements';
 import { getWaterStatus } from './watering';
 import { normalizeProgressDraft, plantPhotoReferences } from './plantProgress';
@@ -279,15 +279,6 @@ export function createGardensStore(storage: GardensStorage, photos: PlantPhotoSt
         if (achievement?.state === 'claimed') throw new Error('Você já resgatou esta conquista.');
         if (achievement?.state !== 'claimable') throw new Error('Esta conquista ainda não está disponível.');
         await commit(state.gardens, undefined, { ...state.rewards, achievements: [...state.rewards.achievements, id] });
-      });
-    },
-    redeemReward(id: RewardId) {
-      return enqueue(async () => {
-        const reward = rewardCatalog.find((item) => item.id === id);
-        if (!reward) throw new Error('Recompensa não encontrada.');
-        if (state.rewards.redeemed.includes(id)) throw new Error('Você já resgatou esta recompensa.');
-        if (pointBalance(state.rewards) < reward.cost) throw new Error('Você ainda precisa de mais pontos.');
-        await commit(state.gardens, undefined, { ...state.rewards, redeemed: [...state.rewards.redeemed, id] });
       });
     },
     updatePlantCare(gardenId: string, plantId: string, recordId: string, draft: PlantCareDraft) {

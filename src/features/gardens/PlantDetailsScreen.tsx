@@ -20,7 +20,7 @@ import { getWaterStatus } from './watering';
 import { careSummary } from './waterPresentation';
 import { useCareEstimateStatus } from './CareEstimateSync';
 import { lastPlantCare } from './careActivity';
-import { getWaterPointsEarned, recordPlantCare, useGardenDetails, useGardensState } from './store';
+import { getWaterPointsEarned, recordPlantCare, useGardenDetails } from './store';
 import type { PlantCareType } from './types';
 
 import { resumeAgenda } from '../../components/shell/shellUiStore';
@@ -53,7 +53,6 @@ export default function PlantDetailsScreen() {
   const plant = garden?.plants.find((item) => item.id === plantId);
   const [section, setSection] = useState<Section>(() => params.section === 'evolution' ? 'evolution' : 'care');
   const [startWithPhoto, setStartWithPhoto] = useState(() => params.addPhoto === '1');
-  const { rewards } = useGardensState();
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
   const [error, setError] = useState<string | null>(null);
@@ -101,7 +100,7 @@ export default function PlantDetailsScreen() {
       <ScrollView contentContainerStyle={[styles.content, compact && styles.contentCompact, { paddingBottom: 32 + insets.bottom }]}>
         {garden && plant && water ? <>
           <View style={styles.hero}>
-            <PlantPhoto uri={plant.imageUrl} compact style={[styles.photo, compact && styles.photoCompact, rewards.redeemed.includes('terracotta') && styles.terracotta]} label={'Foto de ' + plant.name} />
+            <PlantPhoto uri={plant.imageUrl} compact style={[styles.photo, compact && styles.photoCompact]} label={'Foto de ' + plant.name} />
             <View style={styles.heroCopy}>
               <View style={styles.nameRow}>
                 <Text accessibilityRole="header" style={[styles.title, compact && styles.titleCompact]}>{plant.name}</Text>
@@ -165,7 +164,6 @@ export default function PlantDetailsScreen() {
 }
 
 const styles = StyleSheet.create({
-  terracotta: { borderWidth: 4, borderColor: colors.terracotta },
   screen: { flex: 1, backgroundColor: colors.background, overflow: 'hidden' },
   topBar: { width: '100%', maxWidth: 720, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 16 },
   topTitle: { flex: 1, textAlign: 'center', color: colors.ink, fontSize: 17, fontWeight: '700' },

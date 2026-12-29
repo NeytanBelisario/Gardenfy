@@ -53,6 +53,7 @@ Regras complementares:
 | **1.5.3** | Agenda de cuidados | integrada pelo PR #40 ([notas](releases/1.5.3.md)) | P |
 | **1.5.4** | Rotina, agenda e evolução | integrada pelo PR #41 ([notas](releases/1.5.4.md)) | P |
 | **1.5.5** | Correções e ajustes de interface | integrada pelo PR #43 ([notas](releases/1.5.5.md)) | P |
+| **1.5.6** | Adicionar plantas com a foto em primeiro lugar e Recompensas em breve | integrada pelo PR #44 ([notas](releases/1.5.6.md)) | P |
 | **1.6.0** | Saúde da planta (análise por foto) | `planejada (1.6.0)` | G |
 | **2.0.0** | Lançamento na Play Store + Gardenfy Plus (planos pagos, teste grátis) | `planejada (2.0.0)` | G |
 | **2.1.0** | Ranks e ligas | `planejada (2.1.0)` | M |
@@ -164,7 +165,7 @@ Cada feature tem objetivo, escopo da primeira entrega, o que fica fora, arquitet
 
 Primeira etapa: progresso no Perfil com cuidados registrados, sequência e marcos calculados a partir do acervo do aparelho. O saldo no servidor depende da base de contas e da sincronização de cuidados.
 
-**Implementação local:** o Perfil mostra o saldo único de pontos e abre Recompensas. Cada rega devida ou atrasada vale 2 pontos (até cinco plantas por dia), e concluir as regas do dia libera um bônus de 5 pontos. O catálogo aplica personalizações no próprio app. A conta e a sincronização dos pontos ficam para integração com o histórico de cuidados.
+**Implementação local:** o Perfil mostra o saldo único de pontos e abre Recompensas. Cada rega devida ou atrasada vale 2 pontos (até cinco plantas por dia), e concluir as regas do dia libera um bônus de 5 pontos. O catálogo de personalizações saiu na 1.5.6 e a tela mostra Em breve. A conta e a sincronização dos pontos ficam para integração com o histórico de cuidados.
 
 **Proposta original para referência:**
 - **Duas moedas, papéis diferentes:**
@@ -282,6 +283,8 @@ Toda ideia nova entra aqui. Depois da análise, ganha versão na linha do tempo.
 
 | Data | Ideia | Status | Versão | Notas |
 |---|---|---|---|---|
+| 29/12/2026 | Novo catálogo de Recompensas | `ideia` | — | Tela em breve desde a 1.5.6. Créditos de análise da 1.6 são candidatos |
+| 29/12/2026 | Escanear planta em destaque ao adicionar plantas | `em andamento` | 1.5.6 | Câmera e galeria a um toque. Catálogo passa a ser a segunda opção |
 | 29/12/2026 | Criar e editar jardim em painel, com foto de capa, 12 ícones e 6 cores | `em andamento` | 1.5.5 | Substitui a página de criação e a janela de edição |
 | 29/12/2026 | Lembretes de rega ligados ou desligados por jardim | `em andamento` | 1.5.5 | Um único aviso diário. Horário por jardim ficou de fora |
 | 29/12/2026 | Luz padrão do jardim para as próximas plantas | `em andamento` | 1.5.5 | Não altera plantas que já estão no jardim |
@@ -335,6 +338,8 @@ Modelo para uma ideia nova:
 
 - **29/12/2026** — Usuário abriu a 1.5.5 para correções e ajustes de interface, começando por Conquistas. A barra segue a sequência atual, e não a melhor, para não prometer um marco antes da hora.
 
+- **29/12/2026** — Usuário considerou a 1.5 satisfatória e pediu para encerrar a série e preparar a 1.6. Os itens de Recompensas saíram até haver um novo catálogo; pontos e conquistas continuam.
+- **29/12/2026** — Usuário apontou que adicionar por foto não aparecia de cara e aprovou o cartão Escaneie sua planta no topo, com a câmera e a galeria abrindo direto.
 - **29/12/2026** — Usuário encerrou a 1.5.5 e pediu a integração em `develop` pelo PR #43. A tela Adicionar plantas fica para a 1.5.6.
 - **29/12/2026** — Usuário aprovou criar e editar jardim em modal e incluiu, na mesma entrega, lembretes por jardim e luz padrão. Horário de aviso por jardim, ordem dos jardins e clima ficaram para depois.
 - **29/12/2026** — Usuário não gostou da página e da aba exclusivas da agenda. Ela passa a ser um painel único com filtro por jardim e histórico. Mês · Plus sai da interface até existir, e o filtro por jardim deixa de ser benefício pago.

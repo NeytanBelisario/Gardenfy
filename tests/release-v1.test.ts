@@ -47,26 +47,20 @@ test('due watering and daily bonus persist together and undo reverses their poin
   assert.equal(pointBalance(restarted.getSnapshot().rewards), 0);
 });
 
-test('redemption guards the balance, survives restart and charges only once', async () => {
+test('items redeemed before 1.5.6 are dropped and their points return', async () => {
   const { store, storage, photos } = await fixture();
-  await assert.rejects(store.redeemReward('terracotta'), /mais pontos/);
   const { gardens } = store.getSnapshot();
   const days = Array.from({ length: 5 }, (_, index) => rewardDay(new Date(2026, 0, index + 1)));
   await storage.setItem('', serializeGardens(gardens, {
     water: days.map((day, index) => ({ day, gardenId: 'garden', plantId: 'plant', recordId: `care-${index}` })),
     bonuses: days,
-    redeemed: [],
+    redeemed: ['terracotta'],
     achievements: [],
   }));
   const restored = createGardensStore(storage, photos);
   await restored.hydrate();
-  const [purchase, duplicate] = await Promise.allSettled([restored.redeemReward('terracotta'), restored.redeemReward('terracotta')]);
-  assert.equal(purchase.status, 'fulfilled');
-  assert.equal(duplicate.status, 'rejected');
-  const restarted = createGardensStore(storage, photos);
-  await restarted.hydrate();
-  assert.equal(pointBalance(restarted.getSnapshot().rewards), 5);
-  assert.deepEqual(restarted.getSnapshot().rewards.redeemed, ['terracotta']);
+  assert.equal(pointBalance(restored.getSnapshot().rewards), 35);
+  assert.deepEqual(restored.getSnapshot().rewards.redeemed, []);
 });
 
 test('confirmed identification and care survive restart without fabricating photo measurements', async () => {

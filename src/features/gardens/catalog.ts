@@ -4,19 +4,18 @@ export const plantCatalog: PlantCatalogItem[] = [
   {
     id: 'catalog-monstera-001',
     scientificName: 'Monstera deliciosa',
-    name: 'Monstera Deliciosa',
+    name: 'Costela-de-adão',
     subtitle: 'Costela-de-adão',
     category: 'foliage',
     categoryLabel: 'Folhagem',
     imageUrl:
       'https://lh3.googleusercontent.com/aida-public/AB6AXuAW5RM8NQiyde1JOvFVLUhl5EOpwlZz1vGUsIcviqLknYVqO2qqvyCVdCwdoLQ11SxstqZ31uB9kw5S2FbiyI2i_n6Jtr6s_WDSxg0mB10bdQXTTCIgl92sbhJRfkd1ZWC2BT2KRo9vkABZJ4-NIDuuSK6HAKtaStyGYX0T2Dv9pvRPwBUWn1DPVr6X_ZfbsBepIyFuUKbjv7H8C5iWHxebTl6UaVHpVhdNbWn4WuarCeGNb7bbua7JfsINvnZYG_cB_gTlB865EBA',
-    featured: true,
   },
   {
     id: 'catalog-pilea-001',
     scientificName: 'Pilea peperomioides',
-    name: 'Pilea Peperomioides',
-    subtitle: 'Planta Chinesa do Dinheiro',
+    name: 'Planta-chinesa-do-dinheiro',
+    subtitle: 'Planta-chinesa-do-dinheiro',
     category: 'foliage',
     categoryLabel: 'Folhagem',
     imageUrl:
@@ -25,7 +24,8 @@ export const plantCatalog: PlantCatalogItem[] = [
   {
     id: 'catalog-calathea-001',
     scientificName: 'Goeppertia orbifolia',
-    name: 'Calathea Orbifolia',
+    name: 'Calateia-redonda',
+    aliases: ['Calathea orbifolia', 'Calatéia'],
     subtitle: 'Calathea de Folha Redonda',
     category: 'foliage',
     categoryLabel: 'Folhagem',
@@ -35,7 +35,8 @@ export const plantCatalog: PlantCatalogItem[] = [
   {
     id: 'catalog-sansevieria-001',
     scientificName: 'Dracaena trifasciata',
-    name: 'Sansevieria Trifasciata',
+    name: 'Espada-de-são-jorge',
+    aliases: ['Sansevieria trifasciata'],
     subtitle: 'Espada-de-são-jorge',
     category: 'resilient',
     categoryLabel: 'Resistente',

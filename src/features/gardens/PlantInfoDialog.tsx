@@ -8,7 +8,7 @@ import type { GardenPlant } from './types';
 import { colors } from '../../theme/tokens';
 
 export function PlantInfoDialog({ plant, onClose, onReviewSpecies }: { plant: GardenPlant; onClose: () => void; onReviewSpecies: () => void }) {
-  const subtitle = [plant.species?.scientificName, plant.subtitle].filter(Boolean);
+  const subtitle = [plant.species?.scientificName, plant.subtitle].filter((line) => line && line !== plant.name);
 
   return (
     <BottomSheet closeLabel="Fechar informações da planta" onClose={onClose} header={<>

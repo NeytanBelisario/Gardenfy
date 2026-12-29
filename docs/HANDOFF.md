@@ -2,6 +2,12 @@
 
 Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não armazene credenciais ou configurações privadas.
 
+## Sessão de 29/12/2026 — Adicionar plantas da 1.5.6
+
+- 1.5.5 integrada em `develop` pelo PR #43. Branch `feat/add-plants-1.5.6`, criada de `develop` em `c2c3bfa`. Manifestos em 1.5.6, `versionCode` 12.
+- `ScanPlantCard` abre Adicionar plantas. `launchPhotoOnOpen` pede à tela de identificação que inicie a câmera ou a galeria ao abrir, sem usar a URL.
+- PR #44 para `develop`. Recompensas sem itens: `redeemed` continua no formato salvo, sempre vazio. Câmera e galeria pendentes de teste no Android ([notas](releases/1.5.6.md)).
+
 ## Sessão de 29/12/2026 — Conquistas da 1.5.5
 
 - **Jardins:** `GardenSheet` (aberto por `openGardenSheet`) cria, edita e exclui; `GardenManagementDialog` virou `PlantManagementDialog`, só para plantas. Campos opcionais novos no jardim: `iconCover`, `tone`, `remindersMuted` e `defaultLightSpot`. `expo-image-manipulator` exige nova compilação Android. O npm 11 local retira entradas `peer` do `package-lock.json`; confira o diff antes de commitar.
