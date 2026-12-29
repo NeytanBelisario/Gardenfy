@@ -88,6 +88,7 @@ export function AccountForm({ flow }: { flow: AccountFlow }) {
     <AccountNoticeText flow={flow} />
     <Button label={submitLabels[mode]} onPress={() => { void flow.submit(); }} busy={flow.busy === 'form'} disabled={busy} />
     {mode === 'login' ? <TextLink prefix="Ainda não tem conta?" label="Criar conta" onPress={() => changeMode('register')} disabled={busy} /> : null}
+    {mode === 'recover' ? <TextLink prefix="Ainda não tem conta?" label="Criar conta" onPress={() => changeMode('register')} disabled={busy} /> : null}
     {mode === 'register' ? <TextLink prefix="Já tem conta?" label="Entrar" onPress={() => changeMode('login')} disabled={busy} /> : null}
     {mode === 'reset' ? <TextLink prefix="Não recebeu?" label="Pedir outro código" onPress={() => changeMode('recover')} disabled={busy} /> : null}
   </>;

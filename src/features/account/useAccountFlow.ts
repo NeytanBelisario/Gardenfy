@@ -12,6 +12,15 @@ export type AccountNotice = { text: string; error: boolean };
 
 const connectionError = 'Não foi possível concluir a operação. Confira sua conexão e tente de novo.';
 
+/** Only a clear "no" stops the recovery: if the lookup is limited or unavailable, the code is requested anyway. */
+async function accountMissing(email: string) {
+  if (!accountClient) return false;
+  try {
+    const { data } = await accountClient.functions.invoke<{ exists?: boolean }>('account-exists', { body: { email }, timeout: 8000 });
+    return data?.exists === false;
+  } catch { return false; }
+}
+
 export function useAccountFlow() {
   const { session } = useAccount();
   const [mode, setMode] = useState<AccountMode>('login');
@@ -102,6 +111,7 @@ export function useAccountFlow() {
         if (error) return fail(accountError(error));
         changeMode(data.session ? 'login' : 'confirm');
       } else if (mode === 'recover') {
+        if (await accountMissing(address)) return fail('Não encontramos uma conta com esse e-mail. Confira o endereço ou crie uma conta.');
         const { error } = await auth.resetPasswordForEmail(address);
         if (error) return fail(accountError(error));
         changeMode('reset');
