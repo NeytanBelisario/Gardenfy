@@ -6,8 +6,9 @@ Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não a
 
 - Branch `fix/interface-1.5.5`, criada de `develop` em `2385209`. Manifestos em 1.5.5, `versionCode` 11. Conquistas ganharam cartão e painel em Meu espaço, com resgate de pontos salvo na carteira local ([notas](releases/1.5.5.md)).
 - TypeScript, lint e 160 testes passaram. Fluxo conferido no Chromium. Android físico pendente. O PR #42 altera `store.ts`: ao integrar as duas branches, exportar também `claimAchievement` por `callStore`.
-- Avatar abre `ProfileSheet` (Perfil e configurações), controlado por `shellUiStore` e exibido pelo `AppHeader`. Preferências saíram de Meu espaço. O PR #42 altera os mesmos trechos de `privacy.tsx` e a nota do painel sobre dados no aparelho precisa ser revista com a sincronização.
-- Login novo analisado e adiado para depois do PR #42. Manter a rota `/account`, usada pelo retorno do Google e pela exclusão de conta.
+- Avatar abre `ProfileSheet` (Perfil e configurações), controlado por `openProfileSheet` em `shellUiStore` e montado uma vez no layout raiz, para sobreviver à navegação do retorno do Google. Preferências saíram de Meu espaço.
+- Conta no mesmo painel, por decisão do usuário em 29/12: `useAccountFlow.ts` tem a lógica, `AccountForms.tsx` as telas e `/account` só abre o painel sobre Meu espaço.
+- **Conflito esperado com o PR #42:** ele altera o antigo `account.tsx`. Ao integrar, levar para `useAccountFlow`/`AccountForms` o `GardenSyncPanel`, `deleteGardenWorkspace` na exclusão, `action=delete` e os textos de sincronização, e rever "continuam neste aparelho" no painel. A conferência do usuário na recuperação já foi trazida.
 - Próximo passo: novos ajustes de interface pedidos pelo usuário e, ao encerrar, PR para `develop`.
 
 ## Sessão de 28/12/2026 — encerramento da revisão da 1.5.4
