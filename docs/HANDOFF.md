@@ -2,6 +2,14 @@
 
 Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não armazene credenciais ou configurações privadas.
 
+## Sessão de 29/12/2026 — Publicação do servidor da Saúde (1.6.0)
+
+- Com autorização do usuário, a migração `20261229210000_add_plant_health.sql` e a função `analyze-health` foram publicadas no Supabase de produção (`ukqsiclooawiqmttdobu`). **A análise continua desligada** (`enabled = false`).
+- Conferido em produção sem conta: `get_health_access` responde desligado. Pontos, reserva de análise e as duas tabelas recusam o acesso. A função pede conta, inclusive com token inválido. Nenhuma análise com conta real foi feita.
+- O push foi feito de uma cópia temporária com a `20261228230000` do PR #42. Até as duas branches se encontrarem em `develop`, qualquer `db push` precisa das migrações das duas.
+- **Teste com o Gemini pendente:** falta `GEMINI_API_KEY` em `.env.health.local`. Neste PC, `health-photos/` (fora do Git) tem 6 fotos públicas do Wikimedia Commons: duas saudáveis, cochonilha, oídio, clorose e uma sem planta. Faltam falta ou excesso de água e queimadura de sol, de preferência com fotos do usuário.
+- Próximo passo: rodar `scripts/health-compare.ts`, avaliar os resultados e ligar a análise.
+
 ## Sessão de 29/12/2026 — Telas da Saúde (1.6.0)
 
 - Telas de Início, Jardim e Planta e painel de análise, na branch `feat/plant-health-1.6.0`, [PR #45](https://github.com/NeytanBelisario/Gardenfy/pull/45) em rascunho. Descrição em [HEALTH_API.md](HEALTH_API.md).
