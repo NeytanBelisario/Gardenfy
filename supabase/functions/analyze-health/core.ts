@@ -12,7 +12,8 @@ export class HealthError extends Error {
 }
 
 export const DEFAULT_BASIC_MODEL = 'gemini-3.5-flash-lite';
-export const DEFAULT_COMPLETE_MODEL = 'gemini-3.8-flash';
+// gemini-3.8-flash went past the time limit in the live tests of 29/12/2026.
+export const DEFAULT_COMPLETE_MODEL = DEFAULT_BASIC_MODEL;
 export const MAX_COMPLETE_PHOTOS = 3;
 export const MAX_HEALTH_BASE64 = 12 * 1024 * 1024;
 
