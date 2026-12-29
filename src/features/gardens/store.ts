@@ -18,6 +18,7 @@ export const deletePlantProgressPhoto = store.deletePlantProgressPhoto;
 export const deleteGarden = store.deleteGarden;
 export const recordPlantCare = store.recordPlantCare;
 export const claimDailyBonus = store.claimDailyBonus;
+export const claimAchievement = store.claimAchievement;
 export const redeemReward = store.redeemReward;
 export const setPlantWateringInterval = store.setPlantWateringInterval;
 export const setPlantLightSpot = store.setPlantLightSpot;

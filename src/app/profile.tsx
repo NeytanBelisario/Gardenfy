@@ -5,7 +5,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { AppHeader } from '../components/shell/AppHeader';
 import { AppNavbar } from '../components/shell/AppNavbar';
-import { ProfileProgressCard } from '../features/gardens/ProfileProgressCard';
+import { AchievementsCard } from '../features/gardens/AchievementsCard';
 import { gardenCareCount } from '../features/gardens/careActivity';
 import { describeStreak, getStreak } from '../features/gardens/streak';
 import { useGardensState } from '../features/gardens/store';
@@ -67,7 +67,7 @@ export default function ProfileScreen() {
             <Text style={styles.rowText}>Agenda de cuidados</Text>
             <Ionicons name="chevron-forward" size={20} color={colors.text} />
           </Pressable>
-          <ProfileProgressCard gardens={gardens} inline />
+          <AchievementsCard gardens={gardens} rewards={rewards} />
           <Pressable accessibilityRole="button" accessibilityLabel="Histórico de cuidados" accessibilityState={{ expanded: historyOpen }} onPress={() => setHistoryOpen(!historyOpen)} style={styles.row}>
             <Ionicons name="calendar-outline" size={24} color={colors.ink} />
             <Text style={styles.rowText}>Histórico de cuidados</Text>

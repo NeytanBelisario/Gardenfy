@@ -56,6 +56,7 @@ test('redemption guards the balance, survives restart and charges only once', as
     water: days.map((day, index) => ({ day, gardenId: 'garden', plantId: 'plant', recordId: `care-${index}` })),
     bonuses: days,
     redeemed: [],
+    achievements: [],
   }));
   const restored = createGardensStore(storage, photos);
   await restored.hydrate();

@@ -5,7 +5,7 @@ import { isValidPhotoReference } from './photoStorageCore';
 import type { GardenDetails } from './types';
 import { isCareEstimate } from './careEstimate';
 import { isPlantCandidate } from '../plant-identification/types';
-import { emptyRewards, rewardCatalog, type Rewards } from './rewards';
+import { achievementCatalog, emptyRewards, rewardCatalog, type Rewards } from './rewards';
 
 export const GARDENS_STORAGE_KEY = '@gardenfy/gardens';
 export const GARDENS_SCHEMA_VERSION = 5;
@@ -127,16 +127,20 @@ export function deserializeGardens(raw: string | null): GardenDetails[] {
 function readRewards(value: unknown): Rewards {
   if (value === undefined) return emptyRewards();
   const isDay = (day: unknown) => typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day);
-  if (!isRecord(value) || !Array.isArray(value.water) || !Array.isArray(value.bonuses) || !Array.isArray(value.redeemed) ||
+  // Wallets saved before 1.5.5 have no achievements.
+  const achievements = isRecord(value) ? value.achievements ?? [] : undefined;
+  if (!isRecord(value) || !Array.isArray(achievements) || !Array.isArray(value.water) || !Array.isArray(value.bonuses) || !Array.isArray(value.redeemed) ||
     !value.water.every((entry) => isRecord(entry) && isDay(entry.day) && isString(entry.recordId) &&
       isString(entry.gardenId) && isString(entry.plantId)) ||
     new Set(value.water.map((entry) => entry.recordId)).size !== value.water.length ||
     !value.bonuses.every(isDay) || new Set(value.bonuses).size !== value.bonuses.length ||
     !value.redeemed.every((id) => rewardCatalog.some((reward) => reward.id === id)) ||
-    new Set(value.redeemed).size !== value.redeemed.length) {
+    new Set(value.redeemed).size !== value.redeemed.length ||
+    !achievements.every((id) => achievementCatalog.some((item) => item.id === id)) ||
+    new Set(achievements).size !== achievements.length) {
     throw new Error('Os pontos salvos estão inválidos. Seus dados foram preservados.');
   }
-  return { water: value.water, bonuses: value.bonuses, redeemed: value.redeemed };
+  return { water: value.water, bonuses: value.bonuses, redeemed: value.redeemed, achievements };
 }
 
 export function deserializeGardenData(raw: string | null): { gardens: GardenDetails[]; rewards: Rewards } {
