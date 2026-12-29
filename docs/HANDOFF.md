@@ -10,6 +10,7 @@ Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não a
 - Conta no mesmo painel, por decisão do usuário em 29/12: `useAccountFlow.ts` tem a lógica, `AccountForms.tsx` as telas e `/account` só abre o painel sobre Meu espaço.
 - **Aviso de conta não encontrada:** migração `20261229180000_add_account_exists.sql` e Edge Function `account-exists` aplicadas em produção em 29/12. Limites: 10 consultas por hora por IP e 300 por dia no total. A função SQL só aceita `service_role`. O usuário escolheu o aviso sabendo que ele revela se um e-mail tem conta.
 - **`db push`:** a migração `20261228230000` do PR #42 está no servidor e não em `develop`. Até a integração, o push desta branch precisa das duas migrações presentes.
+- **Agenda:** `CareAgendaSheet` montado no layout raiz e aberto por `openAgendaSheet({ gardenId, week, day })`. Rota `/agenda` e aba do jardim removidas. `useGardenAccess` ficou sem uso na interface e foi mantido para o Plus.
 - **Conflito esperado com o PR #42:** ele altera o antigo `account.tsx`. Ao integrar, levar para `useAccountFlow`/`AccountForms` o `GardenSyncPanel`, `deleteGardenWorkspace` na exclusão, `action=delete` e os textos de sincronização, e rever "continuam neste aparelho" no painel. A conferência do usuário na recuperação já foi trazida.
 - Próximo passo: novos ajustes de interface pedidos pelo usuário e, ao encerrar, PR para `develop`.
 

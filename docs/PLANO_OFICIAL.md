@@ -284,6 +284,7 @@ Toda ideia nova entra aqui. Depois da análise, ganha versão na linha do tempo.
 |---|---|---|---|---|
 | 29/12/2026 | Conquistas com progresso e resgate de pontos | `em andamento` | 1.5.5 | Cartão e painel em Meu espaço, com pontos únicos por conquista |
 | 29/12/2026 | Painel Perfil e configurações no avatar | `em andamento` | 1.5.5 | Conta, lembretes, privacidade e ajuda. Meu espaço fica com progresso e atividade |
+| 29/12/2026 | Agenda de cuidados em painel único, com histórico e filtro por jardim | `em andamento` | 1.5.5 | Substitui a página, a aba do jardim e o histórico de Meu espaço. Visão mensal fica para o Plus |
 | 29/12/2026 | Aviso de conta não encontrada na recuperação de senha | `em andamento` | 1.5.5 | Edge Function `account-exists`, com limite de consultas |
 | 29/12/2026 | Login, cadastro, recuperação e dados da conta no painel | `em andamento` | 1.5.5 | Antecipado a pedido do usuário. A sincronização entra no painel ao integrar o PR #42 |
 | 28/12/2026 | Ligar o Para hoje à agenda | `em andamento` | 1.5.4 | Atalho para a agenda e próxima data após concluir as regas, com capas dos jardins mantidas |
@@ -331,6 +332,7 @@ Modelo para uma ideia nova:
 
 - **29/12/2026** — Usuário abriu a 1.5.5 para correções e ajustes de interface, começando por Conquistas. A barra segue a sequência atual, e não a melhor, para não prometer um marco antes da hora.
 
+- **29/12/2026** — Usuário não gostou da página e da aba exclusivas da agenda. Ela passa a ser um painel único com filtro por jardim e histórico. Mês · Plus sai da interface até existir, e o filtro por jardim deixa de ser benefício pago.
 - **29/12/2026** — Usuário escolheu avisar "conta não encontrada" na recuperação de senha, ciente de que isso revela quais e-mails têm conta. A consulta tem limite por IP e por dia.
 - **29/12/2026** — Usuário achou a tela de conta ruim e pediu um modal com o app ao fundo. O login novo foi antecipado para a 1.5.5, sem esperar o PR #42.
 - **29/12/2026** — Usuário aprovou fazer primeiro o painel Perfil e configurações na 1.5.5 e deixar o login novo para depois do PR #42.
