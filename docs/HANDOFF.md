@@ -2,6 +2,53 @@
 
 Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não armazene credenciais ou configurações privadas.
 
+## Sessão de 30/12/2026 — Cartão de Saúde da planta (1.6.0)
+
+- Após testar no localhost, o usuário pediu e aprovou um novo cartão na página da planta: linha compacta no estilo de Luz e Adubação, com coração e botão "Analisar" com o ícone de escâner. O título passou de "Acompanhamento por foto" para "Saúde".
+- TypeScript, lint e testes passaram. Chrome em 379 e 320 px, sem conta e sem análise. **Cartão com análise já feita ainda não conferido na tela.**
+- O APK `73c921d1` não inclui esta mudança.
+
+## Sessão de 29/12/2026 — APK da 1.6.0
+
+- A pedido do usuário, [build EAS `73c921d1`](https://expo.dev/accounts/ydiony/projects/Gardenfy/builds/73c921d1-3663-4c61-81ba-01a73bb1f662) gerado de `4bb6134`, perfil `production`, versão 1.6.0 e `versionCode` 13. APK com 102.114.366 bytes, SHA-256 `a2e4684ff3bf2da7a6270393eaae4de17513be4d0511b87dcbea72a1bbb92b57`, cópia local em `%LOCALAPPDATA%/Gardenfy/builds/Gardenfy-1.6.0-4bb6134.apk`. Pacote, versão, Supabase e certificado conferidos, com a mesma assinatura do APK 1.5.4. **Instalação e uso no aparelho ainda não testados.**
+- [PR #45](https://github.com/NeytanBelisario/Gardenfy/pull/45) pronto para revisão, sem integração. O usuário valida no aparelho e os ajustes vêm depois.
+- **Cuidado ao atualizar do APK 1.5.4:** ele inclui o PR #42, que move os jardins de quem entra na conta para `@gardenfy/gardens:account:<id>`. A 1.6.0 lê só `@gardenfy/gardens`, então esses jardins aparecem vazios, sem serem apagados. Não desinstalar o app. A solução é integrar o PR #42 e gerar outro APK.
+
+## Sessão de 29/12/2026 — Teste real da Saúde (1.6.0)
+
+- **Análise ligada em produção** (`enabled = true`), com autorização do usuário. Só aparece em versões do app com as telas novas, ainda não lançadas.
+- Teste real com até 15 chamadas, por uma conta temporária criada por SQL e já excluída. Resultados nas [notas](releases/1.6.0.md#teste-real-de-29122026). A chave usada é a do servidor, então `.env.health.local` só é necessário para o script local.
+- Ajustes publicados: instruções mais rígidas, raciocínio "low", modelo reserva na completa e motivo técnico nos logs. Básica e completa confirmadas. A completa só respondeu depois de fechar o formato da resposta, e pelo Flash-Lite, que virou o padrão. Falta testar a comparação com análise anterior e 2 ou 3 fotos.
+- Próximo passo: usuário testar no localhost com a própria conta, conferir a evolução em uma segunda análise e validar no Android.
+
+## Sessão de 29/12/2026 — Publicação do servidor da Saúde (1.6.0)
+
+- Com autorização do usuário, a migração `20261229210000_add_plant_health.sql` e a função `analyze-health` foram publicadas no Supabase de produção (`ukqsiclooawiqmttdobu`). **A análise continua desligada** (`enabled = false`).
+- Conferido em produção sem conta: `get_health_access` responde desligado. Pontos, reserva de análise e as duas tabelas recusam o acesso. A função pede conta, inclusive com token inválido. Nenhuma análise com conta real foi feita.
+- O push foi feito de uma cópia temporária com a `20261228230000` do PR #42. Até as duas branches se encontrarem em `develop`, qualquer `db push` precisa das migrações das duas.
+- **Teste com o Gemini pendente:** falta `GEMINI_API_KEY` em `.env.health.local`. Neste PC, `health-photos/` (fora do Git) tem 6 fotos públicas do Wikimedia Commons: duas saudáveis, cochonilha, oídio, clorose e uma sem planta. Faltam falta ou excesso de água e queimadura de sol, de preferência com fotos do usuário.
+- Próximo passo: rodar `scripts/health-compare.ts`, avaliar os resultados e ligar a análise.
+
+## Sessão de 29/12/2026 — Telas da Saúde (1.6.0)
+
+- Telas de Início, Jardim e Planta e painel de análise, na branch `feat/plant-health-1.6.0`, [PR #45](https://github.com/NeytanBelisario/Gardenfy/pull/45) em rascunho. Descrição em [HEALTH_API.md](HEALTH_API.md).
+- `get_health_access` passou a responder sem conta, só com o estado do recurso e os limites. Política de privacidade e tela Seus dados atualizadas.
+- TypeScript, lint e testes passaram. Chrome com Supabase simulado, em 390 e 320 px: análise básica e completa, erro com repetição pelo mesmo id, troca de pontos, histórico, exclusão, sem conta e servidor sem a função. Câmera, Android físico e Gemini real pendentes.
+- Próximo passo: testar 5 a 10 fotos, publicar a migração e a função com autorização e ligar o recurso.
+
+## Sessão de 29/12/2026 — Servidor da Saúde (1.6.0)
+
+- Branch `feat/plant-health-1.6.0`. Migração `20261229210000_add_plant_health.sql`, função `analyze-health` e serviços em `src/features/plant-health`. Detalhes em [HEALTH_API.md](HEALTH_API.md).
+- TypeScript, lint, testes automatizados e `deno check` passaram. A migração foi exercitada em PostgreSQL local (PGlite): limites, repetição, estorno, permissões, isolamento e exclusão da conta.
+- **Nada foi publicado.** Nenhuma chamada real ao Gemini foi feita. A função nasce desligada (`garden_analysis_settings.enabled = false`).
+- **`db push`:** o servidor já tem a `20261228230000` do PR #42, que não está nesta branch. O push precisa das duas presentes.
+- Próximo passo: testar 5 a 10 fotos, publicar com autorização, construir as telas e atualizar a política de privacidade antes de ligar.
+
+## Sessão de 29/12/2026 — Preparação da 1.6.0
+
+- 1.5.6 integrada em `develop` pelo PR #44. Branch `feat/plant-health-1.6.0`, criada de `develop` em `ca01a80`. Manifestos em 1.6.0, `versionCode` 13.
+- Só preparação: comparativo de provedores e decisões em aberto nas [notas](releases/1.6.0.md). Próximo passo: fotos de teste e escolha do provedor com o usuário.
+
 ## Sessão de 29/12/2026 — Adicionar plantas da 1.5.6
 
 - 1.5.5 integrada em `develop` pelo PR #43. Branch `feat/add-plants-1.5.6`, criada de `develop` em `c2c3bfa`. Manifestos em 1.5.6, `versionCode` 12.

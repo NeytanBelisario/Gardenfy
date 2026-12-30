@@ -16,19 +16,25 @@ import { describeStreak, getStreak } from '../features/gardens/streak';
 import { useAccount } from '../features/account/AccountProvider';
 import { accountPresentation } from '../features/account/accountPresentation';
 import { useNavbarVisibilityOnScroll } from '../hooks/useNavbarVisibilityOnScroll';
+import { HomeHealthCard } from '../features/plant-health/HomeHealthCard';
+import { getHealthSchedule, isHealthPending } from '../features/plant-health/healthSchedule';
+import { useHealth } from '../features/plant-health/healthStore';
 import { colors } from '../theme/tokens';
 
 function GardenCard({ garden, twoColumns }: { garden: GardenDetails; twoColumns: boolean }) {
   const router = useRouter();
+  const { visible, signedIn, latest } = useHealth();
+  const toScan = garden.plants.filter((plant) => isHealthPending(getHealthSchedule(latest[plant.id]))).length;
+  const detail = visible && signedIn && garden.plantCount ? toScan ? toScan + ' para escanear' : 'Análises em dia' : garden.label;
   return (
     <Pressable accessibilityRole="button"
-      accessibilityLabel={'Abrir ' + garden.name + ', ' + garden.plantCount + (garden.plantCount === 1 ? ' planta' : ' plantas')}
+      accessibilityLabel={'Abrir ' + garden.name + ', ' + garden.plantCount + (garden.plantCount === 1 ? ' planta' : ' plantas') + ', ' + detail}
       style={({ pressed }) => [styles.card, { width: twoColumns ? '48%' : '100%' }, pressed && styles.pressed]}
       onPress={() => router.push({ pathname: '/gardens/[id]', params: { id: garden.id } })}>
       <GardenCover garden={garden} label={'Capa de ' + garden.name} style={styles.cover} />
       <View style={styles.cardCopy}>
         <Text style={styles.gardenName} numberOfLines={2}>{garden.name}</Text>
-        <Text style={styles.secondary}>{garden.plantCount} {garden.plantCount === 1 ? 'planta' : 'plantas'} · {garden.label}</Text>
+        <Text style={styles.secondary}>{garden.plantCount} {garden.plantCount === 1 ? 'planta' : 'plantas'} · {detail}</Text>
       </View>
     </Pressable>
   );
@@ -59,6 +65,7 @@ export default function HomeScreen() {
               <Ionicons name="chevron-forward" size={16} color={colors.accent} />
             </Pressable> : null}
           </View>
+          <HomeHealthCard gardens={gardens} />
           <TodaySection gardens={gardens} />
           <FirstStepsCard gardens={gardens} />
           <View style={styles.sectionHeader}>

@@ -28,6 +28,8 @@ const sections: Section[] = [
     items: [
       'Escanear planta: a foto vai ao Pl@ntNet, sem localização e outros dados gravados na imagem. O servidor do Gardenfy não guarda a foto.',
       'Estimativa da IA: só o nome da espécie vai ao Gemini (Google), quando ela não tem ficha no app. A resposta fica salva por espécie, sem ligação com você.',
+      'Saúde da planta: a foto vai ao Gemini (Google), sem localização, junto com a espécie, a luz e as datas de rega. O Google pode usar a foto para melhorar os serviços dele. O servidor guarda só o resultado, na sua conta.',
+      'Pontos: ao trocar por créditos, os dias de rega e as conquistas vão para a sua conta.',
       'Conta opcional: o Supabase Auth recebe seu nome de usuário, e-mail e senha para autenticar. Você pode excluir a conta em Dados da conta.',
       'Entrar com Google: se você escolher essa opção, o Supabase Auth recebe o nome e o e-mail da conta Google.',
       'Contra abuso: o servidor guarda um código derivado do seu IP, nunca o IP em si, por até 2 dias.',
@@ -44,6 +46,7 @@ const sections: Section[] = [
     title: 'Como apagar',
     items: [
       'Exclua plantas ou jardins pelo próprio app.',
+      'Para apagar uma análise de saúde, abra o resultado dela na planta. Excluir a conta apaga todas.',
       'Para apagar tudo, limpe os dados do Gardenfy nas configurações do Android ou desinstale o app.',
       'Para excluir sua conta, abra Perfil e configurações → Dados da conta → Excluir conta. Seus jardins locais podem ser apagados separadamente.',
     ],

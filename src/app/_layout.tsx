@@ -16,6 +16,8 @@ import { initMonitoring, withMonitoring } from '../features/monitoring/monitorin
 import { colors } from '../theme/tokens';
 import { AccountProvider } from '../features/account/AccountProvider';
 import { ProfileSheetHost } from '../features/account/ProfileSheet';
+import { HealthSheetHost } from '../features/plant-health/HealthSheet';
+import { HealthSync } from '../features/plant-health/healthStore';
 
 initMonitoring();
 
@@ -34,7 +36,7 @@ function AppLayout() {
   return (
     <View style={styles.screen}>
       <StatusBar style="dark" />
-      <AccountProvider><GardensBootstrap><Slot /><ProfileSheetHost /><CareAgendaSheetHost /><GardenSheetHost /></GardensBootstrap></AccountProvider>
+      <AccountProvider><GardensBootstrap><Slot /><ProfileSheetHost /><CareAgendaSheetHost /><GardenSheetHost /><HealthSheetHost /><HealthSync /></GardensBootstrap></AccountProvider>
       {Platform.OS === 'android' && !keyboardVisible ? <View accessible={false} style={[styles.systemInset, { height: insets.bottom }]} /> : null}
       <SuccessToastHost />
       <ReminderSync />

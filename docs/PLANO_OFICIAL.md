@@ -54,7 +54,7 @@ Regras complementares:
 | **1.5.4** | Rotina, agenda e evolução | integrada pelo PR #41 ([notas](releases/1.5.4.md)) | P |
 | **1.5.5** | Correções e ajustes de interface | integrada pelo PR #43 ([notas](releases/1.5.5.md)) | P |
 | **1.5.6** | Adicionar plantas com a foto em primeiro lugar e Recompensas em breve | integrada pelo PR #44 ([notas](releases/1.5.6.md)) | P |
-| **1.6.0** | Saúde da planta (análise por foto) | `planejada (1.6.0)` | G |
+| **1.6.0** | Saúde da planta (análise por foto) | `em andamento`: telas prontas na branch e servidor publicado, com a análise ligada para testes ([notas](releases/1.6.0.md)) | G |
 | **2.0.0** | Lançamento na Play Store + Gardenfy Plus (planos pagos, teste grátis) | `planejada (2.0.0)` | G |
 | **2.1.0** | Ranks e ligas | `planejada (2.1.0)` | M |
 | **2.2.0** | Floriculturas parceiras (piloto de kits e pedidos) | `analisada` | G |
@@ -196,15 +196,17 @@ Primeira etapa: progresso no Perfil com cuidados registrados, sequência e marco
   - **Gemini com visão:** barato, genérico, risco maior de alucinação.
   - **Kindwise plant.health:** especializado, pago por chamada.
   - Verificar se o Pl@ntNet oferece algo para doenças.
-  - Comparar qualidade com um conjunto de 20 a 30 fotos reais antes de escolher.
-- Edge Function `analyze-health` com cota por usuário (exige conta, 1.4). Sem conta, a cota fica bem pequena.
+  - Comparar qualidade com 5 a 10 fotos reais, para poupar a cota do Gemini (decisão de 29/12/2026). Gemini primeiro; Kindwise só se a qualidade não bastar.
+- Edge Function `analyze-health` com cota por usuário. Exige conta.
 - Histórico de análises por planta. Opção de vincular a uma planta do jardim.
-- **Cota:** algumas análises grátis por mês, Plus com mais, e moedas compram créditos extras.
+- **Cota:** 5 análises básicas grátis por mês. A completa (até 3 fotos, evolução e plano de recuperação) usa 1 crédito, trocado por 60 pontos, até 4 por mês. Valores ajustáveis em `garden_analysis_settings`. Venda de créditos e Plus ficam para a 2.0.
+- Botão único de escanear: usa as grátis primeiro e depois 1 crédito. Intervalo sugerido de 7 dias.
+- A diferença entre básica e completa é a profundidade. A básica também precisa ser confiável.
 - Aviso claro de que é estimativa da IA e não diagnóstico definitivo, seguindo a regra do AGENTS.md de separar estimativa de medição.
 
 **Mudança de decisão:** a 1.0 tirou o diagnóstico de doenças e os percentuais derivados da foto. Esta versão traz o diagnóstico de volta como **feature explícita e opcional**, sem reintroduzir os percentuais de água e luz tirados da foto. Atualizar a regra correspondente no AGENTS.md quando a versão começar.
 
-**Precisa do usuário:** escolha do provedor (depois do comparativo), orçamento mensal de IA e fotos reais para o teste.
+**Precisa do usuário:** de 5 a 10 fotos reais para o teste e orçamento mensal de IA.
 
 ### 2.0.0 — Play Store + Gardenfy Plus
 
@@ -283,6 +285,7 @@ Toda ideia nova entra aqui. Depois da análise, ganha versão na linha do tempo.
 
 | Data | Ideia | Status | Versão | Notas |
 |---|---|---|---|---|
+| 29/12/2026 | Escanear a planta para ver a situação, com análise completa por créditos | `em andamento` | 1.6.0 | Escaneamento sugerido a cada 7 dias. Compra com dinheiro na 2.0 |
 | 29/12/2026 | Novo catálogo de Recompensas | `ideia` | — | Tela em breve desde a 1.5.6. Créditos de análise da 1.6 são candidatos |
 | 29/12/2026 | Escanear planta em destaque ao adicionar plantas | `em andamento` | 1.5.6 | Câmera e galeria a um toque. Catálogo passa a ser a segunda opção |
 | 29/12/2026 | Criar e editar jardim em painel, com foto de capa, 12 ícones e 6 cores | `em andamento` | 1.5.5 | Substitui a página de criação e a janela de edição |
@@ -338,6 +341,12 @@ Modelo para uma ideia nova:
 
 - **29/12/2026** — Usuário abriu a 1.5.5 para correções e ajustes de interface, começando por Conquistas. A barra segue a sequência atual, e não a melhor, para não prometer um marco antes da hora.
 
+- **29/12/2026** — Análise completa passa a usar o mesmo modelo da básica, porque o 3.8 Flash estourou o tempo nos testes. A diferença fica na profundidade: mais fotos, evolução e plano.
+- **29/12/2026** — Usuário autorizou ligar a análise e testar em produção. As instruções da IA foram ajustadas após o primeiro teste real ([resultado](releases/1.6.0.md#teste-real-de-29122026)).
+- **29/12/2026** — Usuário autorizou publicar a migração e a função da Saúde no Supabase, com a análise desligada até o teste com fotos.
+- **29/12/2026** — Usuário enviou referências das telas de Início, Jardim e Planta e pediu a implementação. Intervalo de 7 dias no lugar das 48 horas do desenho, que passariam do limite mensal. Selo da IA só no resultado, e a aba Agenda do desenho não voltou.
+- **29/12/2026** — Usuário aprovou a Saúde com análise básica grátis e completa por créditos, reduziu o teste para 5 a 10 fotos e pediu só o servidor, porque fará as telas. A implementação começa pelo Gemini: não há chave da Kindwise e a documentação da API dela não pôde ser consultada.
+- **29/12/2026** — Preparação da 1.6 aberta com o comparativo de provedores. Kindwise e Gemini seguem para teste com fotos reais. Pl@ntNet tem rota de doenças, mas com lista limitada e sem orientação de cuidado.
 - **29/12/2026** — Usuário considerou a 1.5 satisfatória e pediu para encerrar a série e preparar a 1.6. Os itens de Recompensas saíram até haver um novo catálogo; pontos e conquistas continuam.
 - **29/12/2026** — Usuário apontou que adicionar por foto não aparecia de cara e aprovou o cartão Escaneie sua planta no topo, com a câmera e a galeria abrindo direto.
 - **29/12/2026** — Usuário encerrou a 1.5.5 e pediu a integração em `develop` pelo PR #43. A tela Adicionar plantas fica para a 1.5.6.

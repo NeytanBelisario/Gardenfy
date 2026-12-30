@@ -9,11 +9,15 @@ export type AgendaView = { gardenId?: string; week?: string; day?: string };
 /** The garden panel creates a garden, or edits the one given. */
 export type GardenSheetTarget = { gardenId?: string };
 
+/** Photo analysis of one plant: a new scan, the last result or the saved ones. */
+export type HealthSheetTarget = { gardenId: string; plantId: string; view: 'scan' | 'latest' | 'history' };
+
 type ShellUiState = {
   menuOpen: boolean;
   profileSheet: ProfileSheetView | null;
   agenda: AgendaView | null;
   gardenSheet: GardenSheetTarget | null;
+  healthSheet: HealthSheetTarget | null;
 };
 
 let state: ShellUiState = {
@@ -21,6 +25,7 @@ let state: ShellUiState = {
   profileSheet: null,
   agenda: null,
   gardenSheet: null,
+  healthSheet: null,
 };
 
 let agendaToResume: AgendaView | null = null;
@@ -105,6 +110,17 @@ export function openGardenSheet(gardenId?: string) {
 
 export function closeGardenSheet() {
   setGardenSheet(null);
+}
+
+export function openHealthSheet(healthSheet: HealthSheetTarget) {
+  state = { ...state, healthSheet };
+  emitChange();
+}
+
+export function closeHealthSheet() {
+  if (!state.healthSheet) return;
+  state = { ...state, healthSheet: null };
+  emitChange();
 }
 
 export function useShellUi() {
