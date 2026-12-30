@@ -2,6 +2,12 @@
 
 Atualize este arquivo ao encerrar sessões que mudem o estado do projeto. Não armazene credenciais ou configurações privadas.
 
+## Sessão de 30/12/2026 — Cartão de Saúde da planta (1.6.0)
+
+- Após testar no localhost, o usuário pediu e aprovou um novo cartão na página da planta: linha compacta no estilo de Luz e Adubação, com coração e botão "Analisar" com o ícone de escâner. O título passou de "Acompanhamento por foto" para "Saúde".
+- TypeScript, lint e testes passaram. Chrome em 379 e 320 px, sem conta e sem análise. **Cartão com análise já feita ainda não conferido na tela.**
+- O APK `73c921d1` não inclui esta mudança.
+
 ## Sessão de 29/12/2026 — APK da 1.6.0
 
 - A pedido do usuário, [build EAS `73c921d1`](https://expo.dev/accounts/ydiony/projects/Gardenfy/builds/73c921d1-3663-4c61-81ba-01a73bb1f662) gerado de `4bb6134`, perfil `production`, versão 1.6.0 e `versionCode` 13. APK com 102.114.366 bytes, SHA-256 `a2e4684ff3bf2da7a6270393eaae4de17513be4d0511b87dcbea72a1bbb92b57`, cópia local em `%LOCALAPPDATA%/Gardenfy/builds/Gardenfy-1.6.0-4bb6134.apk`. Pacote, versão, Supabase e certificado conferidos, com a mesma assinatura do APK 1.5.4. **Instalação e uso no aparelho ainda não testados.**
