@@ -7,7 +7,7 @@ import { Button } from '../../components/ui/Button';
 import { colors } from '../../theme/tokens';
 import { conditionTitles, describeLastScan, describeNextScan, getHealthSchedule, getScanOffer } from './healthSchedule';
 import { refreshHealth, useHealth } from './healthStore';
-import { AiBadge, HealthBar, ScanButton } from './healthUi';
+import { AiBadge, HealthBar } from './healthUi';
 
 const shortDate = (date: Date) => date.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' });
 
@@ -17,34 +17,34 @@ export function PlantHealthCard({ gardenId, plantId, plantName, disabled }: { ga
   if (!visible || !access) {
     if (status === 'loading') return null;
     return <View style={styles.card}>
-      <Text accessibilityRole="header" style={styles.title}>Acompanhamento por foto</Text>
+      <Text accessibilityRole="header" style={styles.title}>Saúde</Text>
       <Text style={styles.text}>{status === 'off' ? 'Em breve' : 'Não foi possível consultar suas análises.'}</Text>
       {status === 'error' ? <Button label="Tentar novamente" variant="secondary" onPress={() => { void refreshHealth(); }} /> : null}
     </View>;
   }
   const schedule = getHealthSchedule(latest);
-  const scan = () => openHealthSheet({ gardenId, plantId, view: 'scan' });
-  const action = schedule.state === 'none' ? 'Realizar primeira análise' : schedule.state === 'due' ? 'Escanear hoje' : 'Escanear';
   return <>
     <View style={styles.card}>
-      <Text accessibilityRole="header" style={styles.title}>Acompanhamento por foto</Text>
       <View style={styles.top}>
+        <View style={styles.tile}><Ionicons name="heart-outline" size={24} color={colors.accentStrong} /></View>
         <View style={styles.copy}>
+          <Text accessibilityRole="header" style={styles.title}>Saúde</Text>
           <Text style={styles.text}>{describeLastScan(schedule)}</Text>
-          {schedule.state !== 'none' && latest ? <>
-            <HealthBar progress={schedule.progress} />
-            <View style={styles.dates}>
-              <Text style={styles.date}>{shortDate(new Date(latest.generatedAt))}</Text>
-              <Text style={styles.date}>{schedule.state === 'due' ? describeNextScan(schedule) : `Próxima em ${shortDate(schedule.nextAt)}`}</Text>
-            </View>
-          </> : null}
+          <Text style={styles.text}>{signedIn ? getScanOffer(access).label : `${access.freeRemaining} grátis/mês, com conta`}</Text>
         </View>
-        <View style={styles.action}>
-          <ScanButton size={52} label={`${action}: ${plantName}`} disabled={disabled} onPress={scan} />
-          <Text accessible={false} style={styles.actionLabel}>{action}</Text>
-        </View>
+        <Pressable accessibilityRole="button" accessibilityLabel={`Analisar ${plantName} por foto`} accessibilityState={{ disabled: !!disabled }} disabled={disabled}
+          onPress={() => openHealthSheet({ gardenId, plantId, view: 'scan' })} style={({ pressed }) => [styles.action, (pressed || disabled) && styles.pressed]}>
+          <Ionicons name="scan-outline" size={18} color={colors.accentStrong} />
+          <Text style={styles.actionLabel}>Analisar</Text>
+        </Pressable>
       </View>
-      <Text style={[styles.text, styles.divided]}>{signedIn ? getScanOffer(access).label : `${access.freeRemaining} análises grátis por mês, com conta`}</Text>
+      {schedule.state !== 'none' && latest ? <View style={styles.progress}>
+        <HealthBar progress={schedule.progress} />
+        <View style={styles.dates}>
+          <Text style={styles.date}>{shortDate(new Date(latest.generatedAt))}</Text>
+          <Text style={styles.date}>{schedule.state === 'due' ? describeNextScan(schedule) : `Próxima em ${shortDate(schedule.nextAt)}`}</Text>
+        </View>
+      </View> : null}
       {latest ? <Pressable accessibilityRole="button" onPress={() => openHealthSheet({ gardenId, plantId, view: 'history' })} style={({ pressed }) => [styles.link, styles.divided, pressed && styles.pressed]}>
         <Ionicons name="trending-up-outline" size={20} color={colors.ink} />
         <Text style={styles.linkText}>Ver histórico de análises</Text>
@@ -64,16 +64,18 @@ export function PlantHealthCard({ gardenId, plantId, plantName, disabled }: { ga
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 16, padding: 16, gap: 12, backgroundColor: colors.surfaceMuted },
-  top: { flexDirection: 'row', alignItems: 'center', gap: 16 },
-  copy: { flex: 1, gap: 6 },
-  title: { color: colors.ink, fontSize: 19, fontWeight: '700' },
-  text: { color: colors.text, fontSize: 13, lineHeight: 18 },
+  card: { borderRadius: 16, paddingHorizontal: 14, paddingVertical: 12, gap: 12, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  top: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  tile: { width: 40, height: 40, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.leafTint },
+  copy: { flex: 1, gap: 3 },
+  progress: { gap: 6 },
+  title: { color: colors.ink, fontSize: 17, fontWeight: '800' },
+  text: { color: colors.textSoft, fontSize: 13, lineHeight: 18 },
   dates: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 8 },
   date: { color: colors.text, fontSize: 12 },
-  action: { width: 88, alignItems: 'center', gap: 6 },
-  actionLabel: { color: colors.ink, fontSize: 13, fontWeight: '700', textAlign: 'center' },
-  divided: { borderTopWidth: 1, borderTopColor: colors.borderStrong, paddingTop: 12 },
+  action: { minHeight: 48, flexDirection: 'row', gap: 6, paddingHorizontal: 10, borderRadius: 8, borderWidth: 1, borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center' },
+  actionLabel: { color: colors.accentStrong, fontSize: 14, fontWeight: '700' },
+  divided: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 12 },
   link: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 10 },
   linkText: { flex: 1, color: colors.ink, fontSize: 15, fontWeight: '600' },
   result: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },

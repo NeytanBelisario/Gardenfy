@@ -10,9 +10,9 @@ export function HealthBar({ progress }: { progress: number }) {
   </View>;
 }
 
-export function ScanButton({ label, onPress, size = 48, disabled }: { label: string; onPress: () => void; size?: 48 | 52; disabled?: boolean }) {
+export function ScanButton({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) {
   return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress}
-    style={({ pressed }) => [styles.scan, { width: size, height: size }, (pressed || disabled) && styles.pressed]}>
+    style={({ pressed }) => [styles.scan, (pressed || disabled) && styles.pressed]}>
     <Ionicons name="scan-outline" size={24} color={colors.onInk} />
   </Pressable>;
 }
@@ -26,7 +26,7 @@ const styles = StyleSheet.create({
   track: { height: 6, borderRadius: 3, overflow: 'hidden', backgroundColor: colors.borderStrong },
   fill: { height: 6, borderRadius: 3, backgroundColor: colors.accent },
   fillDue: { backgroundColor: colors.sun },
-  scan: { borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.ink },
+  scan: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.ink },
   badge: { alignSelf: 'flex-start', overflow: 'hidden', color: colors.ai, backgroundColor: colors.aiTint, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3, fontSize: 12, fontWeight: '700' },
   pressed: { opacity: 0.7 },
 });
